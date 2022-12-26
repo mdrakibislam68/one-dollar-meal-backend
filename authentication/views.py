@@ -18,4 +18,4 @@ class FacebookLogin(SocialLoginView):
     authentication_classes = []  # disables authentication
     adapter_class = FacebookOAuth2Adapter
     callback_url = f'{settings.FRONT_END_URL}/login'
-    client_class = OAuth2Clien
+    client_class = OAuth2Client
