@@ -1,0 +1,40 @@
+from django.db import models
+from utilities.base_models import BaseModel
+
+
+# Create your models here.
+class Restaurant(BaseModel):
+    name = models.CharField(max_length=50)
+    description = models.TextField()
+    address = models.CharField(max_length=100)
+    phone = models.CharField(max_length=20)
+    email = models.EmailField()
+    website = models.URLField()
+    opening_time = models.TimeField()
+    closing_time = models.TimeField()
+    lng = models.FloatField(blank=True)
+    lat = models.FloatField(blank=True)
+
+    features = models.ManyToManyField('RestaurantFeature')
+    payment_methods = models.ManyToManyField('RestaurantPaymentMethod')
+    food_categories = models.ManyToManyField('foods.FoodCategory')
+    country = models.ForeignKey('locations.Country', on_delete=models.CASCADE)
+    city = models.ForeignKey('locations.City', on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.name
+
+
+class RestaurantFeature(models.Model):
+    name = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.name
+
+
+class RestaurantPaymentMethod(models.Model):
+    name = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.name

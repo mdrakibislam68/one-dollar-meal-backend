@@ -1,0 +1,42 @@
+from django.db import models
+
+
+# Create your models here.
+from utilities.base_models import BaseModel
+
+
+class Food(BaseModel):
+    name = models.CharField(max_length=50)
+    price = models.FloatField()
+    description = models.TextField()
+    making_time = models.PositiveIntegerField()
+    qty = models.PositiveIntegerField()
+    image = models.ImageField(upload_to='foods')
+
+    food_category = models.ForeignKey('FoodCategory', on_delete=models.CASCADE)
+    qty_type = models.ForeignKey('QtyType', on_delete=models.CASCADE)
+    meal_time_types = models.ManyToManyField('MealTimeType')
+
+    def __str__(self):
+        return self.name
+
+
+class FoodCategory(models.Model):
+    name = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.name
+
+
+class MealTimeType(models.Model):
+    name = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.name
+
+
+class QtyType(models.Model):
+    name = models.CharField(max_length=50)
+
+    def __str__(self):
+        return self.name

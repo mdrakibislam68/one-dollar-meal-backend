@@ -1,0 +1,16 @@
+from django.urls import path, include
+from rest_framework import routers
+
+from authentication.views import GoogleLogin, FacebookLogin
+from authentication.viewsets import AuthViewSets
+
+router = routers.DefaultRouter()
+router.register(r'auth', AuthViewSets, basename="auth")
+
+urlpatterns = [
+    path('', include(router.urls)),
+    path('rest-auth/', include('rest_framework.urls')),
+    path('auth-social-login/google/', GoogleLogin.as_view(), name='google-auth'),
+    path('auth-social-login/facebook/', FacebookLogin.as_view(), name='facebook-auth'),
+]
+
