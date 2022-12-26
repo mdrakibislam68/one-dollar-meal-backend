@@ -38,3 +38,11 @@ class RestaurantPaymentMethod(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class FavoriteRestaurant(BaseModel):
+    restaurant = models.ForeignKey('Restaurant', on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.restaurant.name

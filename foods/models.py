@@ -40,3 +40,12 @@ class QtyType(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class FavoriteFood(BaseModel):
+    food = models.ForeignKey('Food', on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.food.name
+
