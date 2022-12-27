@@ -106,6 +106,16 @@ class ProfileInfoSerializer(serializers.ModelSerializer):
         return instance
 
 
+class profile_avatarSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Account
+        fields = ('avatar',)
+
+    def get_avatar(self, instance):
+        request = self.context['request']
+        return request.build_absolute_uri(instance.avatar.url)
+
+
 
 # completed
 class RegisterSerializer(serializers.ModelSerializer):
