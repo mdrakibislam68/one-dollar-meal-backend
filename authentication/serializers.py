@@ -1,20 +1,24 @@
-from django.contrib.auth.models import Group, User
 from django.utils.encoding import force_text
 from django.utils.http import urlsafe_base64_decode
 from rest_framework import serializers
 from utilities.token_generator import (account_active_token_generator,
                                        reset_password_token_generator)
+from django.contrib.auth.password_validation import validate_password
+
+from django.contrib.auth import get_user_model
+
+Account = get_user_model()
 
 
 class AdminSerializer(serializers.ModelSerializer):
     class Meta:
-        model = User
+        model = Account
         fields = ('id', 'username', 'email', 'first_name', 'last_name')
 
 
 class AdminUpdateSerializer(serializers.ModelSerializer):
     class Meta:
-        model = User
+        model = Account
         fields = ('first_name', 'last_name')
 
 
@@ -24,7 +28,7 @@ class LoginSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         try:
-            user = User.objects.get(email=attrs['email'])
+            user = Account.objects.get(email=attrs['email'])
             if not user.check_password(attrs['password']):
                 raise Exception('Wrong password!')
         except Exception:
@@ -36,6 +40,7 @@ class ResetPasswordSendSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
 
+# completed
 class ResetPasswordSerializer(serializers.Serializer):
     uuid = serializers.CharField(required=True)
     token = serializers.CharField(required=True)
@@ -48,12 +53,13 @@ class ResetPasswordSerializer(serializers.Serializer):
 
         if attrs['uuid'] is not None and attrs['token'] is not None:
             user_id = force_text(urlsafe_base64_decode(attrs['uuid']))
-            user = User.objects.get(pk=user_id)
+            user = Account.objects.get(pk=user_id)
             if not reset_password_token_generator.check_token(user, attrs['token']):
                 raise serializers.ValidationError({"non_field_errors": ["Given token or uuid has expired"]})
         return attrs
 
 
+# completed
 class AccountSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     first_name = serializers.CharField()
@@ -66,12 +72,75 @@ class AccountSerializer(serializers.Serializer):
     )
 
 
-class RegisterSerializer(serializers.ModelSerializer):
+class ProfileInfoSerializer(serializers.ModelSerializer):
+    new_password = serializers.CharField(validators=[validate_password], allow_null=True, write_only=True)
+    password = serializers.CharField(write_only=True, allow_null=True)
+
     class Meta:
-        model = User
-        fields = ('email', 'first_name', 'last_name')
+        model = Account
+        fields = ('email', 'first_name', 'last_name', 'country', 'city', 'gender', 'avatar', 'password', 'new_password')
+
+    def update(self, instance, validated_data):
+        user = Account.objects.get(id=instance.id)
+        if validated_data.get('first_name') is not None:
+            user.first_name = validated_data.get('first_name')
+        if validated_data.get('email') is not None:
+            user.email = validated_data.get('email')
+        if validated_data.get('last_name') is not None:
+            user.last_name = validated_data.get('last_name')
+        if validated_data.get('country') is not None:
+            user.country = validated_data.get('country')
+        if validated_data.get('city') is not None:
+            user.city = validated_data.get('city')
+        if validated_data.get('gender') is not None:
+            user.gender = validated_data.get('gender')
+        if validated_data.get('avatar') is not None:
+            user.avatar = validated_data.get('avatar')
+        # if validated_data.get('password') and validated_data.get('new_password') is not None:
+        #     if not validated_data.get('password') == validated_data.get('new_password'):
+        #         raise serializers.ValidationError({
+        #             'new_password_confirmation': ['The New password confirmation field confirmation does not match']
+        #         })
+        #     user.set_password(validated_data.get('new_password'))
+        user.save()
+        return instance
 
 
+class profile_avatarSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Account
+        fields = ('avatar',)
+
+    def get_avatar(self, instance):
+        request = self.context['request']
+        return request.build_absolute_uri(instance.avatar.url)
+
+
+
+# completed
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(required=True, validators=[validate_password])
+
+    class Meta:
+        model = Account
+        fields = ('email', 'first_name', 'last_name', 'password', 'country', 'gender')
+
+    def create(self, validated_data):
+        user = Account.objects.create(
+            is_active=False,
+            email=validated_data['email'],
+            first_name=validated_data['first_name'],
+            last_name=validated_data['last_name'],
+            country=validated_data['country'],
+            gender=validated_data['gender'],
+        )
+
+        user.set_password(validated_data['password'])
+        user.save()
+        return user
+
+
+# completed
 class RegisterAccountActiveSerializer(serializers.Serializer):
     uuid = serializers.CharField(required=True)
     token = serializers.CharField(required=True)
@@ -79,12 +148,13 @@ class RegisterAccountActiveSerializer(serializers.Serializer):
     def validate(self, attrs):
         if attrs['uuid'] is not None and attrs['token'] is not None:
             user_id = force_text(urlsafe_base64_decode(attrs['uuid']))
-            user = User.objects.get(pk=user_id)
+            user = Account.objects.get(pk=user_id)
             if not account_active_token_generator.check_token(user, attrs['token']):
                 raise serializers.ValidationError({"non_field_errors": ["Given token or uuid has expired"]})
         return attrs
 
 
+# completed
 class ChangePasswordSerializer(serializers.Serializer):
     old_password = serializers.CharField()
     new_password = serializers.CharField()
