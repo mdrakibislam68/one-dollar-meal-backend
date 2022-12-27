@@ -41,6 +41,7 @@ class ResetPasswordSendSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
 
+# completed
 class ResetPasswordSerializer(serializers.Serializer):
     uuid = serializers.CharField(required=True)
     token = serializers.CharField(required=True)
@@ -92,6 +93,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         user.set_password(validated_data['password'])
         user.save()
         return user
+
 
 # completed
 class RegisterAccountActiveSerializer(serializers.Serializer):

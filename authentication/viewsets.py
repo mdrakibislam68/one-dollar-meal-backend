@@ -1,13 +1,11 @@
-from urllib import request
-
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 from django.utils.encoding import force_bytes, force_text
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import status
 from rest_framework.decorators import action, parser_classes
-from rest_framework.exceptions import ParseError
 from rest_framework.parsers import FileUploadParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -22,11 +20,7 @@ from authentication.serializers import (AccountSerializer,
 from utilities.serializers import EmptySerializer
 from utilities.token_generator import reset_password_token_generator, account_active_token_generator
 from utilities.viewsets import InitialModelViewSet
-
-from .tasks import (send_account_activate_email, send_account_approved_email,
-                    send_account_reset_password_email,
-                    send_account_succssfully_register)
-from django.contrib.auth import get_user_model
+from .tasks import (send_account_activate_email, send_account_reset_password_email)
 
 Account = get_user_model()
 
@@ -50,9 +44,8 @@ class AuthViewSets(InitialModelViewSet):
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['login_view', 'register_student', 'register_teacher', 'reset_password_send',
-                           'reset_password',
-                           'register_account_active']:
+        print(self.action)
+        if self.action in ['login_view', 'reset_password_send', 'reset_password', 'register_account_active']:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()
 
@@ -100,6 +93,7 @@ class AuthViewSets(InitialModelViewSet):
             return Response({'message': 'Your account has been successfully activated!'})
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    # complete
     @action(detail=False, methods=['POST'], name='Login Verify', url_path='login')
     def login_view(self, request):
         serializer = self.get_serializer(data=request.data)
@@ -117,7 +111,7 @@ class AuthViewSets(InitialModelViewSet):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             try:
-                user = User.objects.get(email=serializer.data['email'])
+                user = Account.objects.get(email=serializer.data['email'])
                 uidb64 = urlsafe_base64_encode(force_bytes(user.id))
                 token = reset_password_token_generator.make_token(user)
                 context = {
@@ -125,16 +119,17 @@ class AuthViewSets(InitialModelViewSet):
                 }
                 send_account_reset_password_email.delay(serializer.data['email'], context)
                 return Response({'message': 'Reset password email send'})
-            except User.DoesNotExist:
+            except Account.DoesNotExist:
                 return Response({'message': 'Reset password email send'})
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    # completed
     @action(detail=False, methods=['POST'], name='Reset Passwort', url_path='reset-password')
     def reset_password(self, request):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             id = force_text(urlsafe_base64_decode(serializer.data['uuid']))
-            user = User.objects.get(pk=id)
+            user = Account.objects.get(pk=id)
             user.password = make_password(serializer.data['password2'])
             user.save()
             return Response({'message': 'Your password has been reset successfully.'})
