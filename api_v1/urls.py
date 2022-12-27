@@ -3,9 +3,12 @@ from rest_framework import routers
 
 from authentication.views import GoogleLogin, FacebookLogin
 from authentication.viewsets import AuthViewSets
+from restaurants.viewsets import RestaurantViewSets
 
 router = routers.DefaultRouter()
 router.register(r'auth', AuthViewSets, basename="auth")
+router.register(r'restaurant', RestaurantViewSets, basename="restaurant")
+
 
 urlpatterns = [
     path('', include(router.urls)),
