@@ -16,7 +16,7 @@ from authentication.serializers import (AccountSerializer,
                                         LoginSerializer,
                                         RegisterAccountActiveSerializer,
                                         ResetPasswordSendSerializer,
-                                        ResetPasswordSerializer, RegisterSerializer)
+                                        ResetPasswordSerializer, RegisterSerializer, ProfileInfoSerializer)
 from utilities.serializers import EmptySerializer
 from utilities.token_generator import reset_password_token_generator, account_active_token_generator
 from utilities.viewsets import InitialModelViewSet
@@ -41,6 +41,10 @@ class AuthViewSets(InitialModelViewSet):
             return ResetPasswordSerializer
         elif self.action == 'reset_password_send':
             return ResetPasswordSendSerializer
+        elif self.action == 'account':
+            return AccountSerializer
+        elif self.action == 'profile_info':
+            return ProfileInfoSerializer
         return EmptySerializer
 
     def get_permissions(self):
@@ -147,13 +151,24 @@ class AuthViewSets(InitialModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Auth User Account', url_path='account')
     def account(self, request):
-        user = User.objects.get(pk=request.user.id)
-        serializer = AccountSerializer(user)
+        user = Account.objects.get(pk=request.user.id)
+        serializer = self.get_serializer(user)
         return Response(serializer.data)
 
     @action(detail=False, methods=['GET', 'PUT'], name='Profile Info', url_path='profile_info')
     def profile_info(self, request):
-        pass
+        if request.method == 'GET':
+            query = Account.objects.get(pk=request.user.id)
+            serializer = self.get_serializer(query)
+            return Response(serializer.data)
+        if request.method == 'PUT':
+            user = Account.objects.get(pk=request.user.id)
+            serializer = self.get_serializer(user, request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            query = Account.objects.get(pk=request.user.id)
+            serializer = self.get_serializer(query)
+            return Response(serializer.data)
 
     @action(detail=False, methods=['PUT'], name='Profile Avatar Change', url_path='profile_avatar')
     @parser_classes([FileUploadParser])

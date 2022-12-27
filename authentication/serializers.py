@@ -6,7 +6,6 @@ from utilities.token_generator import (account_active_token_generator,
 from django.contrib.auth.password_validation import validate_password
 
 from django.contrib.auth import get_user_model
-from .models import Account
 
 Account = get_user_model()
 
@@ -60,6 +59,7 @@ class ResetPasswordSerializer(serializers.Serializer):
         return attrs
 
 
+# completed
 class AccountSerializer(serializers.Serializer):
     id = serializers.IntegerField()
     first_name = serializers.CharField()
@@ -70,6 +70,41 @@ class AccountSerializer(serializers.Serializer):
         read_only=True,
         slug_field='name'
     )
+
+
+class ProfileInfoSerializer(serializers.ModelSerializer):
+    new_password = serializers.CharField(validators=[validate_password], allow_null=True, write_only=True)
+    password = serializers.CharField(write_only=True, allow_null=True)
+
+    class Meta:
+        model = Account
+        fields = ('email', 'first_name', 'last_name', 'country', 'city', 'gender', 'avatar', 'password', 'new_password')
+
+    def update(self, instance, validated_data):
+        user = Account.objects.get(id=instance.id)
+        if validated_data.get('first_name') is not None:
+            user.first_name = validated_data.get('first_name')
+        if validated_data.get('email') is not None:
+            user.email = validated_data.get('email')
+        if validated_data.get('last_name') is not None:
+            user.last_name = validated_data.get('last_name')
+        if validated_data.get('country') is not None:
+            user.country = validated_data.get('country')
+        if validated_data.get('city') is not None:
+            user.city = validated_data.get('city')
+        if validated_data.get('gender') is not None:
+            user.gender = validated_data.get('gender')
+        if validated_data.get('avatar') is not None:
+            user.avatar = validated_data.get('avatar')
+        # if validated_data.get('password') and validated_data.get('new_password') is not None:
+        #     if not validated_data.get('password') == validated_data.get('new_password'):
+        #         raise serializers.ValidationError({
+        #             'new_password_confirmation': ['The New password confirmation field confirmation does not match']
+        #         })
+        #     user.set_password(validated_data.get('new_password'))
+        user.save()
+        return instance
+
 
 
 # completed
@@ -109,6 +144,7 @@ class RegisterAccountActiveSerializer(serializers.Serializer):
         return attrs
 
 
+# completed
 class ChangePasswordSerializer(serializers.Serializer):
     old_password = serializers.CharField()
     new_password = serializers.CharField()
