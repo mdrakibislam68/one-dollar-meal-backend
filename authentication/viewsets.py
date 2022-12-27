@@ -72,6 +72,7 @@ class AuthViewSets(InitialModelViewSet):
             }
         ])
 
+    # complete
     @action(detail=False, methods=['POST'], name='Student Register API', url_path='register')
     def register(self, request):
         serializer = self.get_serializer(data=request.data)
@@ -87,6 +88,7 @@ class AuthViewSets(InitialModelViewSet):
             return Response({'message': 'Your account has been successfully created!'})
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    # completed
     @action(detail=False, methods=['POST'], name='Register Account Active API', url_path='register-account-active')
     def register_account_active(self, request):
         serializer = self.get_serializer(data=request.data)

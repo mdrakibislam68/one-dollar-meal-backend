@@ -7,7 +7,9 @@ from django.contrib.auth.password_validation import validate_password
 
 from django.contrib.auth import get_user_model
 from .models import Account
+
 Account = get_user_model()
+
 
 class AdminSerializer(serializers.ModelSerializer):
     class Meta:
@@ -69,8 +71,10 @@ class AccountSerializer(serializers.Serializer):
     )
 
 
+# completed
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(required=True, validators=[validate_password])
+
     class Meta:
         model = Account
         fields = ('email', 'first_name', 'last_name', 'password', 'country', 'gender')
@@ -89,7 +93,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         user.save()
         return user
 
-
+# completed
 class RegisterAccountActiveSerializer(serializers.Serializer):
     uuid = serializers.CharField(required=True)
     token = serializers.CharField(required=True)
