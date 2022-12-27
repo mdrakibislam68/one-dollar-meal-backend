@@ -5,3 +5,4 @@ from .models import Country, City, StateOrDivision
 admin.site.register(Country)
 admin.site.register(City),
 admin.site.register(StateOrDivision)
+
