@@ -14,6 +14,7 @@ class Restaurant(BaseModel):
     closing_time = models.TimeField()
     lng = models.FloatField(blank=True)
     lat = models.FloatField(blank=True)
+    is_approved = models.BooleanField(default=False)
 
     features = models.ManyToManyField('RestaurantFeature')
     payment_methods = models.ManyToManyField('RestaurantPaymentMethod')
