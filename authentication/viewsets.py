@@ -26,13 +26,16 @@ from utilities.viewsets import InitialModelViewSet
 from .tasks import (send_account_activate_email, send_account_approved_email,
                     send_account_reset_password_email,
                     send_account_succssfully_register)
+from django.contrib.auth import get_user_model
+
+Account = get_user_model()
 
 
 class AuthViewSets(InitialModelViewSet):
     queryset = []
 
     def get_serializer_class(self):
-        if self.action == 'register_student':
+        if self.action == 'register':
             return RegisterSerializer
         if self.action == 'change_password':
             return ChangePasswordSerializer
@@ -74,7 +77,7 @@ class AuthViewSets(InitialModelViewSet):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
-            user = User.objects.get(email=serializer.data['email'])
+            user = Account.objects.get(email=serializer.data['email'])
             uidb64 = urlsafe_base64_encode(force_bytes(user.id))
             token = account_active_token_generator.make_token(user)
             context = {
@@ -89,7 +92,7 @@ class AuthViewSets(InitialModelViewSet):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             user_id = force_text(urlsafe_base64_decode(serializer.data['uuid']))
-            user = User.objects.get(pk=user_id)
+            user = Account.objects.get(pk=user_id)
             user.is_active = True
             user.save()
             return Response({'message': 'Your account has been successfully activated!'})
