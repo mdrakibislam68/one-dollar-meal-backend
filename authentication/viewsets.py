@@ -104,7 +104,7 @@ class AuthViewSets(InitialModelViewSet):
     def login_view(self, request):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
-            user = User.objects.get(email=serializer.data['email'])
+            user = Account.objects.get(email=serializer.data['email'])
             refresh = RefreshToken.for_user(user)
             return Response({
                 'refresh': str(refresh),
