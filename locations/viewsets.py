@@ -1,0 +1,96 @@
+from rest_framework.decorators import action
+from rest_framework.generics import get_object_or_404
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.viewsets import ModelViewSet
+
+from locations.models import Country, StateOrDivision
+from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer
+from utilities.serializers import EmptySerializer
+
+
+class LocationViewSet(ModelViewSet):
+
+    def get_queryset(self):
+        return Country.objects.all()
+
+    def get_serializer_class(self):
+        return CountrySerializer
+
+    http_method_names = ['get']
+
+    def get_permissions(self):
+        if self.action in ['country_list', 'country_detail', 'country_city', 'country_state', 'state_city',
+                           'state_list', ]:
+            self.permission_classes = [AllowAny, ]
+        return super(self.__class__, self).get_permissions()
+
+    def list(self, request):
+        return Response([
+            'Auth API endpoints',
+            {
+                "country_list": f"{request.build_absolute_uri()}country_list/",
+                # "country_city": f"{request.build_absolute_uri()}country_cities/",
+                # "country_state": f"{request.build_absolute_uri()}country_state/",
+                # "state_city": f"{request.build_absolute_uri()}states/state_id/cities/",
+                "country_city": f"{request.build_absolute_uri()}country_list/<country_id>/cities/",
+                "country_state": f"{request.build_absolute_uri()}country_list/<country_id>/states/",
+                "state_city": f"{request.build_absolute_uri()}states/<state_id>/cities/",
+                "state_list": f"{request.build_absolute_uri()}states/",
+            }
+        ])
+
+    @action(detail=False, methods=['GET'], name='country list', url_path='country_list')
+    def country_list(self, request, pk=None):
+        country = Country.objects.all()
+        serializer = self.get_serializer(country, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='country detail', url_path='country_list/(?P<country_id>[^/.]+)')
+    def country_detail(self, request, pk=None, country_id=None):
+        country = get_object_or_404(self.get_queryset(), pk=country_id)
+        serializer = self.get_serializer(country)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='country and cities',
+            url_path='country_list/(?P<country_id>[^/.]+)/cities')
+    def country_city(self, request, pk=None, country_id=None):
+        country = get_object_or_404(self.get_queryset(), pk=country_id)
+        cities = country.city_set.all()
+        serializer = CitySerializer(cities, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='country and state',
+            url_path='country_list/(?P<country_id>[^/.]+)/states')
+    def country_state(self, request, pk=None, country_id=None):
+        country = get_object_or_404(self.get_queryset(), pk=country_id)
+        states = country.stateordivision_set.all()
+        serializer = StateOrDivisionSerializer(states, many=True)
+        return Response(serializer.data)
+
+    # @action(detail=True, methods=['GET'], name='country and cities', url_path='country_cities')
+    # def country_city(self, request, pk=None):
+    #     country = get_object_or_404(self.get_queryset(), pk=pk)
+    #     cities = country.city_set.all()
+    #     serializer = CitySerializer(cities, many=True)
+    #     return Response(serializer.data)
+    #
+    # @action(detail=True, methods=['GET'], name='country and state', url_path='country_state')
+    # def country_state(self, request, pk=None):
+    #     country = get_object_or_404(self.get_queryset(), pk=pk)
+    #     states = country.stateordivision_set.all()
+    #     serializer = StateOrDivisionSerializer(states, many=True)
+    #     return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='state and cities', url_path='states/(?P<state_id>[^/.]+)/cities')
+    def state_city(self, request, pk=None, state_id=None):
+        state = get_object_or_404(StateOrDivision.objects.all(), pk=state_id)
+        cities = state.city_set.all()
+        serializer = CitySerializer(cities, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='state list', url_path='states')
+    def state_list(self, request):
+        states = StateOrDivision.objects.all()
+        serializer = StateOrDivisionSerializer(states, many=True)
+        return Response(serializer.data)

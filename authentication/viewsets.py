@@ -51,7 +51,6 @@ class AuthViewSets(InitialModelViewSet):
         return EmptySerializer
 
     def get_permissions(self):
-        print(self.action)
         if self.action in ['login_view', 'reset_password_send', 'reset_password', 'register_account_active']:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()
@@ -74,7 +73,7 @@ class AuthViewSets(InitialModelViewSet):
         ])
 
     # complete
-    @action(detail=False, methods=['POST'], name='Student Register API', url_path='register')
+    @action(detail=False, methods=['POST'], name='User Register API', url_path='register')
     def register(self, request):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
