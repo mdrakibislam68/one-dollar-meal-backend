@@ -4,8 +4,9 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework import status
 
-from restaurants.models import Restaurant
-from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer
+from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod
+from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
+    RestaurantPaymentMethodSerializer
 
 
 class RestaurantViewSets(ModelViewSet):
@@ -40,4 +41,14 @@ class RestaurantViewSets(ModelViewSet):
         except Exception:
             return Response({'message': 'You have no restaurant'}, status=status.HTTP_400_BAD_REQUEST)
 
+    @action(detail=False, methods=['get'], name='Restaurant Feature list', url_path='restaurant-feature')
+    def restaurant_feature(self, request):
+        queryset = RestaurantFeature.objects.all()
+        serializer = RestaurantFeatureSerializer(queryset, many=True)
+        return Response(serializer.data)
 
+    @action(detail=False, methods=['get'], name='Restaurant Payment Method list', url_path='restaurant-payment-method')
+    def restaurant_payment_method(self, request):
+        queryset = RestaurantPaymentMethod.objects.all()
+        serializer = RestaurantPaymentMethodSerializer(queryset, many=True)
+        return Response(serializer.data)
