@@ -73,7 +73,7 @@ class AuthViewSets(InitialModelViewSet):
         ])
 
     # complete
-    @action(detail=False, methods=['POST'], name='Student Register API', url_path='register')
+    @action(detail=False, methods=['POST'], name='User Register API', url_path='register')
     def register(self, request):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
