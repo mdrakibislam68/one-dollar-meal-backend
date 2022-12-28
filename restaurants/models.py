@@ -1,5 +1,8 @@
 from django.db import models
+from django.contrib.auth import get_user_model
 from utilities.base_models import BaseModel
+
+Account = get_user_model()
 
 
 # Create your models here.
@@ -25,6 +28,10 @@ class Restaurant(BaseModel):
 
     def __str__(self):
         return self.name
+
+    def get_user_profile(self, user):
+        print(self.user)
+        return Account.objects.get(user=user)
 
 
 class RestaurantFeature(models.Model):

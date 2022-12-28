@@ -1,17 +1,43 @@
+from rest_framework.permissions import AllowAny
 from rest_framework.viewsets import ModelViewSet
-# from rest_framework.decorators import action
-# from rest_framework.response import Response
-# from rest_framework import status
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework import status
 
 from restaurants.models import Restaurant
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer
 
 
 class RestaurantViewSets(ModelViewSet):
-    queryset = Restaurant.objects.filter(is_approved=True)
 
     def get_serializer_class(self):
         if self.action in ['create']:
             return RestaurantCreateSerializer
+        elif self.action in ['list', 'retrieve', 'owner_restaurant_list']:
+            return RestaurantSerializer
         return RestaurantSerializer
+
+    def get_queryset(self):
+        if self.action in ['list']:
+            return Restaurant.objects.filter(is_approved=True)
+        elif self.action == 'owner_restaurant_list':
+            user = self.request.user
+            return Restaurant.objects.filter(user=user, is_approved=True)
+        return Restaurant.objects.filter(is_approved=True)
+
+    def get_permissions(self):
+        print(self.action)
+        if self.action in ['list']:
+            self.permission_classes = [AllowAny, ]
+        return super(self.__class__, self).get_permissions()
+
+    @action(detail=False, methods=['GET'], name='Owner Restaurant list', url_path='owner-restaurant-list')
+    def owner_restaurant_list(self, request):
+        queryset = self.get_queryset()
+        try:
+           serializer = self.get_serializer(queryset, many=True)
+           return Response(serializer.data, status=status.HTTP_200_OK)
+        except Exception:
+            return Response({'message': 'You have no restaurant'}, status=status.HTTP_400_BAD_REQUEST)
+
 
