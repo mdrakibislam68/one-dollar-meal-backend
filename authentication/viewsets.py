@@ -51,7 +51,6 @@ class AuthViewSets(InitialModelViewSet):
         return EmptySerializer
 
     def get_permissions(self):
-        print(self.action)
         if self.action in ['login_view', 'reset_password_send', 'reset_password', 'register_account_active']:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()

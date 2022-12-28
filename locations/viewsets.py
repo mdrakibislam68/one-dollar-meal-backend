@@ -1,5 +1,6 @@
 from rest_framework.decorators import action
 from rest_framework.generics import get_object_or_404
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
@@ -18,8 +19,13 @@ class LocationViewSet(ModelViewSet):
 
     http_method_names = ['get']
 
-    def list(self, request):
+    def get_permissions(self):
+        if self.action in ['country_list', 'country_detail', 'country_city', 'country_state', 'state_city',
+                           'state_list', ]:
+            self.permission_classes = [AllowAny, ]
+        return super(self.__class__, self).get_permissions()
 
+    def list(self, request):
         return Response([
             'Auth API endpoints',
             {
@@ -46,25 +52,21 @@ class LocationViewSet(ModelViewSet):
         serializer = self.get_serializer(country)
         return Response(serializer.data)
 
-
-    @action(detail=False, methods=['GET'], name='country and cities', url_path='country_list/(?P<country_id>[^/.]+)/cities')
+    @action(detail=False, methods=['GET'], name='country and cities',
+            url_path='country_list/(?P<country_id>[^/.]+)/cities')
     def country_city(self, request, pk=None, country_id=None):
         country = get_object_or_404(self.get_queryset(), pk=country_id)
         cities = country.city_set.all()
         serializer = CitySerializer(cities, many=True)
         return Response(serializer.data)
 
-    @action(detail=False, methods=['GET'], name='country and state', url_path='country_list/(?P<country_id>[^/.]+)/states')
+    @action(detail=False, methods=['GET'], name='country and state',
+            url_path='country_list/(?P<country_id>[^/.]+)/states')
     def country_state(self, request, pk=None, country_id=None):
         country = get_object_or_404(self.get_queryset(), pk=country_id)
         states = country.stateordivision_set.all()
         serializer = StateOrDivisionSerializer(states, many=True)
         return Response(serializer.data)
-
-
-
-
-
 
     # @action(detail=True, methods=['GET'], name='country and cities', url_path='country_cities')
     # def country_city(self, request, pk=None):
