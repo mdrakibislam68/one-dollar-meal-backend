@@ -8,9 +8,11 @@ from rest_framework.response import Response
 from foods.models import Food
 from ratings.models import FoodRating
 from ratings.serializers import FoodRatingSerializer, FoodRatingCreateSerializer
+from utilities.paginations import StandardResultsSetPagination
 
 
 class RatingViewSet(ModelViewSet):
+    custom_pagination = StandardResultsSetPagination()
 
     def get_queryset(self):
         return FoodRating.objects.all()
@@ -38,8 +40,9 @@ class RatingViewSet(ModelViewSet):
     def food_rating(self, request, pk=None, food_id=None):
         food = get_object_or_404(Food, pk=food_id)
         ratings = food.foodrating_set.all()
-        serializer = self.get_serializer(ratings, many=True)
-        return Response(serializer.data)
+        ratings_page = self.custom_pagination.paginate_queryset(ratings, request)
+        serializer = self.get_serializer(ratings_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
 
     @action(detail=False, methods=['POST'], name='Food rating create',
             url_path='food_ratings/(?P<food_id>[^/.]+)/create')
