@@ -24,13 +24,14 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         account = get_user_model()
+        user = None
         request = self.context.get("request")
         if request and hasattr(request, "user"):
             user = request.user
-            print(user)
         restaurant_owner = account.objects.get(email=user)
         if not restaurant_owner.has_restaurants:
             raise serializers.ValidationError('Invalid account')
+
         return attrs
 
 

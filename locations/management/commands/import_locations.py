@@ -46,7 +46,7 @@ class Command(BaseCommand):
         cities = json.loads(requests.get(
             'https://raw.githubusercontent.com/dr5hn/countries-states-cities-database/master/cities.json').text)
 
-        for count, city in cities:
+        for city in cities:
             if state := [d for d in states if
                          d['name'] == city['state_name'] and d['state_code'] == city['state_code']]:
                 state = state[0]
