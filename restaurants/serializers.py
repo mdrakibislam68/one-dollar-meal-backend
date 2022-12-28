@@ -2,9 +2,22 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from foods.serializers import FoodCategoriesSerializer
+from locations.models import City, Country
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod
 
 Account = get_user_model()
+
+
+class CitySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = City
+        fields = ('id', 'name')
+
+
+class CountrySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Country
+        fields = ('id', 'name')
 
 
 class RestaurantFeatureSerializer(serializers.ModelSerializer):
@@ -22,7 +35,10 @@ class RestaurantPaymentMethodSerializer(serializers.ModelSerializer):
 class RestaurantCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
-        exclude = ('is_approved',)
+        fields = (
+            'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'user', 'opening_time',
+            'closing_time', 'lng', 'lat', 'features', 'food_categories', 'payment_methods'
+        )
 
     def validate(self, attrs):
         user = None
@@ -40,7 +56,12 @@ class RestaurantSerializer(serializers.ModelSerializer):
     features = RestaurantFeatureSerializer(many=True)
     payment_methods = RestaurantPaymentMethodSerializer(many=True)
     food_categories = FoodCategoriesSerializer(many=True)
+    city = CitySerializer()
+    country = CountrySerializer()
 
     class Meta:
         model = Restaurant
-        fields = '__all__'
+        fields = (
+            'id', 'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'user', 'opening_time',
+            'closing_time', 'lng', 'lat', 'features', 'food_categories', 'payment_methods'
+        )
