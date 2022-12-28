@@ -17,6 +17,7 @@ class RestaurantViewSets(ModelViewSet):
             return RestaurantCreateSerializer
         return RestaurantSerializer
 
+
     @action(detail=False, methods=['POST'], name='Restaurant Create')
     def create_restaurant(self, request):
         serializer = self.get_serializer(data=request.data)
