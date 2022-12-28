@@ -13,6 +13,7 @@ class Food(BaseModel):
     qty = models.PositiveIntegerField()
     image = models.ImageField(upload_to='foods')
 
+    restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE, null=True)
     food_category = models.ForeignKey('FoodCategory', on_delete=models.CASCADE)
     qty_type = models.ForeignKey('QtyType', on_delete=models.CASCADE)
     meal_time_types = models.ManyToManyField('MealTimeType')
@@ -23,6 +24,9 @@ class Food(BaseModel):
 
 class FoodCategory(models.Model):
     name = models.CharField(max_length=50)
+    is_approved = models.BooleanField(default=False)
+    category_for_restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.SET_NULL, null=True, blank=True)
+    category_for_food = models.ForeignKey('Food', on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
         return self.name
