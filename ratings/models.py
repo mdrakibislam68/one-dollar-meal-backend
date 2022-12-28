@@ -18,7 +18,7 @@ class RestaurantRating(BaseModel):
 
 
 class FoodRating(BaseModel):
-    ratings = models.ManyToManyField(RestaurantRating)
+    ratings = models.PositiveIntegerField(null=True)
     comment = models.TextField()
 
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)

@@ -1,13 +1,11 @@
-from urllib import request
-
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 from django.utils.encoding import force_bytes, force_text
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import status
 from rest_framework.decorators import action, parser_classes
-from rest_framework.exceptions import ParseError
 from rest_framework.parsers import FileUploadParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -18,21 +16,21 @@ from authentication.serializers import (AccountSerializer,
                                         LoginSerializer,
                                         RegisterAccountActiveSerializer,
                                         ResetPasswordSendSerializer,
-                                        ResetPasswordSerializer, RegisterSerializer)
+                                        ResetPasswordSerializer, RegisterSerializer, ProfileInfoSerializer,
+                                        profile_avatarSerializer)
 from utilities.serializers import EmptySerializer
 from utilities.token_generator import reset_password_token_generator, account_active_token_generator
 from utilities.viewsets import InitialModelViewSet
+from .tasks import (send_account_activate_email, send_account_reset_password_email)
 
-from .tasks import (send_account_activate_email, send_account_approved_email,
-                    send_account_reset_password_email,
-                    send_account_succssfully_register)
+Account = get_user_model()
 
 
 class AuthViewSets(InitialModelViewSet):
     queryset = []
 
     def get_serializer_class(self):
-        if self.action == 'register_student':
+        if self.action == 'register':
             return RegisterSerializer
         if self.action == 'change_password':
             return ChangePasswordSerializer
@@ -44,12 +42,16 @@ class AuthViewSets(InitialModelViewSet):
             return ResetPasswordSerializer
         elif self.action == 'reset_password_send':
             return ResetPasswordSendSerializer
+        elif self.action == 'account':
+            return AccountSerializer
+        elif self.action == 'profile_info':
+            return ProfileInfoSerializer
+        elif self.action == 'profile_avatar':
+            return profile_avatarSerializer
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['login_view', 'register_student', 'register_teacher', 'reset_password_send',
-                           'reset_password',
-                           'register_account_active']:
+        if self.action in ['login_view', 'reset_password_send', 'reset_password', 'register_account_active']:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()
 
@@ -66,15 +68,17 @@ class AuthViewSets(InitialModelViewSet):
                 "Change password": f"{request.build_absolute_uri()}change-password/",
                 "Account": f"{request.build_absolute_uri()}account/",
                 "profile_info": f"{request.build_absolute_uri()}profile_info/",
+                "profile_avatar update": f"{request.build_absolute_uri()}profile_avatar/",
             }
         ])
 
-    @action(detail=False, methods=['POST'], name='Student Register API', url_path='register')
+    # complete
+    @action(detail=False, methods=['POST'], name='User Register API', url_path='register')
     def register(self, request):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
-            user = User.objects.get(email=serializer.data['email'])
+            user = Account.objects.get(email=serializer.data['email'])
             uidb64 = urlsafe_base64_encode(force_bytes(user.id))
             token = account_active_token_generator.make_token(user)
             context = {
@@ -84,22 +88,24 @@ class AuthViewSets(InitialModelViewSet):
             return Response({'message': 'Your account has been successfully created!'})
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    # completed
     @action(detail=False, methods=['POST'], name='Register Account Active API', url_path='register-account-active')
     def register_account_active(self, request):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             user_id = force_text(urlsafe_base64_decode(serializer.data['uuid']))
-            user = User.objects.get(pk=user_id)
+            user = Account.objects.get(pk=user_id)
             user.is_active = True
             user.save()
             return Response({'message': 'Your account has been successfully activated!'})
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    # complete
     @action(detail=False, methods=['POST'], name='Login Verify', url_path='login')
     def login_view(self, request):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
-            user = User.objects.get(email=serializer.data['email'])
+            user = Account.objects.get(email=serializer.data['email'])
             refresh = RefreshToken.for_user(user)
             return Response({
                 'refresh': str(refresh),
@@ -112,7 +118,7 @@ class AuthViewSets(InitialModelViewSet):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             try:
-                user = User.objects.get(email=serializer.data['email'])
+                user = Account.objects.get(email=serializer.data['email'])
                 uidb64 = urlsafe_base64_encode(force_bytes(user.id))
                 token = reset_password_token_generator.make_token(user)
                 context = {
@@ -120,16 +126,17 @@ class AuthViewSets(InitialModelViewSet):
                 }
                 send_account_reset_password_email.delay(serializer.data['email'], context)
                 return Response({'message': 'Reset password email send'})
-            except User.DoesNotExist:
+            except Account.DoesNotExist:
                 return Response({'message': 'Reset password email send'})
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+    # completed
     @action(detail=False, methods=['POST'], name='Reset Passwort', url_path='reset-password')
     def reset_password(self, request):
         serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             id = force_text(urlsafe_base64_decode(serializer.data['uuid']))
-            user = User.objects.get(pk=id)
+            user = Account.objects.get(pk=id)
             user.password = make_password(serializer.data['password2'])
             user.save()
             return Response({'message': 'Your password has been reset successfully.'})
@@ -147,15 +154,37 @@ class AuthViewSets(InitialModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Auth User Account', url_path='account')
     def account(self, request):
-        user = User.objects.get(pk=request.user.id)
-        serializer = AccountSerializer(user)
+        user = Account.objects.get(pk=request.user.id)
+        serializer = self.get_serializer(user)
         return Response(serializer.data)
 
     @action(detail=False, methods=['GET', 'PUT'], name='Profile Info', url_path='profile_info')
     def profile_info(self, request):
-        pass
+        if request.method == 'GET':
+            query = Account.objects.get(pk=request.user.id)
+            serializer = self.get_serializer(query)
+            return Response(serializer.data)
+        if request.method == 'PUT':
+            user = Account.objects.get(pk=request.user.id)
+            serializer = self.get_serializer(user, request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            query = Account.objects.get(pk=request.user.id)
+            serializer = self.get_serializer(query)
+            return Response(serializer.data)
 
-    @action(detail=False, methods=['PUT'], name='Profile Avatar Change', url_path='profile_avatar')
+    @action(detail=False, methods=['GET', 'PUT'], name='Profile Avatar Change', url_path='profile_avatar')
     @parser_classes([FileUploadParser])
     def profile_avatar(self, request):
-        pass
+        if request.method == 'GET':
+            query = Account.objects.get(pk=request.user.id)
+            serializer = self.get_serializer(query)
+            return Response(serializer.data)
+        if request.method == 'PUT':
+            query = Account.objects.get(pk=request.user.id)
+            serializer = self.get_serializer(instance=query, data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            query = Account.objects.get(pk=request.user.id)
+            serializer = self.get_serializer(query)
+            return Response(serializer.data)
