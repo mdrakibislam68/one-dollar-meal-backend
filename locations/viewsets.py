@@ -27,8 +27,8 @@ class LocationViewSet(ModelViewSet):
                 # "country_city": f"{request.build_absolute_uri()}country_cities/",
                 # "country_state": f"{request.build_absolute_uri()}country_state/",
                 # "state_city": f"{request.build_absolute_uri()}states/state_id/cities/",
-                "country_city": f"{request.build_absolute_uri()}country_list/<country_id>/country_cities/",
-                "country_state": f"{request.build_absolute_uri()}country_list/<country_id>/country_state/",
+                "country_city": f"{request.build_absolute_uri()}country_list/<country_id>/cities/",
+                "country_state": f"{request.build_absolute_uri()}country_list/<country_id>/states/",
                 "state_city": f"{request.build_absolute_uri()}states/<state_id>/cities/",
                 "state_list": f"{request.build_absolute_uri()}states/",
             }
@@ -47,14 +47,14 @@ class LocationViewSet(ModelViewSet):
         return Response(serializer.data)
 
 
-    @action(detail=False, methods=['GET'], name='country and cities', url_path='country_list/(?P<country_id>[^/.]+)/country_cities')
+    @action(detail=False, methods=['GET'], name='country and cities', url_path='country_list/(?P<country_id>[^/.]+)/cities')
     def country_city(self, request, pk=None, country_id=None):
         country = get_object_or_404(self.get_queryset(), pk=country_id)
         cities = country.city_set.all()
         serializer = CitySerializer(cities, many=True)
         return Response(serializer.data)
 
-    @action(detail=False, methods=['GET'], name='country and state', url_path='country_list/(?P<country_id>[^/.]+)/country_state')
+    @action(detail=False, methods=['GET'], name='country and state', url_path='country_list/(?P<country_id>[^/.]+)/states')
     def country_state(self, request, pk=None, country_id=None):
         country = get_object_or_404(self.get_queryset(), pk=country_id)
         states = country.stateordivision_set.all()
