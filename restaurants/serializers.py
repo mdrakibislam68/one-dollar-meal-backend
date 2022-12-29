@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from foods.serializers import FoodCategoriesSerializer
+from foods.models import FoodCategory
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod
 
 Account = get_user_model()
@@ -17,6 +17,12 @@ class RestaurantPaymentMethodSerializer(serializers.ModelSerializer):
     class Meta:
         model = RestaurantPaymentMethod
         fields = '__all__'
+
+
+class FoodCategoriesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FoodCategory
+        fields = ('id', 'name')
 
 
 class RestaurantCreateSerializer(serializers.ModelSerializer):
