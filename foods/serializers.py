@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from foods.models import Food, FoodCategory, MealTimeType
+from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment
 from restaurants.serializers import RestaurantSerializer
 
 Account = get_user_model()
@@ -30,7 +30,27 @@ class MealTimeTypeSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
+class FoodAttachmentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FoodAttachment
+        fields = ['food', 'image']
+
+    def validate(self, attrs):
+        user = None
+        request = self.context.get("request")
+        if request and hasattr(request, "user"):
+            user = request.user
+
+        if attrs['food']:
+            food = Food.objects.filter(id=attrs['food'].id, restaurant__user=user).exists()
+            if not food:
+                raise serializers.ValidationError({"non_field_errors": ["You don't have access to add attachment"]})
+
+        return attrs
+
+
 class FoodListSerializer(serializers.ModelSerializer):
+    images = FoodAttachmentSerializer(many=True, read_only=True, source='foodattachment_set')
     restaurant = RestaurantSerializer(read_only=True)
     food_category = serializers.StringRelatedField(read_only=True)
     qty_type = serializers.StringRelatedField(read_only=True)
@@ -39,8 +59,8 @@ class FoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'description', 'price', 'food_category', 'qty', 'qty_type', 'making_time', 'making_time_type',
-            'meal_time_types', 'restaurant', 'created_at', 'updated_at')
+            'id', 'name', 'price', 'description', 'images', 'food_category', 'qty', 'qty_type', 'making_time',
+            'making_time_type', 'meal_time_types', 'restaurant', 'created_at', 'updated_at')
 
 
 class FoodCategorySerializer(serializers.ModelSerializer):

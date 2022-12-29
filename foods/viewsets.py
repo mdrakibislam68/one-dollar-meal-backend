@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.models import Food, FoodCategory
-from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer
+from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer
 from utilities.serializers import EmptySerializer
 
 
@@ -17,6 +17,8 @@ class FoodsViewSet(ModelViewSet):
             return FoodListSerializer
         elif self.action in ['create', 'update', 'partial_update']:
             return FoodSerializer
+        elif self.action == 'add_food_attachment':
+            return FoodAttachmentSerializer
         return EmptySerializer
 
     def get_permissions(self):
@@ -39,3 +41,11 @@ class FoodsViewSet(ModelViewSet):
             # need to set the field "category_for_food" when save
             return Response({'message': 'New category created successfully!'}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors)
+
+    @action(detail=False, methods=['POST'], name='Add Food Attachment', url_path='add-food-attachment')
+    def add_food_attachment(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
