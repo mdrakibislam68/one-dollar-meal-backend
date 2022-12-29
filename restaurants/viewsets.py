@@ -30,6 +30,8 @@ class RestaurantViewSets(ModelViewSet):
     def get_permissions(self):
         if self.action in ['list']:
             self.permission_classes = [AllowAny, ]
+        elif self.action in ['destroy']:
+            self.permission_classes = [IsAdminUser]
         return super(self.__class__, self).get_permissions()
 
     def create(self, request, *args, **kwargs):
@@ -43,7 +45,6 @@ class RestaurantViewSets(ModelViewSet):
     def owner_restaurant_list(self, request, *args, **kwargs):
         serializer = self.get_serializer(self.get_queryset(), many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
-
 
     @action(detail=True, methods=['GET', 'PUT'], name='Owner Restaurant Details',
             url_path=r'owner-detail')
@@ -61,13 +62,13 @@ class RestaurantViewSets(ModelViewSet):
             return Response(serializer.data)
         return Response({'message': 'No restaurant found!'}, status=status.HTTP_404_NOT_FOUND)
 
-    @action(detail=False, methods=['get'], name='Restaurant Feature list', url_path='restaurant-feature')
+    @action(detail=False, methods=['GET'], name='Restaurant Feature list', url_path='restaurant-feature')
     def restaurant_feature(self, request):
         queryset = RestaurantFeature.objects.all()
         serializer = RestaurantFeatureSerializer(queryset, many=True)
         return Response(serializer.data)
 
-    @action(detail=False, methods=['get'], name='Restaurant Payment Method list', url_path='restaurant-payment-method')
+    @action(detail=False, methods=['GET'], name='Restaurant Payment Method list', url_path='restaurant-payment-method')
     def restaurant_payment_method(self, request):
         queryset = RestaurantPaymentMethod.objects.all()
         serializer = RestaurantPaymentMethodSerializer(queryset, many=True)
