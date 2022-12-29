@@ -5,10 +5,15 @@ from utilities.base_models import BaseModel
 
 
 class Food(BaseModel):
+    TIME_TYPE_OPTIONS = [
+        ('min', 'min'),
+        ('hrs', 'hrs')
+    ]
     name = models.CharField(max_length=50)
     price = models.FloatField()
     description = models.TextField()
     making_time = models.PositiveIntegerField()
+    making_time_type = models.CharField(choices=TIME_TYPE_OPTIONS, max_length=50, blank=True)
     qty = models.PositiveIntegerField()
     image = models.ImageField(upload_to='foods')
 
