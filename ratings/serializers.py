@@ -1,8 +1,17 @@
 from rest_framework import serializers
+from django.contrib.auth import get_user_model
+Account = get_user_model()
 from .models import FoodRating, RestaurantRating
 
 
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Account
+        fields = ('id','avatar','first_name', 'last_name',)
+
+
 class FoodRatingSerializer(serializers.ModelSerializer):
+    user = UserSerializer()
     class Meta:
         model = FoodRating
         fields = ('ratings', 'comment', 'user')
@@ -26,6 +35,7 @@ class FoodRatingCreateSerializer(serializers.ModelSerializer):
 
 class RestaurantRatingSerializer(serializers.ModelSerializer):
     ratings = serializers.FloatField(source='rating', allow_null=True, read_only=True)
+    user = UserSerializer()
     class Meta:
         model = RestaurantRating
         fields = ('ratings', 'comment', 'user')

@@ -1,4 +1,4 @@
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.request import Request
 from rest_framework.decorators import action
@@ -34,14 +34,19 @@ class RatingViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action in ['food_rating', ]:
             self.permission_classes = [AllowAny, ]
+        elif self.action == 'destroy':
+            self.permission_classes = [IsAdminUser]
         return super(self.__class__, self).get_permissions()
+
 
     def list(self, request):
         return Response([
             'Rating API endpoints',
             {
-                "food ratings": f"{request.build_absolute_uri()}food_ratings/<food_id>",
-                "food ratings create": f"{request.build_absolute_uri()}food_ratings/<food_id>/create",
+                "Food ratings": f"{request.build_absolute_uri()}food_ratings/<food_id>",
+                "Food ratings create": f"{request.build_absolute_uri()}food_ratings/<food_id>/create",
+                "Restaurant ratings": f"{request.build_absolute_uri()}restaurant_ratings/<restaurant_id>",
+                "Restaurant ratings create": f"{request.build_absolute_uri()}restaurant_ratings/<restaurant_id>/create",
             }
         ])
 
