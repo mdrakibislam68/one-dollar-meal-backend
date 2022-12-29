@@ -6,12 +6,6 @@ from foods.models import Food, FoodCategory, MealTimeType
 Account = get_user_model()
 
 
-class FoodCategoriesSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Food
-        fields = ('id', 'name')
-
-
 class FoodSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
