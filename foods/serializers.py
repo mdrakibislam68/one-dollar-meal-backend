@@ -50,7 +50,6 @@ class FoodAttachmentSerializer(serializers.ModelSerializer):
 
 
 class FoodListSerializer(serializers.ModelSerializer):
-    images = FoodAttachmentSerializer(many=True, read_only=True, source='foodattachment_set')
     restaurant = RestaurantSerializer(read_only=True)
     food_category = serializers.StringRelatedField(read_only=True)
     qty_type = serializers.StringRelatedField(read_only=True)
@@ -59,7 +58,7 @@ class FoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'price', 'description', 'images', 'food_category', 'qty', 'qty_type', 'making_time',
+            'id', 'name', 'price', 'description', 'feature_image', 'food_category', 'qty', 'qty_type', 'making_time',
             'making_time_type', 'meal_time_types', 'restaurant', 'created_at', 'updated_at')
 
 

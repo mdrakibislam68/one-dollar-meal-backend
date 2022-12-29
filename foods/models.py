@@ -15,6 +15,7 @@ class Food(BaseModel):
     making_time = models.PositiveIntegerField()
     making_time_type = models.CharField(choices=TIME_TYPE_OPTIONS, max_length=50, blank=True)
     qty = models.PositiveIntegerField()
+    feature_image = models.ImageField(upload_to='foods', null=True)
 
     qty_type = models.ForeignKey('QtyType', on_delete=models.CASCADE)
     restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE, null=True)

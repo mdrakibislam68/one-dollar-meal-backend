@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAdminUser
@@ -10,12 +11,10 @@ from utilities.serializers import EmptySerializer
 
 
 class FoodsViewSet(ModelViewSet):
-    queryset = Food.objects.all()
-
     def get_serializer_class(self):
         if self.action in ['list', 'retrieve']:
             return FoodListSerializer
-        elif self.action in ['create', 'update', 'partial_update']:
+        elif self.action in ['create', 'update']:
             return FoodSerializer
         elif self.action == 'add_food_attachment':
             return FoodAttachmentSerializer
@@ -27,6 +26,10 @@ class FoodsViewSet(ModelViewSet):
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser, ]
         return super(self.__class__, self).get_permissions()
+
+    def get_queryset(self):
+        if self.action in ['list', 'retrieve']:
+            return Food.objects.all()
 
     @action(detail=False, methods=['GET'], name='Foods Category List', url_path='foods-categories-list')
     def food_categories_list(self, request):
@@ -50,4 +53,3 @@ class FoodsViewSet(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
-
