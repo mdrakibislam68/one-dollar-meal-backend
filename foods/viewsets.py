@@ -1,6 +1,6 @@
 from rest_framework import status
 from rest_framework.decorators import action
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
@@ -24,6 +24,8 @@ class FoodsViewSet(ModelViewSet):
     def get_permissions(self):
         if self.action in ['list']:
             self.permission_classes = [AllowAny, ]
+        elif self.action in ['destroy']:
+            self.permission_classes = [IsAdminUser, ]
         return super(self.__class__, self).get_permissions()
 
     @action(detail=False, methods=['GET'], name='Foods Category List', url_path='foods-categories-list')
