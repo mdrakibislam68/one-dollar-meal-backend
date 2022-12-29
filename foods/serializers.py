@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from foods.models import Food, FoodCategory, MealTimeType
+from restaurants.serializers import RestaurantSerializer
 
 Account = get_user_model()
 
@@ -30,7 +31,7 @@ class MealTimeTypeSerializer(serializers.ModelSerializer):
 
 
 class FoodListSerializer(serializers.ModelSerializer):
-    # restaurant = RestaurantSerializer(read_only=True)
+    restaurant = RestaurantSerializer(read_only=True)
     food_category = serializers.StringRelatedField(read_only=True)
     qty_type = serializers.StringRelatedField(read_only=True)
     meal_time_types = MealTimeTypeSerializer(read_only=True, many=True)
