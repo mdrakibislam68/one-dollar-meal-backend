@@ -7,8 +7,10 @@ from rest_framework.response import Response
 
 from foods.models import Food
 from ratings.models import FoodRating
-from ratings.serializers import FoodRatingSerializer, FoodRatingCreateSerializer
+from ratings.serializers import FoodRatingSerializer, FoodRatingCreateSerializer, RestaurantRatingSerializer
+from restaurants.models import Restaurant
 from utilities.paginations import StandardResultsSetPagination
+from utilities.serializers import EmptySerializer
 
 
 class RatingViewSet(ModelViewSet):
@@ -20,7 +22,11 @@ class RatingViewSet(ModelViewSet):
     def get_serializer_class(self):
         if self.action == "food_rating_create":
             return FoodRatingCreateSerializer
-        return FoodRatingSerializer
+        if self.action == "food_rating":
+            return FoodRatingSerializer
+        if self.action == "restaurant_rating":
+            return RestaurantRatingSerializer
+        return EmptySerializer
 
     def get_permissions(self):
         if self.action in ['food_rating', ]:
@@ -53,3 +59,12 @@ class RatingViewSet(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save(food=food, user=user)
         return Response(serializer.data)
+
+
+    @action(detail=False, methods=['GET'], name='Restaurant rating list', url_path='restaurant_ratings/(?P<restaurant_id>[^/.]+)')
+    def restaurant_rating(self, request, pk=None, restaurant_id=None):
+        restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
+        ratings = restaurant.restaurantrating_set.all()
+        ratings_page = self.custom_pagination.paginate_queryset(ratings, request)
+        serializer = self.get_serializer(ratings_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
