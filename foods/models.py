@@ -12,14 +12,14 @@ class Food(BaseModel):
     name = models.CharField(max_length=50)
     price = models.FloatField()
     description = models.TextField()
+    image = models.ImageField(upload_to='foods')
     making_time = models.PositiveIntegerField()
     making_time_type = models.CharField(choices=TIME_TYPE_OPTIONS, max_length=50, blank=True)
     qty = models.PositiveIntegerField()
-    image = models.ImageField(upload_to='foods')
 
+    qty_type = models.ForeignKey('QtyType', on_delete=models.CASCADE)
     restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE, null=True)
     food_category = models.ForeignKey('FoodCategory', on_delete=models.CASCADE)
-    qty_type = models.ForeignKey('QtyType', on_delete=models.CASCADE)
     meal_time_types = models.ManyToManyField('MealTimeType')
 
     def __str__(self):
