@@ -39,8 +39,8 @@ class FoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'description', 'price', 'food_category', 'qty', 'qty_type', 'making_time', 'meal_time_types',
-            'restaurant', 'created_at', 'updated_at', 'image')
+            'id', 'name', 'description', 'price', 'food_category', 'qty', 'qty_type', 'making_time', 'making_time_type',
+            'meal_time_types', 'restaurant', 'created_at', 'updated_at')
 
 
 class FoodCategorySerializer(serializers.ModelSerializer):
