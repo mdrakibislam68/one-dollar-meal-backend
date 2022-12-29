@@ -33,7 +33,7 @@ class MealTimeTypeSerializer(serializers.ModelSerializer):
 class FoodAttachmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = FoodAttachment
-        fields = ['food', 'image']
+        fields = ['id', 'food', 'image']
 
     def validate(self, attrs):
         user = None
