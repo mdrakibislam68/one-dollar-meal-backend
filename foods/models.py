@@ -12,7 +12,6 @@ class Food(BaseModel):
     name = models.CharField(max_length=50)
     price = models.FloatField()
     description = models.TextField()
-    image = models.ImageField(upload_to='foods')
     making_time = models.PositiveIntegerField()
     making_time_type = models.CharField(choices=TIME_TYPE_OPTIONS, max_length=50, blank=True)
     qty = models.PositiveIntegerField()
