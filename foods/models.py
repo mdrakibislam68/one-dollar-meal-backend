@@ -1,6 +1,5 @@
 from django.db import models
 
-
 # Create your models here.
 from utilities.base_models import BaseModel
 
@@ -22,10 +21,26 @@ class Food(BaseModel):
         return self.name
 
 
+class FoodAttachment(BaseModel):
+    image = models.ImageField(upload_to='foods')
+    food = models.ForeignKey('Food', on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.food.name
+
+
+class FoodNutrition(BaseModel):
+    name = models.CharField(max_length=50)
+    value = models.FloatField()
+    food = models.ForeignKey('Food', on_delete=models.CASCADE)
+    is_valid = models.BooleanField(default=False)
+
+
 class FoodCategory(models.Model):
     name = models.CharField(max_length=50)
     is_approved = models.BooleanField(default=False)
-    category_for_restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.SET_NULL, null=True, blank=True)
+    category_for_restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.SET_NULL, null=True,
+                                                blank=True)
     category_for_food = models.ForeignKey('Food', on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
@@ -52,4 +67,3 @@ class FavoriteFood(BaseModel):
 
     def __str__(self):
         return self.food.name
-
