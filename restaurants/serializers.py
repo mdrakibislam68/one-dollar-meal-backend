@@ -31,7 +31,7 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
         model = Restaurant
         fields = (
             'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'opening_time',
-            'closing_time', 'lng', 'lat', 'features', 'food_categories', 'payment_methods'
+            'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
 
     def validate(self, attrs):
@@ -67,6 +67,6 @@ class RestaurantSerializer(serializers.ModelSerializer):
         model = Restaurant
         fields = (
             'id', 'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'user', 'opening_time',
-            'closing_time', 'lng', 'lat', 'features', 'food_categories', 'payment_methods'
+            'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
 
