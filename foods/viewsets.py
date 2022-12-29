@@ -1,4 +1,3 @@
-from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAdminUser
@@ -28,8 +27,21 @@ class FoodsViewSet(ModelViewSet):
         return super(self.__class__, self).get_permissions()
 
     def get_queryset(self):
-        if self.action in ['list', 'retrieve']:
+        if self.action in ['list', 'retrieve', 'update']:
             return Food.objects.all()
+
+    def update(self, request, *args, **kwargs):
+        partial = kwargs.pop('partial', False)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        if Food.objects.filter(id=instance.id, restaurant__user=request.user).exists():
+            self.perform_update(serializer)
+            if getattr(instance, '_prefetched_objects_cache', None):
+                instance._prefetched_objects_cache = {}
+            serializer = FoodListSerializer(Food.objects.get(id=instance.id))
+            return Response(serializer.data)
+        return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
 
     @action(detail=False, methods=['GET'], name='Foods Category List', url_path='foods-categories-list')
     def food_categories_list(self, request):
