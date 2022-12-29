@@ -1,7 +1,6 @@
-from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import action
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
@@ -16,14 +15,14 @@ class RestaurantViewSets(ModelViewSet):
             return RestaurantCreateSerializer
         elif self.action in ['list', 'retrieve', 'owner_restaurant_list']:
             return RestaurantSerializer
-        elif self.action == ['update', 'owner_restaurant_detail']:
+        elif self.action in ['update', 'owner_restaurant_detail']:
             return RestaurantUpdateSerializer
         return RestaurantSerializer
 
     def get_queryset(self):
         if self.action in ['list']:
             return Restaurant.objects.filter(is_approved=True)
-        elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail' ]:
+        elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
             user = self.request.user
             return Restaurant.objects.filter(user=user, is_approved=True)
         return Restaurant.objects.filter(is_approved=True)
@@ -46,7 +45,7 @@ class RestaurantViewSets(ModelViewSet):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
-    @action(detail=True, methods=['GET', 'PUT'], name='Owner Restaurant list',
+    @action(detail=True, methods=['GET', 'PUT'], name='Owner Restaurant Details',
             url_path=r'owner-detail')
     def owner_restaurant_detail(self, request, pk=None):
         query = self.get_object()
