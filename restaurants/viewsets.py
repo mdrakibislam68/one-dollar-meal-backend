@@ -20,7 +20,7 @@ class RestaurantViewSets(ModelViewSet):
         return RestaurantSerializer
 
     def get_queryset(self):
-        if self.action in ['list']:
+        if self.action in ['list', 'retrieve']:
             return Restaurant.objects.filter(is_approved=True)
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
             user = self.request.user
@@ -28,7 +28,7 @@ class RestaurantViewSets(ModelViewSet):
         return Restaurant.objects.filter(is_approved=True)
 
     def get_permissions(self):
-        if self.action in ['list']:
+        if self.action in ['list', 'retrieve']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser]
@@ -41,13 +41,27 @@ class RestaurantViewSets(ModelViewSet):
         headers = self.get_success_headers(serializer.data)
         return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
+    def update(self, request, *args, **kwargs):
+        partial = kwargs.pop('partial', False)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        if Restaurant.objects.filter(id=instance.id, user=request.user).exists():
+            self.perform_update(serializer)
+            if getattr(instance, '_prefetched_objects_cache', None):
+                instance._prefetched_objects_cache = {}
+            serializer = RestaurantSerializer(Restaurant.objects.get(id=instance.id))
+            return Response(serializer.data)
+        return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
+
+
     @action(detail=False, methods=['GET'], name='Owner Restaurant list', url_path='owner-list')
     def owner_restaurant_list(self, request, *args, **kwargs):
         serializer = self.get_serializer(self.get_queryset(), many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
-    @action(detail=True, methods=['GET', 'PUT'], name='Owner Restaurant Details',
-            url_path=r'owner-detail')
+    @action(detail=True, methods=['GET', 'PUT'], name='Owner Restaurant Details', url_path=r'owner-detail')
     def owner_restaurant_detail(self, request, pk=None):
         query = self.get_object()
         if request.method == 'GET':
@@ -60,7 +74,7 @@ class RestaurantViewSets(ModelViewSet):
             query = self.get_object()
             serializer = RestaurantSerializer(query)
             return Response(serializer.data)
-        return Response({'message': 'No restaurant found!'}, status=status.HTTP_404_NOT_FOUND)
+        return Response({'none_field_error': ['No restaurant found!']}, status=status.HTTP_404_NOT_FOUND)
 
     @action(detail=False, methods=['GET'], name='Restaurant Feature list', url_path='restaurant-feature')
     def restaurant_feature(self, request):

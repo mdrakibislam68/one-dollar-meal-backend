@@ -41,7 +41,7 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
             user = request.user
         restaurant_owner = Account.objects.get(email=user)
         if not restaurant_owner.has_restaurants:
-            raise serializers.ValidationError('Invalid account')
+            raise serializers.ValidationError('You have no access to create restaurant.')
 
         return attrs
 

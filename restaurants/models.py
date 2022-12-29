@@ -30,8 +30,7 @@ class Restaurant(BaseModel):
         return self.name
 
     def get_user_profile(self, user):
-        print(self.user)
-        return Account.objects.get(user=user)
+        return self.user == user
 
 
 class RestaurantFeature(models.Model):
