@@ -31,7 +31,7 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
         model = Restaurant
         fields = (
             'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'opening_time',
-            'closing_time', 'lng', 'lat', 'features', 'food_categories', 'payment_methods'
+            'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
 
     def validate(self, attrs):
@@ -41,7 +41,7 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
             user = request.user
         restaurant_owner = Account.objects.get(email=user)
         if not restaurant_owner.has_restaurants:
-            raise serializers.ValidationError('Invalid account')
+            raise serializers.ValidationError('You have no access to create restaurant.')
 
         return attrs
 
@@ -51,7 +51,8 @@ class RestaurantUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'name', 'description'
+            'name', 'description', 'address', 'phone', 'email', 'website', 'opening_time',
+            'closing_time', 'lng', 'lat',
         )
 
 
@@ -66,6 +67,6 @@ class RestaurantSerializer(serializers.ModelSerializer):
         model = Restaurant
         fields = (
             'id', 'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'user', 'opening_time',
-            'closing_time', 'lng', 'lat', 'features', 'food_categories', 'payment_methods'
+            'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
 

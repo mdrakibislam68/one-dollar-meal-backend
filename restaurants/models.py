@@ -18,6 +18,7 @@ class Restaurant(BaseModel):
     lng = models.FloatField(blank=True)
     lat = models.FloatField(blank=True)
     is_approved = models.BooleanField(default=False)
+    image = models.ImageField(upload_to='restaurant', null=True)
 
     features = models.ManyToManyField('RestaurantFeature')
     payment_methods = models.ManyToManyField('RestaurantPaymentMethod')
@@ -30,8 +31,7 @@ class Restaurant(BaseModel):
         return self.name
 
     def get_user_profile(self, user):
-        print(self.user)
-        return Account.objects.get(user=user)
+        return self.user == user
 
 
 class RestaurantFeature(models.Model):
