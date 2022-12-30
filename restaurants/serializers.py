@@ -70,3 +70,13 @@ class RestaurantSerializer(serializers.ModelSerializer):
             'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
 
+
+class RestaurantInFoodListSerializer(serializers.ModelSerializer):
+    features = RestaurantFeatureSerializer(many=True)
+    city = serializers.StringRelatedField()
+    country = serializers.StringRelatedField()
+
+    class Meta:
+        model = Restaurant
+        fields = ('id', 'name', 'features', 'address', 'city', 'country', 'opening_time', 'closing_time')
+

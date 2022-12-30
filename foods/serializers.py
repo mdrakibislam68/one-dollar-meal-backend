@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment
-from restaurants.serializers import RestaurantSerializer
+from restaurants.serializers import RestaurantInFoodListSerializer
 
 Account = get_user_model()
 
@@ -50,13 +50,13 @@ class FoodAttachmentSerializer(serializers.ModelSerializer):
 
 
 class FoodListSerializer(serializers.ModelSerializer):
-    restaurant_info = RestaurantSerializer(read_only=True, source='restaurant')
+    restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')
     qty_type = serializers.StringRelatedField(read_only=True)
 
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'price', 'feature_image', 'making_time', 'making_time_type', 'qty', 'qty_type',
+            'id', 'name', 'price', 'feature_image', 'making_time', 'making_time_type', 'qty', 'qty_type', 'description',
             'restaurant_info',)
 
 
