@@ -13,6 +13,14 @@ class RestaurantRating(BaseModel):
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
     restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE)
 
+    @property
+    def rating(self):
+        total_rating = self.staff_behavior + self.food_test + self.hospitality + self.packaging
+        print(total_rating)
+        return total_rating/4
+
+
+
     def __str__(self):
         return self.comment
 
