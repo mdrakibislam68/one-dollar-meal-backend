@@ -5,14 +5,17 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.models import Food, FoodCategory
-from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer
+from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
+    FoodDetailSerializer
 from utilities.serializers import EmptySerializer
 
 
 class FoodsViewSet(ModelViewSet):
     def get_serializer_class(self):
-        if self.action in ['list', 'retrieve']:
+        if self.action == 'list':
             return FoodListSerializer
+        if self.action == 'retrieve':
+            return FoodDetailSerializer
         elif self.action in ['create', 'update']:
             return FoodSerializer
         elif self.action == 'add_food_attachment':

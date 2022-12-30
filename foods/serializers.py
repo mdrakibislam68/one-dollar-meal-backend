@@ -60,6 +60,21 @@ class FoodListSerializer(serializers.ModelSerializer):
             'restaurant_info',)
 
 
+class FoodDetailSerializer(serializers.ModelSerializer):
+    restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')
+    phone = serializers.CharField(read_only=True, source='restaurant.phone')
+    lng = serializers.FloatField(read_only=True, source='restaurant.lng')
+    lat = serializers.FloatField(read_only=True, source='restaurant.lat')
+    images = FoodAttachmentSerializer(read_only=True, many=True, source='foodattachment_set')
+    qty_type = serializers.StringRelatedField(read_only=True)
+
+    class Meta:
+        model = Food
+        fields = (
+            'id', 'name', 'price', 'feature_image', 'images', 'making_time', 'making_time_type', 'qty', 'qty_type',
+            'description', 'phone', 'restaurant_info', 'lat', 'lng')
+
+
 class FoodCategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = FoodCategory
