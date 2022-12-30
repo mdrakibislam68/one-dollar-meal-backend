@@ -1,23 +1,10 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from foods.serializers import FoodCategoriesSerializer
-# from locations.models import City, Country
+from foods.models import FoodCategory
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod
 
 Account = get_user_model()
-
-
-# class CitySerializer(serializers.ModelSerializer):
-#     class Meta:
-#         model = City
-#         fields = ('id', 'name')
-#
-#
-# class CountrySerializer(serializers.ModelSerializer):
-#     class Meta:
-#         model = Country
-#         fields = ('id', 'name')
 
 
 class RestaurantFeatureSerializer(serializers.ModelSerializer):
@@ -32,12 +19,19 @@ class RestaurantPaymentMethodSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class FoodCategoriesSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FoodCategory
+        fields = ('id', 'name')
+
+
 class RestaurantCreateSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Restaurant
         fields = (
-            'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'user', 'opening_time',
-            'closing_time', 'lng', 'lat', 'features', 'food_categories', 'payment_methods'
+            'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'opening_time',
+            'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
 
     def validate(self, attrs):
@@ -47,9 +41,19 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
             user = request.user
         restaurant_owner = Account.objects.get(email=user)
         if not restaurant_owner.has_restaurants:
-            raise serializers.ValidationError('Invalid account')
+            raise serializers.ValidationError('You have no access to create restaurant.')
 
         return attrs
+
+
+class RestaurantUpdateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Restaurant
+        fields = (
+            'name', 'description', 'address', 'phone', 'email', 'website', 'opening_time',
+            'closing_time', 'lng', 'lat',
+        )
 
 
 class RestaurantSerializer(serializers.ModelSerializer):
@@ -63,5 +67,6 @@ class RestaurantSerializer(serializers.ModelSerializer):
         model = Restaurant
         fields = (
             'id', 'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'user', 'opening_time',
-            'closing_time', 'lng', 'lat', 'features', 'food_categories', 'payment_methods'
+            'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
+

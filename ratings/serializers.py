@@ -1,8 +1,17 @@
 from rest_framework import serializers
+from django.contrib.auth import get_user_model
+Account = get_user_model()
 from .models import FoodRating, RestaurantRating
 
 
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Account
+        fields = ('id','avatar','first_name', 'last_name',)
+
+
 class FoodRatingSerializer(serializers.ModelSerializer):
+    user = UserSerializer()
     class Meta:
         model = FoodRating
         fields = ('ratings', 'comment', 'user')
@@ -18,6 +27,29 @@ class FoodRatingCreateSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         try:
             if attrs['ratings'] > 5:
+                raise Exception("Invalid rating")
+        except Exception:
+            raise serializers.ValidationError({"rating": "Invalid rating"})
+        return attrs
+
+
+class RestaurantRatingSerializer(serializers.ModelSerializer):
+    ratings = serializers.FloatField(source='rating', allow_null=True, read_only=True)
+    user = UserSerializer()
+    class Meta:
+        model = RestaurantRating
+        fields = ('ratings', 'comment', 'user')
+
+
+class RestaurantRatingCreateSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = RestaurantRating
+        fields = ('staff_behavior', 'food_test', 'hospitality', 'packaging', 'comment')
+
+    def validate(self, attrs):
+        try:
+            if (attrs['staff_behavior'] > 5) or (attrs['food_test'] > 5) or (attrs['hospitality'] > 5) or (attrs['packaging'] > 5) :
                 raise Exception("Invalid rating")
         except Exception:
             raise serializers.ValidationError({"rating": "Invalid rating"})
