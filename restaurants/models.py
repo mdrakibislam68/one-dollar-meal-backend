@@ -37,6 +37,9 @@ class Restaurant(BaseModel):
 class RestaurantFeature(models.Model):
     name = models.CharField(max_length=50)
 
+    is_approved = models.BooleanField(default=False)
+    extra_feature = models.ForeignKey('Restaurant', on_delete=models.SET_NULL, null=True, blank=True)
+
 
     def __str__(self):
         return self.name

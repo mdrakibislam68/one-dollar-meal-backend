@@ -7,9 +7,12 @@ from rest_framework.viewsets import ModelViewSet
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer
+from utilities.paginations import StandardResultsSetPagination
 
 
 class RestaurantViewSets(ModelViewSet):
+    pagination_class = StandardResultsSetPagination
+
     def get_serializer_class(self):
         if self.action in ['create']:
             return RestaurantCreateSerializer
@@ -17,6 +20,8 @@ class RestaurantViewSets(ModelViewSet):
             return RestaurantSerializer
         elif self.action in ['update', 'owner_restaurant_detail']:
             return RestaurantUpdateSerializer
+        elif self.action == 'create_restaurant_feature':
+            return RestaurantFeatureSerializer
         return RestaurantSerializer
 
     def get_queryset(self):
@@ -76,13 +81,21 @@ class RestaurantViewSets(ModelViewSet):
             return Response(serializer.data)
         return Response({'none_field_error': ['No restaurant found!']}, status=status.HTTP_404_NOT_FOUND)
 
-    @action(detail=False, methods=['GET'], name='Restaurant Feature list', url_path='restaurant-feature')
+    @action(detail=False, methods=['GET'], name='Restaurant Feature list', url_path='feature')
     def restaurant_feature(self, request):
-        queryset = RestaurantFeature.objects.all()
+        queryset = RestaurantFeature.objects.filter(is_approved=True)
         serializer = RestaurantFeatureSerializer(queryset, many=True)
         return Response(serializer.data)
 
-    @action(detail=False, methods=['GET'], name='Restaurant Payment Method list', url_path='restaurant-payment-method')
+    @action(detail=False, methods=['POST'], name='Extra Feature Create', url_path='extra_feature')
+    def create_restaurant_feature(self, request):
+        serializer = RestaurantFeatureSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message': 'New Feature created successfully!'}, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors)
+
+    @action(detail=False, methods=['GET'], name='Restaurant Payment Method list', url_path='payment-method')
     def restaurant_payment_method(self, request):
         queryset = RestaurantPaymentMethod.objects.all()
         serializer = RestaurantPaymentMethodSerializer(queryset, many=True)
