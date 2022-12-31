@@ -48,6 +48,9 @@ class RestaurantFeature(models.Model):
 class RestaurantPaymentMethod(models.Model):
     name = models.CharField(max_length=50)
 
+    is_approved = models.BooleanField(default=False)
+    extra_payment_method = models.ForeignKey('Restaurant', on_delete=models.SET_NULL, null=True, blank=True)
+
     def __str__(self):
         return self.name
 

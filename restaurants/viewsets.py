@@ -12,6 +12,7 @@ from utilities.paginations import StandardResultsSetPagination
 
 class RestaurantViewSets(ModelViewSet):
     pagination_class = StandardResultsSetPagination
+    custom_pagination = StandardResultsSetPagination()
 
     def get_serializer_class(self):
         if self.action in ['create']:
@@ -22,6 +23,8 @@ class RestaurantViewSets(ModelViewSet):
             return RestaurantUpdateSerializer
         elif self.action == 'create_restaurant_feature':
             return RestaurantFeatureSerializer
+        elif self.action == 'create_extra_payment_method':
+            return RestaurantPaymentMethodSerializer
         return RestaurantSerializer
 
     def get_queryset(self):
@@ -60,11 +63,11 @@ class RestaurantViewSets(ModelViewSet):
             return Response(serializer.data)
         return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
 
-
     @action(detail=False, methods=['GET'], name='Owner Restaurant list', url_path='owner-list')
     def owner_restaurant_list(self, request, *args, **kwargs):
-        serializer = self.get_serializer(self.get_queryset(), many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        serializer = self.get_serializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
 
     @action(detail=True, methods=['GET', 'PUT'], name='Owner Restaurant Details', url_path=r'owner-detail')
     def owner_restaurant_detail(self, request, pk=None):
@@ -97,6 +100,15 @@ class RestaurantViewSets(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Restaurant Payment Method list', url_path='payment-method')
     def restaurant_payment_method(self, request):
-        queryset = RestaurantPaymentMethod.objects.all()
+        queryset = RestaurantPaymentMethod.objects.filter(is_approved=True)
         serializer = RestaurantPaymentMethodSerializer(queryset, many=True)
         return Response(serializer.data)
+
+    @action(detail=False, methods=['POST'], name='Extra Payment Method Create', url_path='extra-payment-method')
+    def create_extra_payment_method(self, request):
+        serializer = self.serializer_class(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message': 'New Payment Method created successfully!'}, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors)
+

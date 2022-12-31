@@ -21,11 +21,18 @@ class RestaurantFeatureSerializer(serializers.ModelSerializer):
         return attrs
 
 
-        # RestaurantPaymentMethod
+# RestaurantPaymentMethod
 class RestaurantPaymentMethodSerializer(serializers.ModelSerializer):
     class Meta:
         model = RestaurantPaymentMethod
-        fields = '__all__'
+        fields = ('id', 'name')
+
+    def validate(self, attrs):
+        if attrs['name']:
+            if RestaurantPaymentMethod.objects.filter(name=attrs['name']).exists():
+                raise serializers.ValidationError({"name": "This method name is already exist in the payment method list"})
+
+        return attrs
 
 
 # FoodCategories
