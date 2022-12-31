@@ -4,10 +4,11 @@ from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
-from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod
+from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
-    RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer
+    RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantSerializer
 from utilities.paginations import StandardResultsSetPagination
+from utilities.serializers import EmptySerializer
 
 
 class RestaurantViewSets(ModelViewSet):
@@ -25,6 +26,10 @@ class RestaurantViewSets(ModelViewSet):
             return RestaurantFeatureSerializer
         elif self.action == 'extra_payment_method':
             return RestaurantPaymentMethodSerializer
+        elif self.action == 'favorite_restaurant_list':
+            return FavoriteRestaurantSerializer
+        elif self.action == 'add_to_favorite':
+            return EmptySerializer
         return RestaurantSerializer
 
     def get_queryset(self):
@@ -33,6 +38,8 @@ class RestaurantViewSets(ModelViewSet):
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
             user = self.request.user
             return Restaurant.objects.filter(user=user, is_approved=True)
+        elif self.action == 'favorite_restaurant_list':
+            return FavoriteRestaurant.objects.filter(user=self.request.user)
         return Restaurant.objects.filter(is_approved=True)
 
     def get_permissions(self):
@@ -83,6 +90,12 @@ class RestaurantViewSets(ModelViewSet):
             serializer = RestaurantSerializer(query)
             return Response(serializer.data)
         return Response({'none_field_error': ['No restaurant found!']}, status=status.HTTP_404_NOT_FOUND)
+
+    @action(detail=False, methods=['GET'], name='Favorite Restaurant list', url_path='favorite-list')
+    def favorite_restaurant_list(self, request):
+        queryset = self.get_queryset()
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='Restaurant Feature list', url_path='feature')
     def restaurant_feature(self, request):

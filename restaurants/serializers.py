@@ -96,5 +96,5 @@ class FavoriteRestaurantSerializer(serializers.ModelSerializer):
 
      class Meta:
          model = FavoriteRestaurant
-         fields = '__all__'
+         fields = ('id', 'restaurant')
 
