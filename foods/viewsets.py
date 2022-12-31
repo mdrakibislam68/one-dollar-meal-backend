@@ -4,9 +4,9 @@ from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
-from foods.models import Food, FoodCategory
+from foods.models import Food, FoodCategory, FavoriteFood
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
-    FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer
+    FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FavoriteFoodSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -96,4 +96,12 @@ class FoodsViewSet(ModelViewSet):
     def available_restaurant_foods(self, request):
         queryset = self.get_queryset()
         serializer = ShortFoodListSerializer(queryset, many=True)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=['POST', 'DELETE'], name='Add to Favorite Food',
+            url_path='add-to-favorite')
+    def add_to_favorite(self, request, pk=None):
+        food = Food.objects.get(id=pk)
+        favorite_food = FavoriteFood.objects.create(food=food, user=request.user)
+        serializer = FavoriteFoodSerializer(favorite_food)
         return Response(serializer.data)

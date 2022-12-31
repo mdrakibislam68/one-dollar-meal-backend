@@ -3,7 +3,7 @@ from abc import ABC
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment
+from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood
 from restaurants.serializers import RestaurantInFoodListSerializer
 
 Account = get_user_model()
@@ -103,3 +103,9 @@ class FoodCategorySerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({"name": "This category name is already exist in the list"})
 
         return attrs
+
+
+class FavoriteFoodSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FavoriteFood
+        fields = ['id', 'food', 'user']
