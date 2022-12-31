@@ -23,7 +23,7 @@ class RestaurantViewSets(ModelViewSet):
             return RestaurantUpdateSerializer
         elif self.action == 'create_restaurant_feature':
             return RestaurantFeatureSerializer
-        elif self.action == 'create_extra_payment_method':
+        elif self.action == 'extra_payment_method':
             return RestaurantPaymentMethodSerializer
         return RestaurantSerializer
 
@@ -92,7 +92,7 @@ class RestaurantViewSets(ModelViewSet):
 
     @action(detail=False, methods=['POST'], name='Extra Feature Create', url_path='extra_feature')
     def create_restaurant_feature(self, request):
-        serializer = RestaurantFeatureSerializer(data=request.data)
+        serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
             return Response({'message': 'New Feature created successfully!'}, status=status.HTTP_201_CREATED)
@@ -105,8 +105,8 @@ class RestaurantViewSets(ModelViewSet):
         return Response(serializer.data)
 
     @action(detail=False, methods=['POST'], name='Extra Payment Method Create', url_path='extra-payment-method')
-    def create_extra_payment_method(self, request):
-        serializer = self.serializer_class(data=request.data)
+    def extra_payment_method(self, request):
+        serializer = self.get_serializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
             return Response({'message': 'New Payment Method created successfully!'}, status=status.HTTP_201_CREATED)
