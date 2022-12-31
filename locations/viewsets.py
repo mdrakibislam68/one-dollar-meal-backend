@@ -91,8 +91,9 @@ class LocationViewSet(ModelViewSet):
     def state_city(self, request, pk=None, state_id=None):
         state = get_object_or_404(StateOrDivision.objects.all(), pk=state_id)
         cities = state.city_set.all()
-        serializer = CitySerializer(cities, many=True)
-        return Response(serializer.data)
+        city_pages = self.custom_pagination.paginate_queryset(cities, request)
+        serializer = CitySerializer(city_pages, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='state list', url_path='states')
     def state_list(self, request):

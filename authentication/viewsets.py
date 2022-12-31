@@ -111,7 +111,7 @@ class AuthViewSets(InitialModelViewSet):
                 'refresh': str(refresh),
                 'access': str(refresh.access_token),
                 'user': {
-                    'id': str(user.first_name),
+                    'id': str(user.id),
                     'first_name': str(user.first_name),
                     'last_name': str(user.last_name),
                     'email': str(user.email),
