@@ -98,5 +98,6 @@ class LocationViewSet(ModelViewSet):
     @action(detail=False, methods=['GET'], name='state list', url_path='states')
     def state_list(self, request):
         states = StateOrDivision.objects.all()
-        serializer = StateOrDivisionSerializer(states, many=True)
-        return Response(serializer.data)
+        state_pages = self.custom_pagination.paginate_queryset(states, request)
+        serializer = StateOrDivisionSerializer(state_pages, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
