@@ -7,10 +7,13 @@ from rest_framework.viewsets import ModelViewSet
 from foods.models import Food, FoodCategory
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer
+from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
 
 class FoodsViewSet(ModelViewSet):
+    pagination_class = StandardResultsSetPagination
+
     def get_serializer_class(self):
         if self.action == 'list':
             return FoodListSerializer
