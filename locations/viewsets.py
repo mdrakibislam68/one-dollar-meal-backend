@@ -60,8 +60,9 @@ class LocationViewSet(ModelViewSet):
     def country_city(self, request, pk=None, country_id=None):
         country = get_object_or_404(self.get_queryset(), pk=country_id)
         cities = country.city_set.all()
-        serializer = CitySerializer(cities, many=True)
-        return Response(serializer.data)
+        city_pages = self.custom_pagination.paginate_queryset(cities, request)
+        serializer = CitySerializer(city_pages, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='country and state',
             url_path='country_list/(?P<country_id>[^/.]+)/states')
