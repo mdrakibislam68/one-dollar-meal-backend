@@ -110,6 +110,13 @@ class AuthViewSets(InitialModelViewSet):
             return Response({
                 'refresh': str(refresh),
                 'access': str(refresh.access_token),
+                'user': {
+                    'id': str(user.first_name),
+                    'first_name': str(user.first_name),
+                    'last_name': str(user.last_name),
+                    'email': str(user.email),
+                    'is_staff': str(user.is_staff),
+                }
             })
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
