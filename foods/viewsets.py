@@ -6,7 +6,7 @@ from rest_framework.viewsets import ModelViewSet
 
 from foods.models import Food, FoodCategory
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
-    FoodDetailSerializer, ShortFoodListSerializer
+    FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -24,12 +24,14 @@ class FoodsViewSet(ModelViewSet):
             return FoodSerializer
         elif self.action == 'related_food':
             return ShortFoodListSerializer
+        elif self.action == 'available_restaurant_foods':
+            return AvailableRestaurantFoodsSerializer
         elif self.action == 'add_food_attachment':
             return FoodAttachmentSerializer
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve', 'related_food']:
+        if self.action in ['list', 'retrieve', 'related_food', 'available_restaurant_foods']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser, ]
@@ -38,11 +40,14 @@ class FoodsViewSet(ModelViewSet):
     def get_queryset(self):
         if self.action in ['list', 'retrieve', 'update']:
             return Food.objects.all()
-        if self.action == 'related_food':
+        elif self.action == 'related_food':
             category = self.request.query_params.get('category')
             if category:
                 return Food.objects.filter(food_category=category)
             return Food.objects.all()
+        elif self.action == 'available_restaurant_foods':
+            restaurant_id = self.request.data.get('restaurant_id')
+            return Food.objects.filter(restaurant=restaurant_id)
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
@@ -85,3 +90,10 @@ class FoodsViewSet(ModelViewSet):
         result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=['POST'], name='Available Restaurant Foods List',
+            url_path='available-restaurant-foods')
+    def available_restaurant_foods(self, request):
+        queryset = self.get_queryset()
+        serializer = ShortFoodListSerializer(queryset, many=True)
+        return Response(serializer.data)

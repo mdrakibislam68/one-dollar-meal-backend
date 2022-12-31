@@ -1,3 +1,5 @@
+from abc import ABC
+
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
@@ -68,6 +70,11 @@ class ShortFoodListSerializer(serializers.ModelSerializer):
         fields = (
             'id', 'name', 'price', 'feature_image', 'making_time', 'making_time_type', 'qty', 'qty_type', 'description'
         )
+
+
+# This serializer created just for get HTML field in browsable api view
+class AvailableRestaurantFoodsSerializer(serializers.Serializer):
+    restaurant_id = serializers.IntegerField()
 
 
 class FoodDetailSerializer(serializers.ModelSerializer):
