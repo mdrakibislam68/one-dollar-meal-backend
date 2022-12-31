@@ -6,12 +6,13 @@ from rest_framework.viewsets import ModelViewSet
 
 from foods.models import Food, FoodCategory
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
-    FoodDetailSerializer
+    FoodDetailSerializer, ShortFoodListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
 
 class FoodsViewSet(ModelViewSet):
+    custom_pagination = StandardResultsSetPagination()
     pagination_class = StandardResultsSetPagination
 
     def get_serializer_class(self):
@@ -21,12 +22,14 @@ class FoodsViewSet(ModelViewSet):
             return FoodDetailSerializer
         elif self.action in ['create', 'update']:
             return FoodSerializer
+        elif self.action == 'related_food':
+            return ShortFoodListSerializer
         elif self.action == 'add_food_attachment':
             return FoodAttachmentSerializer
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['list']:
+        if self.action in ['list', 'retrieve', 'related_food']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser, ]
@@ -34,6 +37,11 @@ class FoodsViewSet(ModelViewSet):
 
     def get_queryset(self):
         if self.action in ['list', 'retrieve', 'update']:
+            return Food.objects.all()
+        if self.action == 'related_food':
+            category = self.request.query_params.get('category')
+            if category:
+                return Food.objects.filter(food_category=category)
             return Food.objects.all()
 
     def update(self, request, *args, **kwargs):
@@ -71,3 +79,9 @@ class FoodsViewSet(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
+
+    @action(detail=True, methods=['GET'], name='Related Food List', url_path='related-food')
+    def related_food(self, request, pk=None):
+        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        serializer = self.get_serializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
