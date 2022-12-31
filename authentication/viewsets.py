@@ -195,3 +195,14 @@ class AuthViewSets(InitialModelViewSet):
             query = Account.objects.get(pk=request.user.id)
             serializer = self.get_serializer(query)
             return Response(serializer.data)
+
+
+    @action(detail=False, methods=['POST'], name='User Social Register',)
+    def user_social_register(self, request):
+        serializer = self.get_serializer(data=request.data, context={'request': self.request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save(user=request.user)
+        query = Account.objects.get(user__id=request.user.id)
+        query.social_account_setup()
+        serializer = ProfileInfoSerializer(query)
+        return Response(serializer.data)
