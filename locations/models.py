@@ -20,6 +20,22 @@ class Country(models.Model):
     lat = models.CharField(max_length=50, blank=True)
     lng = models.CharField(max_length=50, blank=True)
 
+
+    def country_rating(self):
+        all_ratings = []
+        print(all_ratings)
+        cities = self.city_set.all()
+        for city in cities:
+            if city.rating:
+                all_ratings.append(city.rating)
+        try:
+            country_rating = sum(all_ratings) / len(all_ratings)
+            return country_rating
+        except Exception as e:
+            print('No rating found')
+
+
+
     def __str__(self):
         return self.name
 

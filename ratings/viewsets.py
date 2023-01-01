@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework import status
 
 from foods.models import Food
-from locations.models import City
+from locations.models import City, Country
 from ratings.models import FoodRating
 from ratings.serializers import FoodRatingSerializer, FoodRatingCreateSerializer, RestaurantRatingSerializer, \
     RestaurantRatingCreateSerializer
@@ -109,14 +109,21 @@ class RatingViewSet(ModelViewSet):
     #         return Response("No Rating available", status=status.HTTP_404_NOT_FOUND)
 
 
-    # @action(detail=False, methods=['GET'], name='find city', url_path='cities')
+    # @action(detail=False, methods=['GET'], name='find city', url_path='city')
     # def find_city(self, request, pk=None, food_id=None):
     #     city = get_object_or_404(City, name='Villerupt')
+    #     country = city.country_id
     #
-    #     return Response({'city':str(city.rating)})
+    #     return Response({'city':str(country)})
 
     @action(detail=False, methods=['GET'], name='City rating',url_path='city_rating/(?P<city_id>[^/.]+)')
     def city_rating(self, request, pk=None, city_id=None):
         city = get_object_or_404(City, pk=city_id)
         city_rating = city.rating
         return Response({'city_rating':str(city_rating)})
+
+    @action(detail=False, methods=['GET'], name='Country rating',url_path='country_rating/(?P<country_id>[^/.]+)')
+    def country_rating(self, request, pk=None, country_id=None):
+        country = get_object_or_404(Country, pk=country_id)
+        country_rating = country.country_rating()
+        return Response({'country_rating':str(country_rating)})
