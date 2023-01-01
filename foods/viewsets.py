@@ -4,9 +4,9 @@ from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
-from foods.models import Food, FoodCategory, FavoriteFood
+from foods.models import Food, FoodCategory
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
-    FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FavoriteFoodSerializer
+    FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FoodFavoriteUpdateSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -38,7 +38,7 @@ class FoodsViewSet(ModelViewSet):
         return super(self.__class__, self).get_permissions()
 
     def get_queryset(self):
-        if self.action in ['list', 'retrieve', 'update']:
+        if self.action in ['list', 'retrieve', 'update', 'add_to_favorite']:
             return Food.objects.all()
         elif self.action == 'related_food':
             category = self.request.query_params.get('category')
@@ -95,13 +95,15 @@ class FoodsViewSet(ModelViewSet):
             url_path='available-restaurant-foods')
     def available_restaurant_foods(self, request):
         queryset = self.get_queryset()
-        serializer = ShortFoodListSerializer(queryset, many=True)
+        serializer = ShortFoodListSerializer(queryset, many=True, context={'request': request})
         return Response(serializer.data)
 
-    @action(detail=True, methods=['POST', 'DELETE'], name='Add to Favorite Food',
-            url_path='add-to-favorite')
+    @action(detail=True, methods=['POST'], name='Add or Remove Favorite Food',
+            url_path='add-or-remove-favorite')
     def add_to_favorite(self, request, pk=None):
-        food = Food.objects.get(id=pk)
-        favorite_food = FavoriteFood.objects.create(food=food, user=request.user)
-        serializer = FavoriteFoodSerializer(favorite_food)
-        return Response(serializer.data)
+        query = self.get_object()
+        query.add_or_remove_favorite(request.user)
+        query = self.get_object()
+        return Response(FoodFavoriteUpdateSerializer(query, context={'request': request}).data)
+
+

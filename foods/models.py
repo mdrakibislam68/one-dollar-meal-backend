@@ -25,6 +25,15 @@ class Food(BaseModel):
     def __str__(self):
         return self.name
 
+    def has_favorite(self, user):
+        return self.favoritefood_set.filter(user=user).exists()
+
+    def add_or_remove_favorite(self, user):
+        if self.has_favorite(user):
+            self.favoritefood_set.filter(user=user).delete()
+        else:
+            FavoriteFood.objects.create(food=self, user=user)
+
 
 class FoodAttachment(BaseModel):
     image = models.ImageField(upload_to='foods')

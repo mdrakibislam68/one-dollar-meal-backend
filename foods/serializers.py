@@ -1,5 +1,3 @@
-from abc import ABC
-
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
@@ -54,22 +52,43 @@ class FoodAttachmentSerializer(serializers.ModelSerializer):
 class FoodListSerializer(serializers.ModelSerializer):
     restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')
     qty_type = serializers.StringRelatedField(read_only=True)
+    favorite = serializers.SerializerMethodField()
 
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'price', 'feature_image', 'making_time', 'making_time_type', 'qty', 'qty_type', 'description',
+            'id', 'name', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty', 'qty_type',
+            'description',
             'restaurant_info',)
+
+    def get_favorite(self, obj):
+        return obj.has_favorite(self.context['request'].user)
+
+
+class FoodFavoriteUpdateSerializer(serializers.ModelSerializer):
+    favorite = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Food
+        fields = ('id', 'favorite')
+
+    def get_favorite(self, obj):
+        return obj.has_favorite(self.context['request'].user)
 
 
 class ShortFoodListSerializer(serializers.ModelSerializer):
     qty_type = serializers.StringRelatedField(read_only=True)
+    favorite = serializers.SerializerMethodField()
 
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'price', 'feature_image', 'making_time', 'making_time_type', 'qty', 'qty_type', 'description'
+            'id', 'name', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty', 'qty_type',
+            'description'
         )
+
+    def get_favorite(self, obj):
+        return obj.has_favorite(self.context['request'].user)
 
 
 # This serializer created just for get HTML field in browsable api view
@@ -84,12 +103,16 @@ class FoodDetailSerializer(serializers.ModelSerializer):
     lat = serializers.FloatField(read_only=True, source='restaurant.lat')
     images = FoodAttachmentSerializer(read_only=True, many=True, source='foodattachment_set')
     qty_type = serializers.StringRelatedField(read_only=True)
+    favorite = serializers.SerializerMethodField()
 
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'price', 'feature_image', 'images', 'making_time', 'making_time_type', 'qty', 'qty_type',
-            'description', 'food_category', 'phone', 'restaurant_info', 'lat', 'lng')
+            'id', 'name', 'price', 'favorite', 'feature_image', 'images', 'making_time', 'making_time_type', 'qty',
+            'qty_type', 'description', 'food_category', 'phone', 'restaurant_info', 'lat', 'lng')
+
+    def get_favorite(self, obj):
+        return obj.has_favorite(self.context['request'].user)
 
 
 class FoodCategorySerializer(serializers.ModelSerializer):
