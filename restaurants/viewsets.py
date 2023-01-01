@@ -1,4 +1,3 @@
-from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAdminUser
@@ -58,7 +57,7 @@ class RestaurantViewSets(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save(user=request.user)
         headers = self.get_success_headers(serializer.data)
-        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+        return Response({'message': 'Restaurant Create Successful. Wait admin approval! '}, status=status.HTTP_201_CREATED, headers=headers)
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
@@ -135,4 +134,3 @@ class RestaurantViewSets(ModelViewSet):
             serializer.save()
             return Response({'message': 'New Payment Method created successfully!'}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors)
-
