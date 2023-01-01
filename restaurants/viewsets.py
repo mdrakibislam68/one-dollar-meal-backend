@@ -8,7 +8,7 @@ from rest_framework.viewsets import ModelViewSet
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantSerializer, \
-    FavoriteRestaurantUpdateSerializer
+    FavoriteRestaurantUpdateSerializer, RestaurantShortSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -20,7 +20,9 @@ class RestaurantViewSets(ModelViewSet):
     def get_serializer_class(self):
         if self.action in ['create']:
             return RestaurantCreateSerializer
-        elif self.action in ['list', 'retrieve', 'owner_restaurant_list']:
+        elif self.action == 'list':
+            return RestaurantShortSerializer
+        elif self.action in ['retrieve', 'owner_restaurant_list']:
             return RestaurantSerializer
         elif self.action in ['update', 'owner_restaurant_detail']:
             return RestaurantUpdateSerializer
