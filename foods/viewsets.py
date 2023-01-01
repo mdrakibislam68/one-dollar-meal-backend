@@ -1,9 +1,11 @@
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
+from foods.filters import FoodFilter
 from foods.models import Food, FoodCategory
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FoodFavoriteUpdateSerializer
@@ -14,6 +16,8 @@ from utilities.serializers import EmptySerializer
 class FoodsViewSet(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
     pagination_class = StandardResultsSetPagination
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = FoodFilter
 
     def get_serializer_class(self):
         if self.action == 'list':
@@ -105,5 +109,3 @@ class FoodsViewSet(ModelViewSet):
         query.add_or_remove_favorite(request.user)
         query = self.get_object()
         return Response(FoodFavoriteUpdateSerializer(query, context={'request': request}).data)
-
-
