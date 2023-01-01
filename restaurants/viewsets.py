@@ -3,7 +3,10 @@ from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters
 
+from restaurants.filters import RestaurantFilter
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantSerializer, \
@@ -15,6 +18,9 @@ from utilities.serializers import EmptySerializer
 class RestaurantViewSets(ModelViewSet):
     pagination_class = StandardResultsSetPagination
     custom_pagination = StandardResultsSetPagination()
+    filter_backends = (DjangoFilterBackend, filters.SearchFilter)
+    filterset_class = RestaurantFilter
+    search_fields = ['country']
 
     def get_serializer_class(self):
         if self.action in ['create']:
