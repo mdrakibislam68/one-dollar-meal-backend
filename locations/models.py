@@ -44,6 +44,22 @@ class City(models.Model):
     lng = models.CharField(max_length=50, blank=True, null=True)
     lat = models.CharField(max_length=50, blank=True, null=True)
     image = models.ImageField(upload_to='cities', null=True, blank=True)
+    rating = models.FloatField(null=True)
+
+    def calculate_rating(self):
+        all_ratings = []
+        restaurants = self.restaurant_set.all()
+        for restaurant in restaurants:
+            ratings = restaurant.restaurantrating_set.all()
+            for rating in ratings:
+                all_ratings.append(rating.rating)
+        try:
+            city_rating = sum(all_ratings) / len(all_ratings)
+            self.rating = city_rating
+            self.save()
+            return self
+        except Exception as e:
+            print('null value')
 
     def __str__(self):
         return self.name
