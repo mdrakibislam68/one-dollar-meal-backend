@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood
-from restaurants.serializers import RestaurantInFoodListSerializer
+from restaurants.serializers import RestaurantInFoodListSerializer, RestaurantPaymentMethodSerializer
 
 Account = get_user_model()
 
@@ -97,6 +97,7 @@ class AvailableRestaurantFoodsSerializer(serializers.Serializer):
 
 
 class FoodDetailSerializer(serializers.ModelSerializer):
+    payment_methods = RestaurantPaymentMethodSerializer(read_only=True, many=True, source='restaurant.payment_methods')
     restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')
     phone = serializers.CharField(read_only=True, source='restaurant.phone')
     lng = serializers.FloatField(read_only=True, source='restaurant.lng')
@@ -108,7 +109,8 @@ class FoodDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'price', 'favorite', 'feature_image', 'images', 'making_time', 'making_time_type', 'qty',
+            'id', 'name', 'price', 'payment_methods', 'favorite', 'feature_image', 'images', 'making_time',
+            'making_time_type', 'qty',
             'qty_type', 'description', 'food_category', 'phone', 'restaurant_info', 'lat', 'lng')
 
     def get_favorite(self, obj):
