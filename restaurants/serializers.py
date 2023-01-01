@@ -82,13 +82,17 @@ class RestaurantSerializer(serializers.ModelSerializer):
     food_categories = FoodCategoriesSerializer(many=True)
     city = serializers.StringRelatedField()
     country = serializers.StringRelatedField()
+    favorite = serializers.SerializerMethodField()
 
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'user', 'opening_time',
+            'id', 'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'user', 'favorite', 'opening_time',
             'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
+
+    def get_favorite(self, obj):
+        return obj.has_favorites(self.context['request'].user)
 
 
 # FavoriteRestaurant
@@ -98,3 +102,13 @@ class FavoriteRestaurantSerializer(serializers.ModelSerializer):
          model = FavoriteRestaurant
          fields = ('id', 'restaurant')
 
+
+class FavoriteRestaurantUpdateSerializer(serializers.ModelSerializer):
+    favorite = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Restaurant
+        fields = ('id', 'favorite')
+
+    def get_favorite(self, obj):
+        return obj.has_favorites(self.context['request'].user)

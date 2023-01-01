@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAdminUser
@@ -6,7 +7,8 @@ from rest_framework.viewsets import ModelViewSet
 
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
-    RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantSerializer
+    RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantSerializer, \
+    FavoriteRestaurantUpdateSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -28,7 +30,7 @@ class RestaurantViewSets(ModelViewSet):
             return RestaurantPaymentMethodSerializer
         elif self.action == 'favorite_restaurant_list':
             return FavoriteRestaurantSerializer
-        elif self.action == 'add_to_favorite':
+        elif self.action == 'add_or_delete_favorite':
             return EmptySerializer
         return RestaurantSerializer
 
@@ -96,6 +98,13 @@ class RestaurantViewSets(ModelViewSet):
         queryset = self.get_queryset()
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
+
+    @action(detail=True, methods=['POST'], name='Add or Remove Favorite', url_path='add-or-remove-favorite')
+    def add_or_delete_favorite(self, request, pk=None):
+        query = self.get_object()
+        query.add_or_remove_favorites(request.user)
+        query = self.get_object()
+        return Response(FavoriteRestaurantUpdateSerializer(query, context={'request': request}).data)
 
     @action(detail=False, methods=['GET'], name='Restaurant Feature list', url_path='feature')
     def restaurant_feature(self, request):

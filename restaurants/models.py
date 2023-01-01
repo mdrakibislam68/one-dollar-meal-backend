@@ -33,6 +33,16 @@ class Restaurant(BaseModel):
     def get_user_profile(self, user):
         return self.user == user
 
+    def has_favorites(self, user):
+        return self.favoriterestaurant_set.filter(user=user).exists()
+
+    def add_or_remove_favorites(self, user):
+        if self.has_favorites(user):
+            self.favoriterestaurant_set.filter(user=user).delete()
+        else:
+            FavoriteRestaurant.objects.create(restaurant=self, user=user)
+
+
 
 class RestaurantFeature(models.Model):
     name = models.CharField(max_length=50)
