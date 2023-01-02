@@ -54,7 +54,6 @@ class Country(models.Model):
         self.total_food = total
         self.save()
 
-
     def __str__(self):
         return self.name
 
@@ -97,6 +96,21 @@ class City(models.Model):
             return self
         except Exception as e:
             print('null value')
+
+    def get_total_restaurant(self):
+        restaurants = self.restaurant_set.all().count()
+        self.total_restaurant = restaurants
+        self.save()
+
+    def get_total_food(self):
+        foods = []
+        restaurants = self.restaurant_set.all()
+        for restaurant in restaurants:
+            food_per_restaurant = restaurant.food_set.all().count()
+            foods.append(food_per_restaurant)
+        total = sum(foods)
+        self.total_food = total
+        self.save()
 
     def __str__(self):
         return self.name
