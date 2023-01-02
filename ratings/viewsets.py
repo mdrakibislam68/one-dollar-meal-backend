@@ -84,12 +84,14 @@ class RatingViewSet(ModelViewSet):
     def restaurant_rating_create(self, request, pk=None, restaurant_id=None):
         restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
         city = restaurant.city
+        country = city.country
         print(city)
         user = self.request.user
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(restaurant=restaurant, user=user)
         city.calculate_rating()
+        country.country_rating()
         return Response(serializer.data)
 
     # @action(detail=False, methods=['GET'], name='City rating list',
@@ -109,12 +111,12 @@ class RatingViewSet(ModelViewSet):
     #         return Response("No Rating available", status=status.HTTP_404_NOT_FOUND)
 
 
-    # @action(detail=False, methods=['GET'], name='find city', url_path='city')
-    # def find_city(self, request, pk=None, food_id=None):
-    #     city = get_object_or_404(City, name='Villerupt')
-    #     country = city.country_id
-    #
-    #     return Response({'city':str(country)})
+    @action(detail=False, methods=['GET'], name='find city', url_path='city')
+    def find_city(self, request, pk=None, food_id=None):
+        city = get_object_or_404(City, name='Villerupt')
+        country = city.country_id
+
+        return Response({'country':str(country)})
 
     @action(detail=False, methods=['GET'], name='City rating',url_path='city_rating/(?P<city_id>[^/.]+)')
     def city_rating(self, request, pk=None, city_id=None):
@@ -125,5 +127,5 @@ class RatingViewSet(ModelViewSet):
     @action(detail=False, methods=['GET'], name='Country rating',url_path='country_rating/(?P<country_id>[^/.]+)')
     def country_rating(self, request, pk=None, country_id=None):
         country = get_object_or_404(Country, pk=country_id)
-        country_rating = country.country_rating()
+        country_rating = country.rating
         return Response({'country_rating':str(country_rating)})

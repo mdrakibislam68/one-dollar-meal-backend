@@ -19,21 +19,40 @@ class Country(models.Model):
     timezone_dst_offset = models.CharField(max_length=50, blank=True)
     lat = models.CharField(max_length=50, blank=True)
     lng = models.CharField(max_length=50, blank=True)
-
+    rating = models.FloatField(null=True)
+    total_restaurant = models.PositiveIntegerField(null=True)
+    total_food = models.PositiveIntegerField(null=True)
 
     def country_rating(self):
         all_ratings = []
-        print(all_ratings)
+        # print(all_ratings)
         cities = self.city_set.all()
         for city in cities:
             if city.rating:
                 all_ratings.append(city.rating)
         try:
             country_rating = sum(all_ratings) / len(all_ratings)
-            return country_rating
+            print(country_rating)
+            self.rating = country_rating
+            self.save()
+            return self
         except Exception as e:
             print('No rating found')
 
+    def get_total_restaurant(self):
+        restaurants = self.restaurant_set.all().count()
+        self.total_restaurant = restaurants
+        self.save()
+
+    def get_total_food(self):
+        foods = []
+        restaurants = self.restaurant_set.all()
+        for restaurant in restaurants:
+            food_per_restaurant = restaurant.food_set.all().count()
+            foods.append(food_per_restaurant)
+        total = sum(foods)
+        self.total_food = total
+        self.save()
 
 
     def __str__(self):
@@ -61,6 +80,8 @@ class City(models.Model):
     lat = models.CharField(max_length=50, blank=True, null=True)
     image = models.ImageField(upload_to='cities', null=True, blank=True)
     rating = models.FloatField(null=True)
+    total_restaurant = models.PositiveIntegerField(null=True)
+    total_food = models.PositiveIntegerField(null=True)
 
     def calculate_rating(self):
         all_ratings = []
