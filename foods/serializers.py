@@ -53,13 +53,13 @@ class FoodListSerializer(serializers.ModelSerializer):
     restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')
     qty_type = serializers.StringRelatedField(read_only=True)
     favorite = serializers.SerializerMethodField()
+    ratings = serializers.ReadOnlyField(source='get_ratings')
 
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty', 'qty_type',
-            'description',
-            'restaurant_info',)
+            'id', 'name', 'ratings', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty',
+            'qty_type', 'description', 'restaurant_info')
 
     def get_favorite(self, obj):
         return obj.has_favorite(self.context['request'].user)
@@ -105,11 +105,12 @@ class FoodDetailSerializer(serializers.ModelSerializer):
     images = FoodAttachmentSerializer(read_only=True, many=True, source='foodattachment_set')
     qty_type = serializers.StringRelatedField(read_only=True)
     favorite = serializers.SerializerMethodField()
+    ratings = serializers.ReadOnlyField(source='get_ratings')
 
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'price', 'payment_methods', 'favorite', 'feature_image', 'images', 'making_time',
+            'id', 'name', 'ratings', 'price', 'payment_methods', 'favorite', 'feature_image', 'images', 'making_time',
             'making_time_type', 'qty',
             'qty_type', 'description', 'food_category', 'phone', 'restaurant_info', 'lat', 'lng')
 

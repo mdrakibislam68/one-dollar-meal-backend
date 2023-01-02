@@ -25,6 +25,12 @@ class Food(BaseModel):
     def __str__(self):
         return self.name
 
+    def get_ratings(self):
+        try:
+            return self.foodrating_set.get(food_id=self.id).ratings
+        except Exception:
+            return 0
+
     def has_favorite(self, user):
         return self.favoritefood_set.filter(user=user).exists()
 
