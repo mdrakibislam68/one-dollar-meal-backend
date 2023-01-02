@@ -35,7 +35,7 @@ class Food(BaseModel):
             return 0
 
     def has_favorite(self, user):
-        if user == self.restaurant.user:
+        if not user.is_anonymous:
             return self.favoritefood_set.filter(user=user).exists()
         return False
 
