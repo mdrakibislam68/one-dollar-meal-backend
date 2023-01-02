@@ -41,14 +41,10 @@ class Restaurant(BaseModel):
         self.rating = average_rating
         self.save()
 
-    def get_user_profile(self, user):
-        return self.user == user
-
     def has_favorites(self, user):
-        if self.user == user:
+        if not user.is_anonymous:
             return self.favoriterestaurant_set.filter(user=user).exists()
-        else:
-            return False
+        return False
 
     def add_or_remove_favorites(self, user):
         if self.has_favorites(user):

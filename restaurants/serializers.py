@@ -87,7 +87,7 @@ class RestaurantSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'user', 'favorite', 'opening_time',
+            'id', 'name', 'description', 'address', 'phone', 'email', 'website', 'rating', 'country', 'city', 'user', 'favorite', 'opening_time',
             'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
 

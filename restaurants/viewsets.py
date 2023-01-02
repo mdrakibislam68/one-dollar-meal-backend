@@ -18,9 +18,10 @@ from utilities.serializers import EmptySerializer
 class RestaurantViewSets(ModelViewSet):
     pagination_class = StandardResultsSetPagination
     custom_pagination = StandardResultsSetPagination()
-    filter_backends = (DjangoFilterBackend, filters.SearchFilter)
+    filter_backends = (DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter)
     filterset_class = RestaurantFilter
-    search_fields = ['country']
+    ordering_fields = ('rating', )
+    search_fields = ['country__name', 'city__name']
 
     def get_serializer_class(self):
         if self.action in ['create']:
@@ -47,8 +48,8 @@ class RestaurantViewSets(ModelViewSet):
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
             user = self.request.user
             return Restaurant.objects.filter(user=user, is_approved=True)
-        elif self.action == 'favorite_restaurant_list':
-            return FavoriteRestaurant.objects.filter(user=self.request.user)
+        elif self.action in ['favorite_restaurant_list']:
+            return FavoriteRestaurant.objects.filter(user_id=self.request.user.id)
         return Restaurant.objects.filter(is_approved=True)
 
     def get_permissions(self):
