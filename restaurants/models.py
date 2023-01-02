@@ -42,6 +42,11 @@ class Restaurant(BaseModel):
         else:
             FavoriteRestaurant.objects.create(restaurant=self, user=user)
 
+    def get_restaurant_rating(self):
+        try:
+            return self.restaurantrating_set.get(restaurant_id=self.id).rating
+        except Exception:
+            return 0
 
 
 class RestaurantFeature(models.Model):

@@ -42,7 +42,9 @@ class RestaurantViewSets(ModelViewSet):
         return RestaurantSerializer
 
     def get_queryset(self):
-        if self.action in ['list', 'retrieve']:
+        if self.action == 'list':
+            return Restaurant.objects.filter(is_approved=True).order_by('restaurantrating')
+        if self.action in ['retrieve']:
             return Restaurant.objects.filter(is_approved=True)
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
             user = self.request.user
@@ -52,7 +54,7 @@ class RestaurantViewSets(ModelViewSet):
         return Restaurant.objects.filter(is_approved=True)
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve']:
+        if self.action in ['list', 'retrieve', 'restaurant_feature', 'restaurant_payment_method']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser]
