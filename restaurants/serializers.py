@@ -101,7 +101,6 @@ class RestaurantShortSerializer(serializers.ModelSerializer):
     food_categories = FoodCategoriesSerializer(many=True)
     payment_methods = RestaurantPaymentMethodSerializer(many=True)
     favorite = serializers.SerializerMethodField()
-    rating = serializers.ReadOnlyField(source='get_restaurant_rating')
 
     class Meta:
         model = Restaurant

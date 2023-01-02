@@ -18,6 +18,7 @@ class Restaurant(BaseModel):
     lng = models.FloatField(blank=True)
     lat = models.FloatField(blank=True)
     is_approved = models.BooleanField(default=False)
+    rating = models.FloatField(default=0, null=True, blank=True)
     image = models.ImageField(upload_to='restaurant', null=True, blank=True)
 
     features = models.ManyToManyField('RestaurantFeature')
@@ -27,8 +28,18 @@ class Restaurant(BaseModel):
     city = models.ForeignKey('locations.City', on_delete=models.CASCADE)
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
 
+
     def __str__(self):
         return self.name
+
+    def calculate_rating(self):
+        list = []
+        ratings = self.restaurantrating_set.all()
+        for rating in ratings:
+           list.append(rating.rating)
+        average_rating = sum(list)/len(list)
+        self.rating = average_rating
+        self.save()
 
     def get_user_profile(self, user):
         return self.user == user

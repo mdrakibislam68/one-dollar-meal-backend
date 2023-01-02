@@ -42,9 +42,7 @@ class RestaurantViewSets(ModelViewSet):
         return RestaurantSerializer
 
     def get_queryset(self):
-        if self.action == 'list':
-            return Restaurant.objects.filter(is_approved=True).order_by('restaurantrating')
-        if self.action in ['retrieve']:
+        if self.action in ['list', 'retrieve']:
             return Restaurant.objects.filter(is_approved=True)
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
             user = self.request.user
