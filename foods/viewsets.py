@@ -8,7 +8,8 @@ from rest_framework.viewsets import ModelViewSet
 from foods.filters import FoodFilter
 from foods.models import Food, FoodCategory
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
-    FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FoodFavoriteUpdateSerializer
+    FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FoodFavoriteUpdateSerializer, \
+    PopularFoodListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -109,3 +110,9 @@ class FoodsViewSet(ModelViewSet):
         query.add_or_remove_favorite(request.user)
         query = self.get_object()
         return Response(FoodFavoriteUpdateSerializer(query, context={'request': request}).data)
+
+    @action(detail=False, methods=['GET'], name='Desprately Popular Foods List',
+            url_path='popular-foods-list')
+    def popular_foods(self, request, pk=None):
+        query = Food.objects.all()
+        return Response(PopularFoodListSerializer(query, many=True, context={'request': request}).data)
