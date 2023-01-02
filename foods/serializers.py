@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood
+from restaurants.models import Restaurant
 from restaurants.serializers import RestaurantInFoodListSerializer, RestaurantPaymentMethodSerializer
 
 Account = get_user_model()
@@ -17,9 +18,9 @@ class FoodSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if request and hasattr(request, "user"):
             user = request.user
-        restaurant_owner = Account.objects.get(email=user)
-        if not restaurant_owner.has_restaurants:
-            raise serializers.ValidationError("You have no restaurant for creating new food item")
+        owner_restaurant = Restaurant.objects.filter(user=user, is_approved=True)
+        if attrs['restaurant'] not in owner_restaurant:
+            raise serializers.ValidationError("Invalid restaurant or the restaurant not approved yet")
 
         return attrs
 
