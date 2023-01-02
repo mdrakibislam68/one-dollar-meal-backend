@@ -34,7 +34,10 @@ class Restaurant(BaseModel):
         return self.user == user
 
     def has_favorites(self, user):
-        return self.favoriterestaurant_set.filter(user=user).exists()
+        if self.user == user:
+            return self.favoriterestaurant_set.filter(user=user).exists()
+        else:
+            return False
 
     def add_or_remove_favorites(self, user):
         if self.has_favorites(user):
