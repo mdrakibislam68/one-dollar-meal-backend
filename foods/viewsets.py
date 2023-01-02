@@ -1,4 +1,5 @@
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAdminUser
@@ -17,8 +18,10 @@ from utilities.serializers import EmptySerializer
 class FoodsViewSet(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
     pagination_class = StandardResultsSetPagination
-    filter_backends = [DjangoFilterBackend]
+    filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = FoodFilter
+    ordering_fields = ['foodrating__ratings', 'price']
+    search_fields = ['name', 'price']
 
     def get_serializer_class(self):
         if self.action == 'list':

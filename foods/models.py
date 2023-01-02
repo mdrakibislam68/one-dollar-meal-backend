@@ -22,9 +22,6 @@ class Food(BaseModel):
     food_category = models.ForeignKey('FoodCategory', on_delete=models.CASCADE)
     meal_time_types = models.ManyToManyField('MealTimeType')
 
-    class Meta:
-        ordering = ['-foodrating__ratings', 'price']
-
     def __str__(self):
         return self.name
 
