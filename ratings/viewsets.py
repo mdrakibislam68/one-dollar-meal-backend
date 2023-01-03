@@ -4,8 +4,10 @@ from rest_framework.request import Request
 from rest_framework.decorators import action
 from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
+from rest_framework import status
 
 from foods.models import Food
+from locations.models import City, Country
 from ratings.models import FoodRating
 from ratings.serializers import FoodRatingSerializer, FoodRatingCreateSerializer, RestaurantRatingSerializer, \
     RestaurantRatingCreateSerializer
@@ -38,7 +40,6 @@ class RatingViewSet(ModelViewSet):
             self.permission_classes = [IsAdminUser]
         return super(self.__class__, self).get_permissions()
 
-
     def list(self, request):
         return Response([
             'Rating API endpoints',
@@ -47,6 +48,7 @@ class RatingViewSet(ModelViewSet):
                 "Food ratings create": f"{request.build_absolute_uri()}food_ratings/<food_id>/create",
                 "Restaurant ratings": f"{request.build_absolute_uri()}restaurant_ratings/<restaurant_id>",
                 "Restaurant ratings create": f"{request.build_absolute_uri()}restaurant_ratings/<restaurant_id>/create",
+                "City rating": f"{request.build_absolute_uri()}city_rating/<city_id>/",
             }
         ])
 
@@ -81,8 +83,49 @@ class RatingViewSet(ModelViewSet):
             url_path='restaurant_ratings/(?P<restaurant_id>[^/.]+)/create')
     def restaurant_rating_create(self, request, pk=None, restaurant_id=None):
         restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
+        city = restaurant.city
+        country = city.country
+        print(city)
         user = self.request.user
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(restaurant=restaurant, user=user)
+        city.calculate_rating()
+        country.country_rating()
         return Response(serializer.data)
+
+    # @action(detail=False, methods=['GET'], name='City rating list',
+    #         url_path='city_ratings/(?P<city_id>[^/.]+)')
+    # def city_rating(self, request, pk=None, city_id=None):
+    #     all_ratings = []
+    #     city = get_object_or_404(City, pk=city_id)
+    #     restaurants = city.restaurant_set.all()
+    #     for restaurant in restaurants:
+    #         ratings = restaurant.restaurantrating_set.all()
+    #         for rating in ratings:
+    #             all_ratings.append(rating.rating)
+    #     try:
+    #         city_rating = sum(all_ratings) / len(all_ratings)
+    #         return Response({'rating': str(city_rating)})
+    #     except Exception as e:
+    #         return Response("No Rating available", status=status.HTTP_404_NOT_FOUND)
+
+
+    @action(detail=False, methods=['GET'], name='find city', url_path='city')
+    def find_city(self, request, pk=None, food_id=None):
+        city = get_object_or_404(City, name='Villerupt')
+        country = city.country_id
+
+        return Response({'country':str(country)})
+
+    @action(detail=False, methods=['GET'], name='City rating',url_path='city_rating/(?P<city_id>[^/.]+)')
+    def city_rating(self, request, pk=None, city_id=None):
+        city = get_object_or_404(City, pk=city_id)
+        city_rating = city.rating
+        return Response({'city_rating':str(city_rating)})
+
+    @action(detail=False, methods=['GET'], name='Country rating',url_path='country_rating/(?P<country_id>[^/.]+)')
+    def country_rating(self, request, pk=None, country_id=None):
+        country = get_object_or_404(Country, pk=country_id)
+        country_rating = country.rating
+        return Response({'country_rating':str(country_rating)})

@@ -1,7 +1,10 @@
 from django.db.models import Q
 from allauth.socialaccount.models import SocialAccount
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
-from authentication.models import Account
+# from authentication.models import Account
+
+from django.contrib.auth import get_user_model
+Account = get_user_model()
 
 
 class SocialAuthAdapter(DefaultSocialAccountAdapter):
