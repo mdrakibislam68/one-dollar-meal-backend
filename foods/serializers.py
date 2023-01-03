@@ -24,6 +24,19 @@ class FoodSerializer(serializers.ModelSerializer):
 
         return attrs
 
+    def create(self, validated_data):
+        meal_time_types = validated_data.pop('meal_time_types')
+        food = Food.objects.create(**validated_data)
+
+        for meal_time_type in meal_time_types:
+            food.meal_time_types.add(meal_time_type)
+        food.save()
+        country = food.restaurant.country
+        country.get_total_food()
+        city = food.restaurant.city
+        city.get_total_food()
+        return food
+
 
 class MealTimeTypeSerializer(serializers.ModelSerializer):
     class Meta:
