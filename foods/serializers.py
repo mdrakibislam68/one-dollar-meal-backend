@@ -11,7 +11,7 @@ Account = get_user_model()
 class FoodSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
-        fields = '__all__'
+        exclude = ['rating']
 
     def validate(self, attrs):
         user = None
@@ -67,12 +67,11 @@ class FoodListSerializer(serializers.ModelSerializer):
     restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')
     qty_type = serializers.StringRelatedField(read_only=True)
     favorite = serializers.SerializerMethodField()
-    ratings = serializers.ReadOnlyField(source='get_ratings')
 
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'ratings', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty',
+            'id', 'name', 'rating', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty',
             'qty_type', 'description', 'restaurant_info')
 
     def get_favorite(self, obj):
