@@ -3,20 +3,43 @@ from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters
 
-from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod
+from restaurants.filters import RestaurantFilter
+from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
-    RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer
+    RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantSerializer, \
+    FavoriteRestaurantUpdateSerializer, RestaurantShortSerializer
+from utilities.paginations import StandardResultsSetPagination
+from utilities.serializers import EmptySerializer
 
 
 class RestaurantViewSets(ModelViewSet):
+    pagination_class = StandardResultsSetPagination
+    custom_pagination = StandardResultsSetPagination()
+    filter_backends = (DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter)
+    filterset_class = RestaurantFilter
+    ordering_fields = ('rating', )
+    search_fields = ['country__name', 'city__name']
+
     def get_serializer_class(self):
         if self.action in ['create']:
             return RestaurantCreateSerializer
-        elif self.action in ['list', 'retrieve', 'owner_restaurant_list']:
+        elif self.action == 'list':
+            return RestaurantShortSerializer
+        elif self.action in ['retrieve', 'owner_restaurant_list']:
             return RestaurantSerializer
         elif self.action in ['update', 'owner_restaurant_detail']:
             return RestaurantUpdateSerializer
+        elif self.action == 'create_restaurant_feature':
+            return RestaurantFeatureSerializer
+        elif self.action == 'extra_payment_method':
+            return RestaurantPaymentMethodSerializer
+        elif self.action == 'favorite_restaurant_list':
+            return FavoriteRestaurantSerializer
+        elif self.action == 'add_or_delete_favorite':
+            return EmptySerializer
         return RestaurantSerializer
 
     def get_queryset(self):
@@ -25,11 +48,13 @@ class RestaurantViewSets(ModelViewSet):
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
             user = self.request.user
             return Restaurant.objects.filter(user=user, is_approved=True)
+        elif self.action in ['favorite_restaurant_list']:
+            return FavoriteRestaurant.objects.filter(user_id=self.request.user.id)
         return Restaurant.objects.filter(is_approved=True)
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve']:
-            self.permission_classes = [AllowAny, ]
+        if self.action in ['list', 'retrieve', 'restaurant_feature', 'restaurant_payment_method']:
+            self.permission_classes = [AllowAny]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser]
         return super(self.__class__, self).get_permissions()
@@ -39,7 +64,7 @@ class RestaurantViewSets(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save(user=request.user)
         headers = self.get_success_headers(serializer.data)
-        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+        return Response({'message': 'Restaurant Create Successful. Wait admin approval! '}, status=status.HTTP_201_CREATED, headers=headers)
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
@@ -55,11 +80,11 @@ class RestaurantViewSets(ModelViewSet):
             return Response(serializer.data)
         return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
 
-
     @action(detail=False, methods=['GET'], name='Owner Restaurant list', url_path='owner-list')
     def owner_restaurant_list(self, request, *args, **kwargs):
-        serializer = self.get_serializer(self.get_queryset(), many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        serializer = self.get_serializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
 
     @action(detail=True, methods=['GET', 'PUT'], name='Owner Restaurant Details', url_path=r'owner-detail')
     def owner_restaurant_detail(self, request, pk=None):
@@ -76,14 +101,43 @@ class RestaurantViewSets(ModelViewSet):
             return Response(serializer.data)
         return Response({'none_field_error': ['No restaurant found!']}, status=status.HTTP_404_NOT_FOUND)
 
-    @action(detail=False, methods=['GET'], name='Restaurant Feature list', url_path='restaurant-feature')
+    @action(detail=False, methods=['GET'], name='Favorite Restaurant list', url_path='favorite-list')
+    def favorite_restaurant_list(self, request):
+        queryset = self.get_queryset()
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    @action(detail=True, methods=['POST'], name='Add or Remove Favorite', url_path='add-or-remove-favorite')
+    def add_or_delete_favorite(self, request, pk=None):
+        query = self.get_object()
+        query.add_or_remove_favorites(request.user)
+        query = self.get_object()
+        return Response(FavoriteRestaurantUpdateSerializer(query, context={'request': request}).data)
+
+    @action(detail=False, methods=['GET'], name='Restaurant Feature list', url_path='feature')
     def restaurant_feature(self, request):
-        queryset = RestaurantFeature.objects.all()
+        queryset = RestaurantFeature.objects.filter(is_approved=True)
         serializer = RestaurantFeatureSerializer(queryset, many=True)
         return Response(serializer.data)
 
-    @action(detail=False, methods=['GET'], name='Restaurant Payment Method list', url_path='restaurant-payment-method')
+    @action(detail=False, methods=['POST'], name='Extra Feature Create', url_path='extra_feature')
+    def create_restaurant_feature(self, request):
+        serializer = self.get_serializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message': 'New Feature created successfully!'}, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors)
+
+    @action(detail=False, methods=['GET'], name='Restaurant Payment Method list', url_path='payment-method')
     def restaurant_payment_method(self, request):
-        queryset = RestaurantPaymentMethod.objects.all()
+        queryset = RestaurantPaymentMethod.objects.filter(is_approved=True)
         serializer = RestaurantPaymentMethodSerializer(queryset, many=True)
         return Response(serializer.data)
+
+    @action(detail=False, methods=['POST'], name='Extra Payment Method Create', url_path='extra-payment-method')
+    def extra_payment_method(self, request):
+        serializer = self.get_serializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message': 'New Payment Method created successfully!'}, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors)

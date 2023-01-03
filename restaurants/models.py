@@ -18,7 +18,8 @@ class Restaurant(BaseModel):
     lng = models.FloatField(blank=True)
     lat = models.FloatField(blank=True)
     is_approved = models.BooleanField(default=False)
-    image = models.ImageField(upload_to='restaurant', null=True)
+    rating = models.FloatField(default=0, null=True, blank=True)
+    image = models.ImageField(upload_to='restaurant', null=True, blank=True)
 
     features = models.ManyToManyField('RestaurantFeature')
     payment_methods = models.ManyToManyField('RestaurantPaymentMethod')
@@ -27,15 +28,42 @@ class Restaurant(BaseModel):
     city = models.ForeignKey('locations.City', on_delete=models.CASCADE)
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
 
+
     def __str__(self):
         return self.name
 
-    def get_user_profile(self, user):
-        return self.user == user
+    def calculate_rating(self):
+        list = []
+        ratings = self.restaurantrating_set.all()
+        for rating in ratings:
+           list.append(rating.rating)
+        average_rating = sum(list)/len(list)
+        self.rating = average_rating
+        self.save()
+
+    def has_favorites(self, user):
+        if not user.is_anonymous:
+            return self.favoriterestaurant_set.filter(user=user).exists()
+        return False
+
+    def add_or_remove_favorites(self, user):
+        if self.has_favorites(user):
+            self.favoriterestaurant_set.filter(user=user).delete()
+        else:
+            FavoriteRestaurant.objects.create(restaurant=self, user=user)
+
+    def get_restaurant_rating(self):
+        try:
+            return self.restaurantrating_set.get(restaurant_id=self.id).rating
+        except Exception:
+            return 0
 
 
 class RestaurantFeature(models.Model):
     name = models.CharField(max_length=50)
+
+    is_approved = models.BooleanField(default=False)
+    extra_feature = models.ForeignKey('Restaurant', on_delete=models.SET_NULL, null=True, blank=True)
 
 
     def __str__(self):
@@ -44,6 +72,9 @@ class RestaurantFeature(models.Model):
 
 class RestaurantPaymentMethod(models.Model):
     name = models.CharField(max_length=50)
+
+    is_approved = models.BooleanField(default=False)
+    extra_payment_method = models.ForeignKey('Restaurant', on_delete=models.SET_NULL, null=True, blank=True)
 
     def __str__(self):
         return self.name
