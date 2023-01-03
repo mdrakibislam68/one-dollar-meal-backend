@@ -2,29 +2,47 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from foods.models import FoodCategory
-from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod
+from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
 
 Account = get_user_model()
 
 
+# RestaurantFeature
 class RestaurantFeatureSerializer(serializers.ModelSerializer):
     class Meta:
         model = RestaurantFeature
-        fields = '__all__'
+        fields = ('id', 'name')
+
+    def validate(self, attrs):
+        if attrs['name']:
+            if RestaurantFeature.objects.filter(name=attrs['name']).exists():
+                raise serializers.ValidationError({"name": "This feature name is already exist in the feature list"})
+
+        return attrs
 
 
+# RestaurantPaymentMethod
 class RestaurantPaymentMethodSerializer(serializers.ModelSerializer):
     class Meta:
         model = RestaurantPaymentMethod
-        fields = '__all__'
+        fields = ('id', 'name')
+
+    def validate(self, attrs):
+        if attrs['name']:
+            if RestaurantPaymentMethod.objects.filter(name=attrs['name']).exists():
+                raise serializers.ValidationError({"name": "This method name is already exist in the payment method list"})
+
+        return attrs
 
 
+# FoodCategories
 class FoodCategoriesSerializer(serializers.ModelSerializer):
     class Meta:
         model = FoodCategory
         fields = ('id', 'name')
 
 
+# RestaurantCreate
 class RestaurantCreateSerializer(serializers.ModelSerializer):
 
     class Meta:
@@ -46,6 +64,7 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
         return attrs
 
 
+# RestaurantUpdate
 class RestaurantUpdateSerializer(serializers.ModelSerializer):
 
     class Meta:
@@ -56,17 +75,55 @@ class RestaurantUpdateSerializer(serializers.ModelSerializer):
         )
 
 
+# RestaurantSerializer
 class RestaurantSerializer(serializers.ModelSerializer):
     features = RestaurantFeatureSerializer(many=True)
     payment_methods = RestaurantPaymentMethodSerializer(many=True)
     food_categories = FoodCategoriesSerializer(many=True)
     city = serializers.StringRelatedField()
     country = serializers.StringRelatedField()
+    favorite = serializers.SerializerMethodField()
 
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'city', 'user', 'opening_time',
+            'id', 'name', 'description', 'address', 'phone', 'email', 'website', 'rating', 'country', 'city', 'user', 'favorite', 'opening_time',
             'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
 
+    def get_favorite(self, obj):
+        return obj.has_favorites(self.context['request'].user)
+
+
+class RestaurantShortSerializer(serializers.ModelSerializer):
+    city = serializers.StringRelatedField()
+    country = serializers.StringRelatedField()
+    food_categories = FoodCategoriesSerializer(many=True)
+    payment_methods = RestaurantPaymentMethodSerializer(many=True)
+    favorite = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Restaurant
+        fields = ('id', 'name', 'favorite', 'rating', 'image', 'country', 'city', 'food_categories', 'payment_methods')
+
+    def get_favorite(self, obj):
+        return obj.has_favorites(self.context['request'].user)
+
+
+# FavoriteRestaurant
+class FavoriteRestaurantSerializer(serializers.ModelSerializer):
+
+     class Meta:
+         model = FavoriteRestaurant
+         fields = ('id', 'restaurant')
+
+
+class FavoriteRestaurantUpdateSerializer(serializers.ModelSerializer):
+    favorite = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Restaurant
+        fields = ('id', 'favorite')
+
+    def get_favorite(self, obj):
+        return obj.has_favorites(self.context['request'].user)
