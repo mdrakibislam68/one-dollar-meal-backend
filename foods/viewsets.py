@@ -70,6 +70,18 @@ class FoodsViewSet(ModelViewSet):
             return Response(serializer.data)
         return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
 
+    def destroy(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            self.perform_destroy(instance)
+            country = instance.restaurant.country
+            country.get_total_food()
+            city = instance.restaurant.city
+            city.get_total_food()
+        except Http404:
+            pass
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
     @action(detail=False, methods=['GET'], name='Foods Category List', url_path='foods-categories-list')
     def food_categories_list(self, request):
         queryset = FoodCategory.objects.filter(is_approved=True)
