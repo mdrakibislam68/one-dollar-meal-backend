@@ -20,7 +20,7 @@ class FoodsViewSet(ModelViewSet):
     pagination_class = StandardResultsSetPagination
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = FoodFilter
-    ordering_fields = ['foodrating__ratings', 'price']
+    ordering_fields = ['rating', 'price']
     search_fields = ['name', 'price']
 
     def get_serializer_class(self):
