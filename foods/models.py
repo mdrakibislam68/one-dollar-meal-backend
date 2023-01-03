@@ -25,6 +25,23 @@ class Food(BaseModel):
     def __str__(self):
         return self.name
 
+    def get_ratings(self):
+        try:
+            return self.foodrating_set.get(food_id=self.id).ratings
+        except Exception:
+            return 0
+
+    def has_favorite(self, user):
+        if not user.is_anonymous:
+            return self.favoritefood_set.filter(user=user).exists()
+        return False
+
+    def add_or_remove_favorite(self, user):
+        if self.has_favorite(user):
+            self.favoritefood_set.filter(user=user).delete()
+        else:
+            FavoriteFood.objects.create(food=self, user=user)
+
 
 class FoodAttachment(BaseModel):
     image = models.ImageField(upload_to='foods')

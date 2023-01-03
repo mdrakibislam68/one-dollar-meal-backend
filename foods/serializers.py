@@ -1,8 +1,9 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment
-from restaurants.serializers import RestaurantSerializer
+from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood
+from restaurants.models import Restaurant
+from restaurants.serializers import RestaurantInFoodListSerializer, RestaurantPaymentMethodSerializer
 
 Account = get_user_model()
 
@@ -17,9 +18,9 @@ class FoodSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if request and hasattr(request, "user"):
             user = request.user
-        restaurant_owner = Account.objects.get(email=user)
-        if not restaurant_owner.has_restaurants:
-            raise serializers.ValidationError("You have no restaurant for creating new food item")
+        owner_restaurant = Restaurant.objects.filter(user=user, is_approved=True)
+        if attrs['restaurant'] not in owner_restaurant:
+            raise serializers.ValidationError("Invalid restaurant or the restaurant not approved yet")
 
         return attrs
 
@@ -50,16 +51,72 @@ class FoodAttachmentSerializer(serializers.ModelSerializer):
 
 
 class FoodListSerializer(serializers.ModelSerializer):
-    restaurant = RestaurantSerializer(read_only=True)
-    food_category = serializers.StringRelatedField(read_only=True)
+    restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')
     qty_type = serializers.StringRelatedField(read_only=True)
-    meal_time_types = MealTimeTypeSerializer(read_only=True, many=True)
+    favorite = serializers.SerializerMethodField()
+    ratings = serializers.ReadOnlyField(source='get_ratings')
 
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'price', 'description', 'feature_image', 'food_category', 'qty', 'qty_type', 'making_time',
-            'making_time_type', 'meal_time_types', 'restaurant', 'created_at', 'updated_at')
+            'id', 'name', 'ratings', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty',
+            'qty_type', 'description', 'restaurant_info')
+
+    def get_favorite(self, obj):
+        return obj.has_favorite(self.context['request'].user)
+
+
+class FoodFavoriteUpdateSerializer(serializers.ModelSerializer):
+    favorite = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Food
+        fields = ('id', 'favorite')
+
+    def get_favorite(self, obj):
+        return obj.has_favorite(self.context['request'].user)
+
+
+class ShortFoodListSerializer(serializers.ModelSerializer):
+    qty_type = serializers.StringRelatedField(read_only=True)
+    favorite = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Food
+        fields = (
+            'id', 'name', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty', 'qty_type',
+            'description'
+        )
+
+    def get_favorite(self, obj):
+        return obj.has_favorite(self.context['request'].user)
+
+
+# This serializer created just for get HTML field in browsable api view
+class AvailableRestaurantFoodsSerializer(serializers.Serializer):
+    restaurant_id = serializers.IntegerField()
+
+
+class FoodDetailSerializer(serializers.ModelSerializer):
+    payment_methods = RestaurantPaymentMethodSerializer(read_only=True, many=True, source='restaurant.payment_methods')
+    restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')
+    phone = serializers.CharField(read_only=True, source='restaurant.phone')
+    lng = serializers.FloatField(read_only=True, source='restaurant.lng')
+    lat = serializers.FloatField(read_only=True, source='restaurant.lat')
+    images = FoodAttachmentSerializer(read_only=True, many=True, source='foodattachment_set')
+    qty_type = serializers.StringRelatedField(read_only=True)
+    favorite = serializers.SerializerMethodField()
+    ratings = serializers.ReadOnlyField(source='get_ratings')
+
+    class Meta:
+        model = Food
+        fields = (
+            'id', 'name', 'ratings', 'price', 'payment_methods', 'favorite', 'feature_image', 'images', 'making_time',
+            'making_time_type', 'qty',
+            'qty_type', 'description', 'food_category', 'phone', 'restaurant_info', 'lat', 'lng')
+
+    def get_favorite(self, obj):
+        return obj.has_favorite(self.context['request'].user)
 
 
 class FoodCategorySerializer(serializers.ModelSerializer):
@@ -73,3 +130,24 @@ class FoodCategorySerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({"name": "This category name is already exist in the list"})
 
         return attrs
+
+
+class FavoriteFoodSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FavoriteFood
+        fields = ['id', 'food', 'user']
+
+
+class PopularFoodListSerializer(serializers.ModelSerializer):
+    restaurant_name = serializers.ReadOnlyField(source='restaurant.name')
+    city = serializers.ReadOnlyField(source='restaurant.city.name')
+    country = serializers.ReadOnlyField(source='restaurant.country.name')
+    favorite = serializers.SerializerMethodField()
+    ratings = serializers.ReadOnlyField(source='get_ratings')
+
+    class Meta:
+        model = Food
+        fields = ('id', 'name', 'ratings', 'price', 'favorite', 'feature_image', 'restaurant_name', 'city', 'country')
+
+    def get_favorite(self, obj):
+        return obj.has_favorite(self.context['request'].user)
