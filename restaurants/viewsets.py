@@ -64,6 +64,9 @@ class RestaurantViewSets(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save(user=request.user)
         headers = self.get_success_headers(serializer.data)
+        created_restaurant = Restaurant.objects.get(id=serializer.data.get('id'))
+        created_restaurant.country.get_total_restaurant()
+        created_restaurant.city.get_total_restaurant()
         return Response({'message': 'Restaurant Create Successful. Wait admin approval! '}, status=status.HTTP_201_CREATED, headers=headers)
 
     def update(self, request, *args, **kwargs):

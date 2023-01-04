@@ -11,6 +11,7 @@ class Food(BaseModel):
     ]
     name = models.CharField(max_length=50)
     price = models.FloatField()
+    rating = models.FloatField(default=0, null=True, blank=True)
     description = models.TextField()
     making_time = models.PositiveIntegerField()
     making_time_type = models.CharField(choices=TIME_TYPE_OPTIONS, max_length=50, blank=True)
@@ -25,11 +26,14 @@ class Food(BaseModel):
     def __str__(self):
         return self.name
 
-    def get_ratings(self):
-        try:
-            return self.foodrating_set.get(food_id=self.id).ratings
-        except Exception:
-            return 0
+    def calculate_rating(self):
+        list = []
+        ratings = self.foodrating_set.all()
+        for rating in ratings:
+           list.append(rating.rating)
+        average_rating = sum(list)/len(list)
+        self.rating = average_rating
+        self.save()
 
     def has_favorite(self, user):
         if not user.is_anonymous:
