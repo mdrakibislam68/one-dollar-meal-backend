@@ -92,6 +92,7 @@ class RatingViewSet(ModelViewSet):
         serializer.save(restaurant=restaurant, user=user)
         city.calculate_rating()
         country.country_rating()
+        restaurant.calculate_rating()
         return Response(serializer.data)
 
     # @action(detail=False, methods=['GET'], name='City rating list',
