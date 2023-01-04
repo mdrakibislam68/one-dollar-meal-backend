@@ -86,7 +86,6 @@ class RatingViewSet(ModelViewSet):
         restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
         city = restaurant.city
         country = city.country
-        print(city)
         user = self.request.user
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
