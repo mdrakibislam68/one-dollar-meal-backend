@@ -1,5 +1,7 @@
-from django.db import models
 from django.contrib.auth import get_user_model
+from django.db import models
+from django.db.models import Max, Min
+
 from utilities.base_models import BaseModel
 
 Account = get_user_model()
@@ -28,16 +30,21 @@ class Restaurant(BaseModel):
     city = models.ForeignKey('locations.City', on_delete=models.CASCADE)
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
 
-
     def __str__(self):
         return self.name
+
+    def get_min_price(self):
+        return self.food_set.all().aggregate(Min('price'))['price__min']
+
+    def get_max_price(self):
+        return self.food_set.all().aggregate(Max('price'))['price__max']
 
     def calculate_rating(self):
         list = []
         ratings = self.restaurantrating_set.all()
         for rating in ratings:
-           list.append(rating.rating)
-        average_rating = sum(list)/len(list)
+            list.append(rating.rating)
+        average_rating = sum(list) / len(list)
         self.rating = average_rating
         self.save()
 
@@ -64,7 +71,6 @@ class RestaurantFeature(models.Model):
 
     is_approved = models.BooleanField(default=False)
     extra_feature = models.ForeignKey('Restaurant', on_delete=models.SET_NULL, null=True, blank=True)
-
 
     def __str__(self):
         return self.name

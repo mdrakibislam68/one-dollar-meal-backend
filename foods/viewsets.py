@@ -20,7 +20,7 @@ class FoodsViewSet(ModelViewSet):
     pagination_class = StandardResultsSetPagination
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = FoodFilter
-    ordering_fields = ['foodrating__ratings', 'price']
+    ordering_fields = ['rating', 'price']
     search_fields = ['name', 'price']
 
     def get_serializer_class(self):
@@ -69,6 +69,18 @@ class FoodsViewSet(ModelViewSet):
             serializer = FoodListSerializer(Food.objects.get(id=instance.id))
             return Response(serializer.data)
         return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            self.perform_destroy(instance)
+            country = instance.restaurant.country
+            country.get_total_food()
+            city = instance.restaurant.city
+            city.get_total_food()
+        except Http404:
+            pass
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=False, methods=['GET'], name='Foods Category List', url_path='foods-categories-list')
     def food_categories_list(self, request):
