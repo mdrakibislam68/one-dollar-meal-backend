@@ -83,6 +83,16 @@ class RestaurantViewSets(ModelViewSet):
             return Response(serializer.data)
         return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
 
+    def destroy(self, request, *args, **kwargs):
+        try:
+            instance = self.get_object()
+            self.perform_destroy(instance)
+            instance.city.get_total_restaurant()
+            instance.country.get_total_restaurant()
+        except Http404:
+            pass
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
     @action(detail=False, methods=['GET'], name='Owner Restaurant list', url_path='owner-list')
     def owner_restaurant_list(self, request, *args, **kwargs):
         result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
