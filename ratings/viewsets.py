@@ -68,7 +68,7 @@ class RatingViewSet(ModelViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(food=food, user=user)
-        food.calculate_rating()
+        # food.calculate_rating()
         return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='Restaurant rating list',

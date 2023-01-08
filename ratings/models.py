@@ -34,7 +34,7 @@ class FoodRating(BaseModel):
     food = models.ForeignKey('foods.Food', on_delete=models.CASCADE)
 
     @property
-    def foodrating(self):
+    def ratings(self):
         total_rating = self.food_taste + self.item_quantity + self.packaging + self.value_for_money
         return total_rating / 4
 
