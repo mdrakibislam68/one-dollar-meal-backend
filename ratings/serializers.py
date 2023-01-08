@@ -48,12 +48,12 @@ class RestaurantRatingSerializer(serializers.ModelSerializer):
 class RestaurantRatingCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = RestaurantRating
-        fields = ('staff_behavior', 'food_test', 'hospitality', 'packaging', 'comment')
+        fields = ('staff_behavior', 'food_test', 'hospitality', 'environment', 'comment')
 
     def validate(self, attrs):
         try:
             if (attrs['staff_behavior'] > 5) or (attrs['food_test'] > 5) or (attrs['hospitality'] > 5) or (
-                    attrs['packaging'] > 5):
+                    attrs['environment'] > 5):
                 raise Exception("Invalid rating")
         except Exception:
             raise serializers.ValidationError({"rating": "Invalid rating"})
