@@ -1,4 +1,6 @@
 from django.db import models
+from django.db.models import Sum, F
+
 from utilities.base_models import BaseModel
 
 
@@ -15,16 +17,14 @@ class RestaurantRating(BaseModel):
     @property
     def rating(self):
         total_rating = self.staff_behavior + self.food_test + self.hospitality + self.environment
-        return total_rating/4
-
-
+        return total_rating / 4
 
     def __str__(self):
         return self.comment
 
 
 class FoodRating(BaseModel):
-    food_taste  = models.PositiveIntegerField(null=True)
+    food_taste = models.PositiveIntegerField(null=True)
     item_quantity = models.PositiveIntegerField(null=True)
     packaging = models.PositiveIntegerField(null=True)
     value_for_money = models.PositiveIntegerField(null=True)
@@ -32,6 +32,26 @@ class FoodRating(BaseModel):
 
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
     food = models.ForeignKey('foods.Food', on_delete=models.CASCADE)
+
+    @staticmethod
+    def food_rating_ratio(id):
+        food = FoodRating.objects.filter(food_id=id)
+        total = food.count()
+        rating_fields = ['food_taste', 'item_quantity', 'packaging', 'value_for_money']
+        ratings = {}
+
+        for field in rating_fields:
+            sum_field = food.aggregate(Sum(field))
+            average = sum_field[f'{field}__sum'] / total
+            ratio = 100 / (5 / average)
+            ratings[f'{field}_ratio'] = ratio
+
+
+        total1 = food.aggregate(total=Sum(F('food_taste') + F('item_quantity') + F('packaging') + F('value_for_money')))
+        average = total1['total'] / (total*4)
+        total_ratio = 100 / (5 / average)
+        ratings['total_ratio'] = total_ratio
+        return ratings
 
     @property
     def ratings(self):

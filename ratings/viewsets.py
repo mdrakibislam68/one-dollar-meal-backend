@@ -130,3 +130,10 @@ class RatingViewSet(ModelViewSet):
         country = get_object_or_404(Country, pk=country_id)
         country_rating = country.rating
         return Response({'country_rating':str(country_rating)})
+
+
+
+    @action(detail=False, methods=['GET'], name='Food rating ratio',url_path='food_ratings/(?P<food_id>[^/.]+)/food_rating_ratio')
+    def food_rating_ratio(self, request, pk=None, food_id=None):
+        test = FoodRating.food_rating_ratio(food_id)
+        return Response(test)
