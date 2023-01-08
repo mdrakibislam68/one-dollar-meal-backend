@@ -129,7 +129,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         country = attrs['country']
         cities = country.city_set.all()
         if not attrs['city'] in cities:
-            raise serializers.ValidationError({"city_error": f" {attrs['city']} is not a city of {attrs['country']} !"})
+            raise serializers.ValidationError({"city": f" {attrs['city']} is not a city of {attrs['country']} !"})
         return attrs
 
     def create(self, validated_data):
