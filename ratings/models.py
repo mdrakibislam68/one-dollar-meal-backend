@@ -7,14 +7,14 @@ class RestaurantRating(BaseModel):
     staff_behavior = models.PositiveIntegerField()
     food_test = models.PositiveIntegerField()
     hospitality = models.PositiveIntegerField()
-    packaging = models.PositiveIntegerField()
+    environment = models.PositiveIntegerField()
     comment = models.TextField()
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
     restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE)
 
     @property
     def rating(self):
-        total_rating = self.staff_behavior + self.food_test + self.hospitality + self.packaging
+        total_rating = self.staff_behavior + self.food_test + self.hospitality + self.environment
         return total_rating/4
 
 
@@ -24,11 +24,19 @@ class RestaurantRating(BaseModel):
 
 
 class FoodRating(BaseModel):
-    ratings = models.PositiveIntegerField(null=True)
+    food_taste  = models.PositiveIntegerField(null=True)
+    item_quantity = models.PositiveIntegerField(null=True)
+    packaging = models.PositiveIntegerField(null=True)
+    value_for_money = models.PositiveIntegerField(null=True)
     comment = models.TextField()
 
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
     food = models.ForeignKey('foods.Food', on_delete=models.CASCADE)
+
+    @property
+    def foodrating(self):
+        total_rating = self.food_taste + self.item_quantity + self.packaging + self.value_for_money
+        return total_rating / 4
 
     def __str__(self):
         return self.comment
