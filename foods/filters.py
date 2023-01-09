@@ -10,6 +10,7 @@ class FoodFilter(filters.FilterSet):
     restaurant = filters.BaseInFilter(field_name='restaurant', label='Restaurant', lookup_expr='in')
     category = filters.BaseInFilter(field_name='food_category', label='Category', lookup_expr='in')
     country = filters.BaseInFilter(field_name='restaurant', label='Country', lookup_expr='country__in')
+    city = filters.BaseInFilter(field_name='restaurant', label='City', lookup_expr='city__in')
     payment_system = filters.BaseInFilter(field_name='restaurant', label='Payment Method', lookup_expr='payment_methods__in')
     parking_facility = filters.BaseInFilter(field_name='restaurant', label='Parking', lookup_expr='features__in')
     internet_connection = filters.BaseInFilter(field_name='restaurant', label='Internet', lookup_expr='features__in')
