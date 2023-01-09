@@ -98,11 +98,11 @@ class FoodsViewSet(ModelViewSet):
             return Response({'message': 'New category created successfully!'}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors)
 
-    @action(detail=False, methods=['POST'], name='Add Food Attachment', url_path='add-food-attachment')
-    def add_food_attachment(self, request):
+    @action(detail=True, methods=['POST'], name='Add Food Attachment', url_path='add-food-attachment')
+    def add_food_attachment(self, request, pk=None):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        serializer.save(food=self.get_object())
         return Response(serializer.data)
 
     @action(detail=True, methods=['GET'], name='Related Food List', url_path='related-food')

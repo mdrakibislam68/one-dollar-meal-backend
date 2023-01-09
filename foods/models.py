@@ -49,7 +49,7 @@ class Food(BaseModel):
 
 class FoodAttachment(BaseModel):
     image = models.ImageField(upload_to='foods')
-    food = models.ForeignKey('Food', on_delete=models.CASCADE)
+    food = models.ForeignKey('Food', on_delete=models.CASCADE, null=True)
 
     def __str__(self):
         return self.food.name
