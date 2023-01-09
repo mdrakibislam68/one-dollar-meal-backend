@@ -100,7 +100,7 @@ class FoodsViewSet(ModelViewSet):
 
     @action(detail=True, methods=['POST'], name='Add Food Attachment', url_path='add-food-attachment')
     def add_food_attachment(self, request, pk=None):
-        serializer = self.get_serializer(data=request.data)
+        serializer = FoodAttachmentSerializer(data=request.data, context={'request': request, 'pk': pk})
         serializer.is_valid(raise_exception=True)
         serializer.save(food=self.get_object())
         return Response(serializer.data)

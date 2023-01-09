@@ -52,14 +52,16 @@ class FoodAttachmentSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         user = None
         request = self.context.get("request")
+        pk = self.context.get("pk")
+        total_attachment = FoodAttachment.objects.filter(food_id=pk).count()
         if request and hasattr(request, "user"):
             user = request.user
-
-        if attrs['food']:
-            food = Food.objects.filter(id=attrs['food'].id, restaurant__user=user).exists()
+        if pk:
+            food = Food.objects.filter(id=pk, restaurant__user=user).exists()
             if not food:
                 raise serializers.ValidationError({"non_field_errors": ["You don't have access to add attachment"]})
-
+        if total_attachment > 4:
+            raise serializers.ValidationError({"non_field_errors": ["You can't add more than 4 attachment"]})
         return attrs
 
 
