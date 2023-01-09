@@ -60,7 +60,7 @@ class FoodAttachmentSerializer(serializers.ModelSerializer):
             food = Food.objects.filter(id=pk, restaurant__user=user).exists()
             if not food:
                 raise serializers.ValidationError({"non_field_errors": ["You don't have access to add attachment"]})
-        if total_attachment > 4:
+        if total_attachment == 4:
             raise serializers.ValidationError({"non_field_errors": ["You can't add more than 4 attachment"]})
         return attrs
 
