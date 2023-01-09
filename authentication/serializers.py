@@ -73,12 +73,12 @@ class AccountSerializer(serializers.Serializer):
 
 
 class ProfileInfoSerializer(serializers.ModelSerializer):
-    new_password = serializers.CharField(validators=[validate_password], allow_null=True, write_only=True)
-    password = serializers.CharField(write_only=True, allow_null=True)
+    # new_password = serializers.CharField(validators=[validate_password], allow_null=True, write_only=True)
+    # password = serializers.CharField(write_only=True, allow_null=True)
 
     class Meta:
         model = Account
-        fields = ('email', 'first_name', 'last_name', 'country', 'city', 'gender', 'avatar', 'password', 'new_password')
+        fields = ('email', 'first_name', 'last_name', 'country', 'city', 'gender', 'avatar')
 
     def update(self, instance, validated_data):
         user = Account.objects.get(id=instance.id)
