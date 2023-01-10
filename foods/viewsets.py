@@ -7,10 +7,10 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.filters import FoodFilter
-from foods.models import Food, FoodCategory, MealTimeType
+from foods.models import Food, FoodCategory, MealTimeType, QtyType
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FoodFavoriteUpdateSerializer, \
-    PopularFoodListSerializer, MealTimeTypeSerializer
+    PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -142,4 +142,10 @@ class FoodsViewSet(ModelViewSet):
     def get_meal_time_type(self, request, pk=None):
         queryset = MealTimeType.objects.all()
         serializer = MealTimeTypeSerializer(queryset, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Qty Type List', url_path='qty-type-list')
+    def get_qty_type(self, request, pk=None):
+        queryset = QtyType.objects.all()
+        serializer = QtyTypeSerializer(queryset, many=True)
         return Response(serializer.data)
