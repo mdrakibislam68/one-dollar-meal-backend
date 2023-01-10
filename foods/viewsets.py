@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.filters import FoodFilter
-from foods.models import Food, FoodCategory
+from foods.models import Food, FoodCategory, MealTimeType
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer
@@ -131,3 +131,9 @@ class FoodsViewSet(ModelViewSet):
     def popular_foods(self, request, pk=None):
         query = Food.objects.all()
         return Response(PopularFoodListSerializer(query, many=True, context={'request': request}).data)
+
+    @action(detail=False, methods=['GET'], name='Making Time Type List',
+            url_path='making-time-type-list')
+    def get_making_time_type(self, request, pk=None):
+        return Response(Food.choices_option_list(Food.TIME_TYPE_OPTIONS))
+
