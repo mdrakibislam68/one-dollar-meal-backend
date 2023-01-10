@@ -3,8 +3,10 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
+from datetime import datetime, timedelta
+from django.db.models import Q
 
-from locations.models import Country, StateOrDivision
+from locations.models import Country, StateOrDivision, City
 from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer
 from utilities.serializers import EmptySerializer
 from utilities.paginations import StandardResultsSetPagination
@@ -101,3 +103,32 @@ class LocationViewSet(ModelViewSet):
         state_pages = self.custom_pagination.paginate_queryset(states, request)
         serializer = StateOrDivisionSerializer(state_pages, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='popular city list', url_path='popular')
+    def popular_city_list(self, request):
+        popular_city = City.objects.filter(rating__isnull=False).order_by('-rating')[:100]
+        serializer = CitySerializer(popular_city, many=True)
+        for city in popular_city:
+            city.popular = True
+            city.save()
+        print(popular_city)
+        return Response(serializer.data)
+
+    # @action(detail=False, methods=['GET'], name='rising city list', url_path='rising')
+    # def rising_city_list(self, request):
+    #     food_ratings = []
+    #     now = datetime.now()
+    #     one_month_ago = now - timedelta(days=30)
+    #     cities = City.objects.filter(restaurant__created_at=one_month_ago)[:10]
+    #     print(cities)
+    #     serializer = CitySerializer(cities, many=True)
+    #     # for city in cities:
+    #     #     restaurants = city.restaurant_set.filter(Q(created_at__gte=one_month_ago))
+    #     #     print(restaurants)
+    #     #     for food in foods:
+    #     #         total_rating = food_ratings.append(food.rating)
+    #     # for city in popular_city:
+    #     #     city.popular = True
+    #     #     city.save()
+    #     # print(popular_city)
+    #     return Response(serializer.data)
