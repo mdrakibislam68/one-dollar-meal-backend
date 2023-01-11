@@ -52,6 +52,10 @@ class LocationViewSet(ModelViewSet):
                 "state_list": f"{request.build_absolute_uri()}states/",
                 "rising_city_filter": f"{request.build_absolute_uri()}city_list/?rising=true",
                 "popular_city_filter": f"{request.build_absolute_uri()}city_list/?popular=true",
+                "region_city_filter": f"{request.build_absolute_uri()}city_list/?region=<region name>",
+                "country_city_filter": f"{request.build_absolute_uri()}city_list/?country=<country name>",
+                "state_city_filter": f"{request.build_absolute_uri()}city_list/?state=<state id>",
+                "price_city_filter": f"{request.build_absolute_uri()}city_list/?price=price_min=<minimum_price>&price_max=<maximum_price>",
             }
         ])
 
