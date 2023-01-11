@@ -8,7 +8,7 @@ from rest_framework.viewsets import ModelViewSet
 from datetime import datetime, timedelta
 from django.db.models import Q
 
-from locations.filters import LocationFilter
+from locations.filters import CityFilter
 from locations.models import Country, StateOrDivision, City
 from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer
 from utilities.serializers import EmptySerializer
@@ -22,7 +22,7 @@ class LocationViewSet(ModelViewSet):
 
     def get_queryset(self):
         if self.action == 'city_list':
-            self.filterset_class = LocationFilter
+            self.filterset_class = CityFilter
             return City.objects.all()
         return Country.objects.all()
 
@@ -50,6 +50,8 @@ class LocationViewSet(ModelViewSet):
                 "country_state": f"{request.build_absolute_uri()}country_list/<country_id>/states/",
                 "state_city": f"{request.build_absolute_uri()}states/<state_id>/cities/",
                 "state_list": f"{request.build_absolute_uri()}states/",
+                "rising_city_filter": f"{request.build_absolute_uri()}city_list/?rising=true",
+                "popular_city_filter": f"{request.build_absolute_uri()}city_list/?popular=true",
             }
         ])
 
