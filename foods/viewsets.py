@@ -149,3 +149,10 @@ class FoodsViewSet(ModelViewSet):
         queryset = QtyType.objects.all()
         serializer = QtyTypeSerializer(queryset, many=True)
         return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Wish List Foods', url_path='wish-list-foods')
+    def get_wishlist_foods(self, request, pk=None):
+        queryset = Food.objects.filter(favoritefood__user_id=request.user.id)
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = ShortFoodListSerializer(result_page, many=True, context={'request': request})
+        return self.custom_pagination.get_paginated_response(serializer.data)
