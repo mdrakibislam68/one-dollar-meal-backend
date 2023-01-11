@@ -48,7 +48,8 @@ class RestaurantViewSets(ModelViewSet):
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
             user = self.request.user
             return Restaurant.objects.filter(user=user, is_approved=True)
-        elif self.action in ['favorite_restaurant_list']:
+        elif self.action == 'favorite_restaurant_list':
+            self.filterset_class = None
             return FavoriteRestaurant.objects.filter(user_id=self.request.user.id)
         return Restaurant.objects.filter(is_approved=True)
 
@@ -108,7 +109,7 @@ class RestaurantViewSets(ModelViewSet):
     def favorite_restaurant_list(self, request):
         queryset = self.get_queryset()
         serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     @action(detail=True, methods=['POST'], name='Add or Remove Favorite', url_path='add-or-remove-favorite')
     def add_or_delete_favorite(self, request, pk=None):
