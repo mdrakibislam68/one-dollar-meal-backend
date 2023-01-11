@@ -129,6 +129,7 @@ class RestaurantShortSerializer(serializers.ModelSerializer):
 
 # FavoriteRestaurant
 class FavoriteRestaurantSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = FavoriteRestaurant
         fields = ('id', 'restaurant')
