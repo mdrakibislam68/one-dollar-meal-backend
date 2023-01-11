@@ -7,10 +7,10 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.filters import FoodFilter
-from foods.models import Food, FoodCategory
+from foods.models import Food, FoodCategory, MealTimeType, QtyType
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FoodFavoriteUpdateSerializer, \
-    PopularFoodListSerializer
+    PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -131,3 +131,21 @@ class FoodsViewSet(ModelViewSet):
     def popular_foods(self, request, pk=None):
         query = Food.objects.all()
         return Response(PopularFoodListSerializer(query, many=True, context={'request': request}).data)
+
+    @action(detail=False, methods=['GET'], name='Making Time Type List',
+            url_path='making-time-type-list')
+    def get_making_time_type(self, request, pk=None):
+        return Response(Food.choices_option_list(Food.TIME_TYPE_OPTIONS))
+
+    @action(detail=False, methods=['GET'], name='Meal Time Type List',
+            url_path='meal-time-type-list')
+    def get_meal_time_type(self, request, pk=None):
+        queryset = MealTimeType.objects.all()
+        serializer = MealTimeTypeSerializer(queryset, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Qty Type List', url_path='qty-type-list')
+    def get_qty_type(self, request, pk=None):
+        queryset = QtyType.objects.all()
+        serializer = QtyTypeSerializer(queryset, many=True)
+        return Response(serializer.data)
