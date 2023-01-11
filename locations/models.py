@@ -25,14 +25,12 @@ class Country(models.Model):
 
     def country_rating(self):
         all_ratings = []
-        # print(all_ratings)
         cities = self.city_set.all()
         for city in cities:
             if city.rating:
                 all_ratings.append(city.rating)
         try:
             country_rating = sum(all_ratings) / len(all_ratings)
-            print(country_rating)
             self.rating = country_rating
             self.save()
             return self
