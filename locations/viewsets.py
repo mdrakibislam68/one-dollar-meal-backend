@@ -104,31 +104,38 @@ class LocationViewSet(ModelViewSet):
         serializer = StateOrDivisionSerializer(state_pages, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
-    @action(detail=False, methods=['GET'], name='popular city list', url_path='popular')
-    def popular_city_list(self, request):
-        popular_city = City.objects.filter(rating__isnull=False).order_by('-rating')[:100]
-        serializer = CitySerializer(popular_city, many=True)
-        for city in popular_city:
-            city.popular = True
-            city.save()
-        print(popular_city)
-        return Response(serializer.data)
+    # @action(detail=False, methods=['GET'], name='popular city list', url_path='popular')
+    # def popular_city_list(self, request):
+    #     popular_city = City.objects.filter(rating__isnull=False).order_by('-rating')[:100]
+    #     serializer = CitySerializer(popular_city, many=True)
+    #     for city in popular_city:
+    #         city.popular = True
+    #         city.save()
+    #     print(popular_city)
+    #     return Response(serializer.data)
 
     # @action(detail=False, methods=['GET'], name='rising city list', url_path='rising')
     # def rising_city_list(self, request):
     #     food_ratings = []
     #     now = datetime.now()
-    #     one_month_ago = now - timedelta(days=30)
-    #     cities = City.objects.filter(restaurant__created_at=one_month_ago)[:10]
-    #     print(cities)
-    #     serializer = CitySerializer(cities, many=True)
-    #     # for city in cities:
-    #     #     restaurants = city.restaurant_set.filter(Q(created_at__gte=one_month_ago))
-    #     #     print(restaurants)
-    #     #     for food in foods:
-    #     #         total_rating = food_ratings.append(food.rating)
-    #     # for city in popular_city:
-    #     #     city.popular = True
-    #     #     city.save()
-    #     # print(popular_city)
-    #     return Response(serializer.data)
+    #     print(now)
+        # one_month_ago = now - timedelta(days=30)
+        # datetime_str = one_month_ago
+        # datetime_object = datetime.strptime('datetime_str', "%Y-%m-%d %H:%M:%S.%f")
+        # new_format = datetime_object.isoformat() + "Z"
+        # print(new_format)
+        # cities = City.objects.filter(restaurant__restaurantrating__created_at=one_month_ago)
+        # print(cities)
+        # serializer = CitySerializer(cities, many=True)
+
+
+        # for city in cities:
+        #     restaurants = city.restaurant_set.filter(Q(created_at__gte=one_month_ago))
+        #     print(restaurants)
+        #     for food in foods:
+        #         total_rating = food_ratings.append(food.rating)
+        # for city in popular_city:
+        #     city.popular = True
+        #     city.save()
+        # print(popular_city)
+        # return Response(serializer.data)
