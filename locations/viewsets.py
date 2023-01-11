@@ -1,3 +1,5 @@
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters
 from rest_framework.decorators import action
 from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny
@@ -6,6 +8,7 @@ from rest_framework.viewsets import ModelViewSet
 from datetime import datetime, timedelta
 from django.db.models import Q
 
+from locations.filters import LocationFilter
 from locations.models import Country, StateOrDivision, City
 from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer
 from utilities.serializers import EmptySerializer
@@ -14,8 +17,13 @@ from utilities.paginations import StandardResultsSetPagination
 
 class LocationViewSet(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filterset_class = None
 
     def get_queryset(self):
+        if self.action == 'city_list':
+            self.filterset_class = LocationFilter
+            return City.objects.all()
         return Country.objects.all()
 
     def get_serializer_class(self):
@@ -34,6 +42,7 @@ class LocationViewSet(ModelViewSet):
             'Auth API endpoints',
             {
                 "country_list": f"{request.build_absolute_uri()}country_list/",
+                "city_list": f"{request.build_absolute_uri()}city_list/",
                 # "country_city": f"{request.build_absolute_uri()}country_cities/",
                 # "country_state": f"{request.build_absolute_uri()}country_state/",
                 # "state_city": f"{request.build_absolute_uri()}states/state_id/cities/",
@@ -49,6 +58,13 @@ class LocationViewSet(ModelViewSet):
         countries = Country.objects.all()
         country_pages = self.custom_pagination.paginate_queryset(countries, request)
         serializer = self.get_serializer(country_pages, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='city list', url_path='city_list',)
+    def city_list(self, request, pk=None):
+        filter_queryset = self.filter_queryset(self.get_queryset())
+        city_pages = self.custom_pagination.paginate_queryset(filter_queryset, request)
+        serializer = CitySerializer(city_pages, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='country detail', url_path='country_list/(?P<country_id>[^/.]+)')
@@ -119,23 +135,22 @@ class LocationViewSet(ModelViewSet):
     #     food_ratings = []
     #     now = datetime.now()
     #     print(now)
-        # one_month_ago = now - timedelta(days=30)
-        # datetime_str = one_month_ago
-        # datetime_object = datetime.strptime('datetime_str', "%Y-%m-%d %H:%M:%S.%f")
-        # new_format = datetime_object.isoformat() + "Z"
-        # print(new_format)
-        # cities = City.objects.filter(restaurant__restaurantrating__created_at=one_month_ago)
-        # print(cities)
-        # serializer = CitySerializer(cities, many=True)
+    # one_month_ago = now - timedelta(days=30)
+    # datetime_str = one_month_ago
+    # datetime_object = datetime.strptime('datetime_str', "%Y-%m-%d %H:%M:%S.%f")
+    # new_format = datetime_object.isoformat() + "Z"
+    # print(new_format)
+    # cities = City.objects.filter(restaurant__restaurantrating__created_at=one_month_ago)
+    # print(cities)
+    # serializer = CitySerializer(cities, many=True)
 
-
-        # for city in cities:
-        #     restaurants = city.restaurant_set.filter(Q(created_at__gte=one_month_ago))
-        #     print(restaurants)
-        #     for food in foods:
-        #         total_rating = food_ratings.append(food.rating)
-        # for city in popular_city:
-        #     city.popular = True
-        #     city.save()
-        # print(popular_city)
-        # return Response(serializer.data)
+    # for city in cities:
+    #     restaurants = city.restaurant_set.filter(Q(created_at__gte=one_month_ago))
+    #     print(restaurants)
+    #     for food in foods:
+    #         total_rating = food_ratings.append(food.rating)
+    # for city in popular_city:
+    #     city.popular = True
+    #     city.save()
+    # print(popular_city)
+    # return Response(serializer.data)

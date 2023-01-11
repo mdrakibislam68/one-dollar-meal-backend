@@ -1,9 +1,9 @@
 from django_filters import rest_framework as filters
 
-from .models import City
+from locations.models import City
 
 
-class FoodFilter(filters.FilterSet):
+class LocationFilter(filters.FilterSet):
     popular = filters.BooleanFilter(field_name='popular', label='Popular')
     rising = filters.BooleanFilter(field_name='rising', label='Rising')
 
