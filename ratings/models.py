@@ -46,17 +46,20 @@ class FoodRating(BaseModel):
             ratio = 100 / (5 / average)
             ratings[f'{field}_ratio'] = ratio
 
-
         total1 = food.aggregate(total=Sum(F('food_taste') + F('item_quantity') + F('packaging') + F('value_for_money')))
-        average = total1['total'] / (total*4)
+        average = total1['total'] / (total * 4)
         total_ratio = 100 / (5 / average)
         ratings['total_ratio'] = total_ratio
         return ratings
 
     @property
     def ratings(self):
-        total_rating = self.food_taste + self.item_quantity + self.packaging + self.value_for_money
-        return total_rating / 4
+        try:
+            if self.food_taste or self.item_quantity or self.packaging or self.value_for_money is not None:
+                total_rating = self.food_taste + self.item_quantity + self.packaging + self.value_for_money
+                return total_rating / 4
+        except:
+            return 0
 
     def __str__(self):
         return self.comment
