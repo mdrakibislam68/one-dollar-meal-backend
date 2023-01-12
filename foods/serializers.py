@@ -170,3 +170,14 @@ class QtyTypeSerializer(serializers.ModelSerializer):
     class Meta:
         model = QtyType
         fields = "__all__"
+
+
+class OwnerFoodListSerializer(serializers.ModelSerializer):
+    type = MealTimeTypeSerializer(read_only=True, many=True, source='meal_time_types')
+    qty_type = serializers.StringRelatedField(read_only=True)
+
+    class Meta:
+        model = Food
+        fields = (
+            'id', 'feature_image', 'name', 'type', 'created_at', 'qty', 'qty_type', 'making_time', 'making_time_type'
+        )

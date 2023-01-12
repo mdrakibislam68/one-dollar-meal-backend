@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 from rest_framework import status
@@ -10,9 +11,11 @@ from foods.filters import FoodFilter
 from foods.models import Food, FoodCategory, MealTimeType, QtyType
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FoodFavoriteUpdateSerializer, \
-    PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer
+    PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
+
+Account = get_user_model()
 
 
 class FoodsViewSet(ModelViewSet):
@@ -156,3 +159,16 @@ class FoodsViewSet(ModelViewSet):
         result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = ShortFoodListSerializer(result_page, many=True, context={'request': request})
         return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Owner Food List', url_path='owner-food-list')
+    def get_owner_food_list(self, request, pk=None):
+        try:
+            is_owner = Account.objects.get(email=request.user, has_restaurants=True)
+            if is_owner:
+                queryset = Food.objects.filter(restaurant__user_id=request.user.id)
+                result_page = self.custom_pagination.paginate_queryset(queryset, request)
+                serializer = OwnerFoodListSerializer(result_page, many=True)
+                return self.custom_pagination.get_paginated_response(serializer.data)
+        except Account.DoesNotExist:
+            return Response({"non_field_errors": ["Sorry you don't have any restaurant and food"]},
+                            status=status.HTTP_400_BAD_REQUEST)
