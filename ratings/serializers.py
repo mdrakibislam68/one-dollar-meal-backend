@@ -28,7 +28,9 @@ class FoodRatingCreateSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         try:
-            if (attrs['food_taste'] > 5 or attrs['food_taste'] <=0) or (attrs['item_quantity'] > 5 or attrs['item_quantity'] <= 0) or (attrs['packaging'] > 5 or attrs['packaging'] <= 0) or (
+            if (attrs['food_taste'] > 5 or attrs['food_taste'] <= 0) or (
+                    attrs['item_quantity'] > 5 or attrs['item_quantity'] <= 0) or (
+                    attrs['packaging'] > 5 or attrs['packaging'] <= 0) or (
                     attrs['value_for_money'] > 5 or attrs['value_for_money'] <= 0):
                 raise Exception("Invalid rating")
         except Exception:
@@ -52,8 +54,10 @@ class RestaurantRatingCreateSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         try:
-            if (0 >= attrs['staff_behavior'] > 5) or (0 >= attrs['food_test'] > 5) or (0 >= attrs['hospitality'] > 5) or (0 >=
-                    attrs['environment'] > 5):
+            if (attrs['staff_behavior'] > 5 or attrs['staff_behavior'] <= 0) or (
+                    attrs['food_test'] > 5 or attrs['food_test'] <= 0) or (
+                    attrs['hospitality'] > 5 or attrs['hospitality'] <= 0) or (
+                    attrs['environment'] > 5 or attrs['environment'] <= 0):
                 raise Exception("Invalid rating")
         except Exception:
             raise serializers.ValidationError({"rating": "Invalid rating"})
