@@ -55,11 +55,11 @@ class Command(BaseCommand):
                     name=state['name'].replace('District', 'Division'),
                     country=country,
                     country_code=state['country_code'],
-                    lat=state['latitude'],
-                    lng=state['longitude']
                 )
 
                 if state_created:
+                    state_query.lat = state['latitude'],
+                    state_query.lng = state['longitude']
                     self.stdout.write(self.style.SUCCESS(f"✔ State or Division: {state['name']}"))
                 else:
                     self.stdout.write(f"✔ State or Division: {state['name']}")
@@ -68,11 +68,11 @@ class Command(BaseCommand):
                     name=city['name'].replace('District', '').replace('District', ''),
                     country=country,
                     state_or_division=state_query,
-                    lat=city['latitude'],
-                    lng=city['longitude']
                 )
 
                 if city_created:
+                    city_query.lat = city['latitude'],
+                    city_query.lng = city['longitude']
                     self.stdout.write(self.style.SUCCESS(f"✔ City: {city['name']}"))
                 else:
                     self.stdout.write(f"✔ City: {city['name']}")
