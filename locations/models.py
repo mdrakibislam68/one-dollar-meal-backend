@@ -79,6 +79,8 @@ class City(models.Model):
     rating = models.FloatField(null=True)
     total_restaurant = models.PositiveIntegerField(null=True)
     total_food = models.PositiveIntegerField(null=True)
+    popular = models.BooleanField(default=False)
+    rising = models.BooleanField(default=False)
 
     def calculate_rating(self):
         all_ratings = []
