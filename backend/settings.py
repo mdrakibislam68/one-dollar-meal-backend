@@ -9,6 +9,7 @@ https://docs.djangoproject.com/en/3.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/3.2/ref/settings/
 """
+
 import os
 from datetime import timedelta
 from pathlib import Path
@@ -34,7 +35,10 @@ env = environ.Env(
     CELERY_BROKER_URL=(str, ''),
     FRONT_END_URL=(str, ''),
     BACKEND_URL=(str, ''),
+    PRODUCTION=(bool, False),
 )
+
+PRODUCTION = env('PRODUCTION')
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -225,8 +229,8 @@ STATIC_URL = '/static/'
 STATIC_ROOT = '/static/'
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media', )
-MEDIA_URL = '/media/'
 
+MEDIA_URL = '/dollar_meal_media/' if PRODUCTION else '/media/'
 # Default primary key field type
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field
 
@@ -251,3 +255,12 @@ CELERY_ENABLE_UTC = True
 CELERY_TASK_TRACK_STARTED = True
 
 CELERY_RESULT_BACKEND = 'django-db'
+
+if PRODUCTION:
+    CLOUDINARY_STORAGE = {
+        'CLOUD_NAME': env('CLOUDINARY_CLOUD_NAME'),
+        'API_KEY': env('CLOUDINARY_API_KEY'),
+        'API_SECRET': env('CLOUDINARY_API_SECRET')
+    }
+
+    DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
