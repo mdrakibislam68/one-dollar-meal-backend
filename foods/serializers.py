@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood
+from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType
 from restaurants.models import Restaurant
 from restaurants.serializers import RestaurantInFoodListSerializer, RestaurantPaymentMethodSerializer
 
@@ -164,3 +164,9 @@ class PopularFoodListSerializer(serializers.ModelSerializer):
 
     def get_favorite(self, obj):
         return obj.has_favorite(self.context['request'].user)
+
+
+class QtyTypeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = QtyType
+        fields = "__all__"

@@ -37,7 +37,7 @@ class RestaurantViewSets(ModelViewSet):
         elif self.action == 'extra_payment_method':
             return RestaurantPaymentMethodSerializer
         elif self.action == 'favorite_restaurant_list':
-            return FavoriteRestaurantSerializer
+            return RestaurantShortSerializer
         elif self.action == 'add_or_delete_favorite':
             return EmptySerializer
         return RestaurantSerializer
@@ -48,8 +48,8 @@ class RestaurantViewSets(ModelViewSet):
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
             user = self.request.user
             return Restaurant.objects.filter(user=user, is_approved=True)
-        elif self.action in ['favorite_restaurant_list']:
-            return FavoriteRestaurant.objects.filter(user_id=self.request.user.id)
+        elif self.action == 'favorite_restaurant_list':
+            return Restaurant.objects.filter(favoriterestaurant__user_id=self.request.user.id)
         return Restaurant.objects.filter(is_approved=True)
 
     def get_permissions(self):
@@ -117,8 +117,9 @@ class RestaurantViewSets(ModelViewSet):
     @action(detail=False, methods=['GET'], name='Favorite Restaurant list', url_path='favorite-list')
     def favorite_restaurant_list(self, request):
         queryset = self.get_queryset()
-        serializer = self.get_serializer(queryset, many=True)
-        return Response(serializer.data)
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = self.get_serializer(result_page, many=True, context={'request': request})
+        return self.custom_pagination.get_paginated_response(serializer.data,)
 
     @action(detail=True, methods=['POST'], name='Add or Remove Favorite', url_path='add-or-remove-favorite')
     def add_or_delete_favorite(self, request, pk=None):
