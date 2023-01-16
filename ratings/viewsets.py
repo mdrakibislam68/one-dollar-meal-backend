@@ -68,6 +68,7 @@ class RatingViewSet(ModelViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(food=food, user=user)
+        # food.calculate_rating()
         return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='Restaurant rating list',
@@ -85,7 +86,6 @@ class RatingViewSet(ModelViewSet):
         restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
         city = restaurant.city
         country = city.country
-        print(city)
         user = self.request.user
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -130,3 +130,10 @@ class RatingViewSet(ModelViewSet):
         country = get_object_or_404(Country, pk=country_id)
         country_rating = country.rating
         return Response({'country_rating':str(country_rating)})
+
+
+
+    @action(detail=False, methods=['GET'], name='Food rating ratio',url_path='food_ratings/(?P<food_id>[^/.]+)/food_rating_ratio')
+    def food_rating_ratio(self, request, pk=None, food_id=None):
+        test = FoodRating.food_rating_ratio(food_id)
+        return Response(test)

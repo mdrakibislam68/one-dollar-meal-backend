@@ -17,6 +17,7 @@ class StateOrDivisionSerializer(serializers.ModelSerializer):
 
 
 class CitySerializer(serializers.ModelSerializer):
+    country = CountrySerializer()
 
     class Meta:
         model = City

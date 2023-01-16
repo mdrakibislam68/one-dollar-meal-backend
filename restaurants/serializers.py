@@ -116,10 +116,12 @@ class RestaurantShortSerializer(serializers.ModelSerializer):
     food_categories = FoodCategoriesSerializer(many=True)
     payment_methods = RestaurantPaymentMethodSerializer(many=True)
     favorite = serializers.SerializerMethodField()
+    min_price = serializers.ReadOnlyField(source='get_min_price')
+    max_price = serializers.ReadOnlyField(source='get_max_price')
 
     class Meta:
         model = Restaurant
-        fields = ('id', 'name', 'favorite', 'rating', 'image', 'country', 'city', 'food_categories', 'payment_methods')
+        fields = ('id', 'name', 'min_price', 'max_price', 'favorite', 'rating', 'image', 'country', 'city', 'food_categories', 'payment_methods')
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)
@@ -127,6 +129,7 @@ class RestaurantShortSerializer(serializers.ModelSerializer):
 
 # FavoriteRestaurant
 class FavoriteRestaurantSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = FavoriteRestaurant
         fields = ('id', 'restaurant')

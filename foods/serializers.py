@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood
+from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType
 from restaurants.models import Restaurant
 from restaurants.serializers import RestaurantInFoodListSerializer, RestaurantPaymentMethodSerializer
 
@@ -52,14 +52,16 @@ class FoodAttachmentSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         user = None
         request = self.context.get("request")
+        pk = self.context.get("pk")
+        total_attachment = FoodAttachment.objects.filter(food_id=pk).count()
         if request and hasattr(request, "user"):
             user = request.user
-
-        if attrs['food']:
-            food = Food.objects.filter(id=attrs['food'].id, restaurant__user=user).exists()
+        if pk:
+            food = Food.objects.filter(id=pk, restaurant__user=user).exists()
             if not food:
                 raise serializers.ValidationError({"non_field_errors": ["You don't have access to add attachment"]})
-
+        if total_attachment == 4:
+            raise serializers.ValidationError({"non_field_errors": ["You can't add more than 4 attachment"]})
         return attrs
 
 
@@ -162,3 +164,27 @@ class PopularFoodListSerializer(serializers.ModelSerializer):
 
     def get_favorite(self, obj):
         return obj.has_favorite(self.context['request'].user)
+
+
+class QtyTypeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = QtyType
+        fields = "__all__"
+
+
+class OwnerRestaurantSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Restaurant
+        fields = ['id', 'name']
+
+
+class OwnerFoodListSerializer(serializers.ModelSerializer):
+    type = MealTimeTypeSerializer(read_only=True, many=True, source='meal_time_types')
+    qty_type = serializers.StringRelatedField(read_only=True)
+    restaurant = OwnerRestaurantSerializer(read_only=True)
+
+    class Meta:
+        model = Food
+        fields = (
+            'id', 'feature_image', 'name', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time', 'making_time_type'
+        )

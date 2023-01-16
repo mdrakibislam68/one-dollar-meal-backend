@@ -25,14 +25,12 @@ class Country(models.Model):
 
     def country_rating(self):
         all_ratings = []
-        # print(all_ratings)
         cities = self.city_set.all()
         for city in cities:
             if city.rating:
                 all_ratings.append(city.rating)
         try:
             country_rating = sum(all_ratings) / len(all_ratings)
-            print(country_rating)
             self.rating = country_rating
             self.save()
             return self
@@ -81,6 +79,8 @@ class City(models.Model):
     rating = models.FloatField(null=True)
     total_restaurant = models.PositiveIntegerField(null=True)
     total_food = models.PositiveIntegerField(null=True)
+    popular = models.BooleanField(default=False)
+    rising = models.BooleanField(default=False)
 
     def calculate_rating(self):
         all_ratings = []
