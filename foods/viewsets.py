@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 from rest_framework import status
@@ -7,12 +8,14 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.filters import FoodFilter
-from foods.models import Food, FoodCategory
+from foods.models import Food, FoodCategory, MealTimeType, QtyType
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FoodFavoriteUpdateSerializer, \
-    PopularFoodListSerializer
+    PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
+
+Account = get_user_model()
 
 
 class FoodsViewSet(ModelViewSet):
@@ -21,7 +24,7 @@ class FoodsViewSet(ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = FoodFilter
     ordering_fields = ['rating', 'price']
-    search_fields = ['name', 'price']
+    search_fields = ['name', 'price', 'restaurant__country__name']
 
     def get_serializer_class(self):
         if self.action == 'list':
@@ -56,6 +59,8 @@ class FoodsViewSet(ModelViewSet):
         elif self.action == 'available_restaurant_foods':
             restaurant_id = self.request.data.get('restaurant_id')
             return Food.objects.filter(restaurant=restaurant_id)
+        elif self.action == 'get_owner_food_list':
+            return Food.objects.filter(restaurant__user_id=self.request.user.id)
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
@@ -98,11 +103,11 @@ class FoodsViewSet(ModelViewSet):
             return Response({'message': 'New category created successfully!'}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors)
 
-    @action(detail=False, methods=['POST'], name='Add Food Attachment', url_path='add-food-attachment')
-    def add_food_attachment(self, request):
-        serializer = self.get_serializer(data=request.data)
+    @action(detail=True, methods=['POST'], name='Add Food Attachment', url_path='add-food-attachment')
+    def add_food_attachment(self, request, pk=None):
+        serializer = FoodAttachmentSerializer(data=request.data, context={'request': request, 'pk': pk})
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        serializer.save(food=self.get_object())
         return Response(serializer.data)
 
     @action(detail=True, methods=['GET'], name='Related Food List', url_path='related-food')
@@ -131,3 +136,41 @@ class FoodsViewSet(ModelViewSet):
     def popular_foods(self, request, pk=None):
         query = Food.objects.all()
         return Response(PopularFoodListSerializer(query, many=True, context={'request': request}).data)
+
+    @action(detail=False, methods=['GET'], name='Making Time Type List',
+            url_path='making-time-type-list')
+    def get_making_time_type(self, request, pk=None):
+        return Response(Food.choices_option_list(Food.TIME_TYPE_OPTIONS))
+
+    @action(detail=False, methods=['GET'], name='Meal Time Type List',
+            url_path='meal-time-type-list')
+    def get_meal_time_type(self, request, pk=None):
+        queryset = MealTimeType.objects.all()
+        serializer = MealTimeTypeSerializer(queryset, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Qty Type List', url_path='qty-type-list')
+    def get_qty_type(self, request, pk=None):
+        queryset = QtyType.objects.all()
+        serializer = QtyTypeSerializer(queryset, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Wish List Foods', url_path='wish-list-foods')
+    def get_wishlist_foods(self, request, pk=None):
+        queryset = Food.objects.filter(favoritefood__user_id=request.user.id)
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = ShortFoodListSerializer(result_page, many=True, context={'request': request})
+        return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Owner Food List', url_path='owner-food-list')
+    def get_owner_food_list(self, request, pk=None):
+        try:
+            is_owner = Account.objects.get(email=request.user, has_restaurants=True)
+            if is_owner:
+                queryset = self.filter_queryset(self.get_queryset())
+                result_page = self.custom_pagination.paginate_queryset(queryset, request)
+                serializer = OwnerFoodListSerializer(result_page, many=True)
+                return self.custom_pagination.get_paginated_response(serializer.data)
+        except Account.DoesNotExist:
+            return Response({"non_field_errors": ["Sorry you don't have any restaurant and food"]},
+                            status=status.HTTP_400_BAD_REQUEST)

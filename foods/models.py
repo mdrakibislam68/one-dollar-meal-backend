@@ -46,10 +46,20 @@ class Food(BaseModel):
         else:
             FavoriteFood.objects.create(food=self, user=user)
 
+    @staticmethod
+    def choices_option_list(arr):
+        option_list = []
+        for status in arr:
+            option_list.append({
+                'key': status[0],
+                'name': status[1]
+            })
+        return option_list
+
 
 class FoodAttachment(BaseModel):
     image = models.ImageField(upload_to='foods')
-    food = models.ForeignKey('Food', on_delete=models.CASCADE)
+    food = models.ForeignKey('Food', on_delete=models.CASCADE, null=True)
 
     def __str__(self):
         return self.food.name
