@@ -79,8 +79,8 @@ class RestaurantViewSets(ModelViewSet):
             self.perform_update(serializer)
             if getattr(instance, '_prefetched_objects_cache', None):
                 instance._prefetched_objects_cache = {}
-            serializer = RestaurantSerializer(Restaurant.objects.get(id=instance.id))
-            return Response(serializer.data)
+            serializer = RestaurantSerializer(Restaurant.objects.get(id=instance.id), context={'request': request})
+            return Response(serializer.data, status=status.HTTP_200_OK)
         return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
 
     def destroy(self, request, *args, **kwargs):
