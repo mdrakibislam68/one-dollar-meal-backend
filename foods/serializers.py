@@ -106,11 +106,6 @@ class ShortFoodListSerializer(serializers.ModelSerializer):
         return obj.has_favorite(self.context['request'].user)
 
 
-# This serializer created just for get HTML field in browsable api view
-class AvailableRestaurantFoodsSerializer(serializers.Serializer):
-    restaurant_id = serializers.IntegerField()
-
-
 class FoodDetailSerializer(serializers.ModelSerializer):
     payment_methods = RestaurantPaymentMethodSerializer(read_only=True, many=True, source='restaurant.payment_methods')
     restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')

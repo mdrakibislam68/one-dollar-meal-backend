@@ -35,14 +35,12 @@ class FoodsViewSet(ModelViewSet):
             return FoodSerializer
         elif self.action == 'related_food':
             return ShortFoodListSerializer
-        elif self.action == 'available_restaurant_foods':
-            return AvailableRestaurantFoodsSerializer
         elif self.action == 'add_food_attachment':
             return FoodAttachmentSerializer
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve', 'related_food', 'available_restaurant_foods']:
+        if self.action in ['list', 'retrieve', 'related_food']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser, ]
@@ -56,9 +54,6 @@ class FoodsViewSet(ModelViewSet):
             if category:
                 return Food.objects.filter(food_category=category)
             return Food.objects.all()
-        elif self.action == 'available_restaurant_foods':
-            restaurant_id = self.request.data.get('restaurant_id')
-            return Food.objects.filter(restaurant=restaurant_id)
         elif self.action == 'get_owner_food_list':
             return Food.objects.filter(restaurant__user_id=self.request.user.id)
 
@@ -115,13 +110,6 @@ class FoodsViewSet(ModelViewSet):
         result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
-
-    @action(detail=False, methods=['POST'], name='Available Restaurant Foods List',
-            url_path='available-restaurant-foods')
-    def available_restaurant_foods(self, request):
-        queryset = self.get_queryset()
-        serializer = ShortFoodListSerializer(queryset, many=True, context={'request': request})
-        return Response(serializer.data)
 
     @action(detail=True, methods=['POST'], name='Add or Remove Favorite Food',
             url_path='add-or-remove-favorite')
