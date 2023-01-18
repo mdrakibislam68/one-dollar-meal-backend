@@ -6,6 +6,8 @@ from rest_framework.viewsets import ModelViewSet
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 
+from foods.models import Food
+from foods.serializers import ShortFoodListSerializer
 from restaurants.filters import RestaurantFilter
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
@@ -40,6 +42,8 @@ class RestaurantViewSets(ModelViewSet):
             return RestaurantShortSerializer
         elif self.action == 'add_or_delete_favorite':
             return EmptySerializer
+        elif self.action == 'available_foods':
+            return ShortFoodListSerializer
         return RestaurantSerializer
 
     def get_queryset(self):
@@ -127,6 +131,13 @@ class RestaurantViewSets(ModelViewSet):
         query.add_or_remove_favorites(request.user)
         query = self.get_object()
         return Response(FavoriteRestaurantUpdateSerializer(query, context={'request': request}).data)
+
+    @action(detail=True, methods=['GET'], name='Available Foods', url_path='available-foods')
+    def available_foods(self, request, pk=None):
+        queryset = Food.objects.filter(restaurant_id=pk)
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = self.get_serializer(result_page, many=True, context={'request': request})
+        return self.custom_pagination.get_paginated_response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='Restaurant Feature list', url_path='feature')
     def restaurant_feature(self, request):
