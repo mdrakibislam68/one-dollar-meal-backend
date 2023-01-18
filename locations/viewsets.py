@@ -10,7 +10,7 @@ from django.db.models import Q
 
 from locations.filters import CityFilter
 from locations.models import Country, StateOrDivision, City
-from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer
+from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer, RegionSerializer
 from utilities.serializers import EmptySerializer
 from utilities.paginations import StandardResultsSetPagination
 
@@ -33,7 +33,7 @@ class LocationViewSet(ModelViewSet):
 
     def get_permissions(self):
         if self.action in ['country_list', 'country_detail', 'country_city', 'country_state', 'state_city',
-                           'state_list', ]:
+                           'state_list', 'region_list' ]:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()
 
@@ -43,6 +43,7 @@ class LocationViewSet(ModelViewSet):
             {
                 "country_list": f"{request.build_absolute_uri()}country_list/",
                 "city_list": f"{request.build_absolute_uri()}city_list/",
+                "region_list": f"{request.build_absolute_uri()}region_list/",
                 # "country_city": f"{request.build_absolute_uri()}country_cities/",
                 # "country_state": f"{request.build_absolute_uri()}country_state/",
                 # "state_city": f"{request.build_absolute_uri()}states/state_id/cities/",
@@ -126,37 +127,9 @@ class LocationViewSet(ModelViewSet):
         serializer = StateOrDivisionSerializer(state_pages, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
-    # @action(detail=False, methods=['GET'], name='popular city list', url_path='popular')
-    # def popular_city_list(self, request):
-    #     popular_city = City.objects.filter(rating__isnull=False).order_by('-rating')[:100]
-    #     serializer = CitySerializer(popular_city, many=True)
-    #     for city in popular_city:
-    #         city.popular = True
-    #         city.save()
-    #     print(popular_city)
-    #     return Response(serializer.data)
 
-    # @action(detail=False, methods=['GET'], name='rising city list', url_path='rising')
-    # def rising_city_list(self, request):
-    #     food_ratings = []
-    #     now = datetime.now()
-    #     print(now)
-    # one_month_ago = now - timedelta(days=30)
-    # datetime_str = one_month_ago
-    # datetime_object = datetime.strptime('datetime_str', "%Y-%m-%d %H:%M:%S.%f")
-    # new_format = datetime_object.isoformat() + "Z"
-    # print(new_format)
-    # cities = City.objects.filter(restaurant__restaurantrating__created_at=one_month_ago)
-    # print(cities)
-    # serializer = CitySerializer(cities, many=True)
-
-    # for city in cities:
-    #     restaurants = city.restaurant_set.filter(Q(created_at__gte=one_month_ago))
-    #     print(restaurants)
-    #     for food in foods:
-    #         total_rating = food_ratings.append(food.rating)
-    # for city in popular_city:
-    #     city.popular = True
-    #     city.save()
-    # print(popular_city)
-    # return Response(serializer.data)
+    @action(detail=False, methods=['GET'], name='Region list', url_path='region_list')
+    def region_list(self, request, pk=None):
+        subregion = Country.objects.exclude(subregion__exact='').values('subregion').distinct().order_by('subregion')
+        serializer = RegionSerializer(subregion, many=True)
+        return Response(serializer.data)
