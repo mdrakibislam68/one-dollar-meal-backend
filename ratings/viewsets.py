@@ -34,7 +34,7 @@ class RatingViewSet(ModelViewSet):
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['food_rating', ]:
+        if self.action in ['food_rating', 'restaurant_rating']:
             self.permission_classes = [AllowAny, ]
         elif self.action == 'destroy':
             self.permission_classes = [IsAdminUser]
