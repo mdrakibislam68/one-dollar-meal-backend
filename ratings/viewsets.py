@@ -49,6 +49,7 @@ class RatingViewSet(ModelViewSet):
                 "Restaurant ratings": f"{request.build_absolute_uri()}restaurant_ratings/<restaurant_id>",
                 "Restaurant ratings create": f"{request.build_absolute_uri()}restaurant_ratings/<restaurant_id>/create",
                 "City rating": f"{request.build_absolute_uri()}city_rating/<city_id>/",
+                "Food rating ratio": f"{request.build_absolute_uri()}food_ratings/<food_id>/food_rating_ratio",
             }
         ])
 
@@ -68,7 +69,7 @@ class RatingViewSet(ModelViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(food=food, user=user)
-        # food.calculate_rating()
+        food.calculate_rating()
         return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='Restaurant rating list',

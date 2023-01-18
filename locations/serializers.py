@@ -22,3 +22,6 @@ class CitySerializer(serializers.ModelSerializer):
     class Meta:
         model = City
         fields = '__all__'
+
+class RegionSerializer(serializers.Serializer):
+    subregion = serializers.CharField(max_length=255)
