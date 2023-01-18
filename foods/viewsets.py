@@ -10,7 +10,7 @@ from rest_framework.viewsets import ModelViewSet
 from foods.filters import FoodFilter
 from foods.models import Food, FoodCategory, MealTimeType, QtyType
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
-    FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FoodFavoriteUpdateSerializer, \
+    FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
