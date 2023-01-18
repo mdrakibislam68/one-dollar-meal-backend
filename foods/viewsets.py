@@ -164,13 +164,7 @@ class FoodsViewSet(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Owner Food List', url_path='owner-food-list')
     def get_owner_food_list(self, request, pk=None):
-        try:
-            is_owner = Account.objects.get(email=request.user, has_restaurants=True)
-            if is_owner:
-                queryset = self.filter_queryset(self.get_queryset())
-                result_page = self.custom_pagination.paginate_queryset(queryset, request)
-                serializer = OwnerFoodListSerializer(result_page, many=True)
-                return self.custom_pagination.get_paginated_response(serializer.data)
-        except Account.DoesNotExist:
-            return Response({"non_field_errors": ["Sorry you don't have any restaurant and food"]},
-                            status=status.HTTP_400_BAD_REQUEST)
+        queryset = self.filter_queryset(self.get_queryset())
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = OwnerFoodListSerializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
