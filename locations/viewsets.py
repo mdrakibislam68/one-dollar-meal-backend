@@ -11,6 +11,7 @@ from django.db.models import Q
 from locations.filters import CityFilter
 from locations.models import Country, StateOrDivision, City
 from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer, RegionSerializer
+from restaurants.models import Restaurant
 from utilities.serializers import EmptySerializer
 from utilities.paginations import StandardResultsSetPagination
 
@@ -53,7 +54,7 @@ class LocationViewSet(ModelViewSet):
                 "state_list": f"{request.build_absolute_uri()}states/",
                 "rising_city_filter": f"{request.build_absolute_uri()}city_list/?rising=true",
                 "popular_city_filter": f"{request.build_absolute_uri()}city_list/?popular=true",
-                "region_city_filter": f"{request.build_absolute_uri()}city_list/?region=<region name>",
+                "subregion_city_filter": f"{request.build_absolute_uri()}city_list/?subregion=<subregion name>",
                 "country_city_filter": f"{request.build_absolute_uri()}city_list/?country=<country name>",
                 "state_city_filter": f"{request.build_absolute_uri()}city_list/?state=<state id>",
                 "price_city_filter": f"{request.build_absolute_uri()}city_list/?price=price_min=<minimum_price>&price_max=<maximum_price>",
@@ -133,3 +134,23 @@ class LocationViewSet(ModelViewSet):
         subregion = Country.objects.exclude(subregion__exact='').values('subregion').distinct().order_by('subregion')
         serializer = RegionSerializer(subregion, many=True)
         return Response(serializer.data)
+
+
+
+
+    # This action is only for calling the "get_min_price" method. (This is only for testing )
+    @action(detail=False, methods=['GET'], name='country detail', url_path='cities/(?P<city_id>[^/.]+)')
+    def city_detail(self, request, pk=None, city_id=None):
+        city = get_object_or_404(City, pk=city_id)
+        min_price = city.get_min_price()
+        print("Here is Minimum price --------------------------------------->>>>", min_price)
+        return Response("")
+
+
+    # This action is only for finding city  id from restaurant id. (This is only for testing )
+    @action(detail=False, methods=['GET'], name='country detail', url_path='city_id/(?P<restaurant_id>[^/.]+)')
+    def city_id_finder(self, request, pk=None, restaurant_id=None):
+        restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
+        id = restaurant.city.id
+        print(id)
+        return Response("")

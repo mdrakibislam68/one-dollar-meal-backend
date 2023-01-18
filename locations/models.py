@@ -1,5 +1,6 @@
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
+from django.db.models import Min
 
 
 # Create your models here.
@@ -111,6 +112,21 @@ class City(models.Model):
         total = sum(foods)
         self.total_food = total
         self.save()
+
+    # def get_min_price(self):
+    #     return self.restaurant_set.all().aggregate(Min('food__price'))['price__min']
+
+    def get_min_price(self):
+        prices = []
+        restaurants = self.restaurant_set.all()
+        for restaurant in restaurants:
+            if restaurant.food_set.all() is not None:
+                for food in restaurant.food_set.all():
+                    prices.append(food.price)
+            else:
+                return self.name
+        return min(prices)
+        # return self.restaurant_set.all().aggregate(Min('food__price'))['price__min']
 
     def __str__(self):
         return self.name
