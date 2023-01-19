@@ -10,7 +10,7 @@ from rest_framework.viewsets import ModelViewSet
 from foods.filters import FoodFilter
 from foods.models import Food, FoodCategory, MealTimeType, QtyType
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
-    FoodDetailSerializer, ShortFoodListSerializer, AvailableRestaurantFoodsSerializer, FoodFavoriteUpdateSerializer, \
+    FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
@@ -24,7 +24,7 @@ class FoodsViewSet(ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = FoodFilter
     ordering_fields = ['rating', 'price']
-    search_fields = ['name', 'price', 'restaurant__country__name']
+    search_fields = ['name', 'restaurant__country__name', 'restaurant__city__name']
 
     def get_serializer_class(self):
         if self.action == 'list':
@@ -35,14 +35,12 @@ class FoodsViewSet(ModelViewSet):
             return FoodSerializer
         elif self.action == 'related_food':
             return ShortFoodListSerializer
-        elif self.action == 'available_restaurant_foods':
-            return AvailableRestaurantFoodsSerializer
         elif self.action == 'add_food_attachment':
             return FoodAttachmentSerializer
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve', 'related_food', 'available_restaurant_foods']:
+        if self.action in ['list', 'retrieve', 'related_food']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser, ]
@@ -56,9 +54,6 @@ class FoodsViewSet(ModelViewSet):
             if category:
                 return Food.objects.filter(food_category=category)
             return Food.objects.all()
-        elif self.action == 'available_restaurant_foods':
-            restaurant_id = self.request.data.get('restaurant_id')
-            return Food.objects.filter(restaurant=restaurant_id)
         elif self.action == 'get_owner_food_list':
             return Food.objects.filter(restaurant__user_id=self.request.user.id)
 
@@ -116,13 +111,6 @@ class FoodsViewSet(ModelViewSet):
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
-    @action(detail=False, methods=['POST'], name='Available Restaurant Foods List',
-            url_path='available-restaurant-foods')
-    def available_restaurant_foods(self, request):
-        queryset = self.get_queryset()
-        serializer = ShortFoodListSerializer(queryset, many=True, context={'request': request})
-        return Response(serializer.data)
-
     @action(detail=True, methods=['POST'], name='Add or Remove Favorite Food',
             url_path='add-or-remove-favorite')
     def add_to_favorite(self, request, pk=None):
@@ -164,13 +152,7 @@ class FoodsViewSet(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Owner Food List', url_path='owner-food-list')
     def get_owner_food_list(self, request, pk=None):
-        try:
-            is_owner = Account.objects.get(email=request.user, has_restaurants=True)
-            if is_owner:
-                queryset = self.filter_queryset(self.get_queryset())
-                result_page = self.custom_pagination.paginate_queryset(queryset, request)
-                serializer = OwnerFoodListSerializer(result_page, many=True)
-                return self.custom_pagination.get_paginated_response(serializer.data)
-        except Account.DoesNotExist:
-            return Response({"non_field_errors": ["Sorry you don't have any restaurant and food"]},
-                            status=status.HTTP_400_BAD_REQUEST)
+        queryset = self.filter_queryset(self.get_queryset())
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = OwnerFoodListSerializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
