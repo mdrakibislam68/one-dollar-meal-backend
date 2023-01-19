@@ -23,7 +23,7 @@ class RestaurantViewSets(ModelViewSet):
     filter_backends = (DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter)
     filterset_class = RestaurantFilter
     ordering_fields = ('rating', )
-    search_fields = ['country__name', 'city__name']
+    search_fields = ['country__name', 'city__name', 'name']
 
     def get_serializer_class(self):
         if self.action in ['create']:
