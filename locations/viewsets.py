@@ -142,7 +142,7 @@ class LocationViewSet(ModelViewSet):
     @action(detail=False, methods=['GET'], name='country detail', url_path='cities/(?P<city_id>[^/.]+)')
     def city_detail(self, request, pk=None, city_id=None):
         city = get_object_or_404(City, pk=city_id)
-        min_price = city.get_min_price()
+        min_price = city.get_min_and_max__price()
         print("Here is Minimum price --------------------------------------->>>>", min_price)
         return Response("")
 

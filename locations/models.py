@@ -116,7 +116,7 @@ class City(models.Model):
     # def get_min_price(self):
     #     return self.restaurant_set.all().aggregate(Min('food__price'))['price__min']
 
-    def get_min_price(self):
+    def get_min_and_max__price(self):
         prices = []
         restaurants = self.restaurant_set.all()
         for restaurant in restaurants:
@@ -125,7 +125,9 @@ class City(models.Model):
                     prices.append(food.price)
             else:
                 return self.name
-        return min(prices)
+        return {"min_price": min(prices),
+                "max_price": max(prices)
+                }
         # return self.restaurant_set.all().aggregate(Min('food__price'))['price__min']
 
     def __str__(self):
