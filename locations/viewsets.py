@@ -18,7 +18,8 @@ from utilities.paginations import StandardResultsSetPagination
 
 class LocationViewSet(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    ordering_fields = ['total_rating', 'popular', 'rising']
     filterset_class = None
 
     def get_queryset(self):
