@@ -82,6 +82,7 @@ class City(models.Model):
     total_food = models.PositiveIntegerField(null=True)
     popular = models.BooleanField(default=False)
     rising = models.BooleanField(default=False)
+    total_rating = models.PositiveIntegerField(null=True)  # number of rating. That means how many ratings this city has
 
     def calculate_rating(self):
         all_ratings = []
@@ -91,8 +92,10 @@ class City(models.Model):
             for rating in ratings:
                 all_ratings.append(rating.rating)
         try:
-            city_rating = sum(all_ratings) / len(all_ratings)
+            number_of_rating = len(all_ratings)
+            city_rating = sum(all_ratings) / number_of_rating
             self.rating = city_rating
+            self.total_rating = number_of_rating
             self.save()
             return self
         except Exception as e:
