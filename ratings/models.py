@@ -14,6 +14,25 @@ class RestaurantRating(BaseModel):
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
     restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE)
 
+    @staticmethod
+    def restaurant_rating_ratio(id):
+        restaurant = RestaurantRating.objects.filter(restaurant_id=id)
+        total = restaurant.count()
+        rating_fields = ['staff_behavior', 'food_test', 'hospitality', 'environment']
+        ratings = {}
+
+        for field in rating_fields:
+            sum_field = restaurant.aggregate(Sum(field))
+            average = sum_field[f'{field}__sum'] / total
+            ratio = 100 / (5 / average)
+            ratings[f'{field}_ratio'] = ratio
+
+        total1 = restaurant.aggregate(total=Sum(F('staff_behavior') + F('food_test') + F('hospitality') + F('environment')))
+        average = total1['total'] / (total * 4)
+        total_ratio = 100 / (5 / average)
+        ratings['total_ratio'] = total_ratio
+        return ratings
+
     @property
     def rating(self):
         total_rating = self.staff_behavior + self.food_test + self.hospitality + self.environment
