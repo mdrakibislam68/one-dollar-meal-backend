@@ -22,7 +22,7 @@ class Country(models.Model):
     lng = models.CharField(max_length=50, blank=True)
     rating = models.FloatField(null=True)
     total_restaurant = models.PositiveIntegerField(null=True)
-    total_food = models.PositiveIntegerField(null=True)
+    total_food = models.PositiveIntegerField(default=0)
 
     def country_rating(self):
         all_ratings = []
