@@ -1,5 +1,7 @@
+import django.http
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
+from django.http import JsonResponse
 
 
 # Create your models here.
@@ -21,7 +23,7 @@ class Country(models.Model):
     lng = models.CharField(max_length=50, blank=True)
     rating = models.FloatField(null=True)
     total_restaurant = models.PositiveIntegerField(null=True)
-    total_food = models.PositiveIntegerField(null=True)
+    total_food = models.PositiveIntegerField(default=0)
 
     def country_rating(self):
         all_ratings = []
@@ -81,6 +83,7 @@ class City(models.Model):
     total_food = models.PositiveIntegerField(null=True)
     popular = models.BooleanField(default=False)
     rising = models.BooleanField(default=False)
+    total_rating = models.PositiveIntegerField(null=True)  # number of rating. That means how many ratings this city has
 
     def calculate_rating(self):
         all_ratings = []
@@ -90,8 +93,10 @@ class City(models.Model):
             for rating in ratings:
                 all_ratings.append(rating.rating)
         try:
-            city_rating = sum(all_ratings) / len(all_ratings)
+            number_of_rating = len(all_ratings)
+            city_rating = sum(all_ratings) / number_of_rating
             self.rating = city_rating
+            self.total_rating = number_of_rating
             self.save()
             return self
         except Exception as e:
@@ -111,6 +116,29 @@ class City(models.Model):
         total = sum(foods)
         self.total_food = total
         self.save()
+
+    # def get_min_price(self):
+    #     return self.restaurant_set.all().aggregate(Min('food__price'))['price__min']
+
+    def get_min_and_max__price(self):
+        prices = []
+        restaurants = self.restaurant_set.all()
+        for restaurant in restaurants:
+            if restaurant.food_set.all() is not None:
+                for food in restaurant.food_set.all():
+                    prices.append(food.price)
+            else:
+                return {"min_price": 0,
+                        "max_price": 0
+                        }
+        if not prices:
+            return {"min_price": 0,
+                    "max_price": 0
+                    }
+        return {"min_price": min(prices),
+                "max_price": max(prices)
+                }
+        # return self.restaurant_set.all().aggregate(Min('food__price'))['price__min']
 
     def __str__(self):
         return self.name
