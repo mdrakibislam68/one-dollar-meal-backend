@@ -61,7 +61,7 @@ class LocationViewSet(ModelViewSet):
                 "price_city_filter": f"{request.build_absolute_uri()}city_list/?price=price_min=<minimum_price>&price_max=<maximum_price>",
                 "Popular_city_order": f"{request.build_absolute_uri()}city_list/?ordering=popular",
                 "rising_city_order": f"{request.build_absolute_uri()}city_list/?ordering=rising",
-                "Most_Reviewed_city_order": f"{request.build_absolute_uri()}city_list/?ordering=total_rating",
+                "Most_Reviewed_city_order": f"{request.build_absolute_uri()}city_list/?ordering=-total_rating",
             }
         ])
 
