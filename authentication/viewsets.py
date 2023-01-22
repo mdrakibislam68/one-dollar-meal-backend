@@ -73,6 +73,7 @@ class AuthViewSets(InitialModelViewSet):
                 "Account": f"{request.build_absolute_uri()}account/",
                 "profile_info": f"{request.build_absolute_uri()}profile_info/",
                 "profile_avatar update": f"{request.build_absolute_uri()}profile_avatar/",
+                "user_activity_info": f"{request.build_absolute_uri()}user_activity/<user_id>",
             }
         ])
 
