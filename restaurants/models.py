@@ -28,6 +28,7 @@ class Restaurant(BaseModel):
     food_categories = models.ManyToManyField('foods.FoodCategory')
     country = models.ForeignKey('locations.Country', on_delete=models.CASCADE)
     city = models.ForeignKey('locations.City', on_delete=models.CASCADE)
+    state = models.ForeignKey('locations.StateOrDivision', on_delete=models.CASCADE, null=True)
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
 
     def __str__(self):
