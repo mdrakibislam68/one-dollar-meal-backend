@@ -4,7 +4,7 @@ from django.db.models import Max, Min
 
 from utilities.base_models import BaseModel
 
-Account = get_user_model()
+# Account = get_user_model()
 
 
 # Create your models here.
