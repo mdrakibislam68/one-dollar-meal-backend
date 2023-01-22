@@ -8,7 +8,7 @@ from rest_framework import status
 
 from foods.models import Food
 from locations.models import City, Country
-from ratings.models import FoodRating
+from ratings.models import FoodRating, RestaurantRating
 from ratings.serializers import FoodRatingSerializer, FoodRatingCreateSerializer, RestaurantRatingSerializer, \
     RestaurantRatingCreateSerializer
 from restaurants.models import Restaurant
@@ -50,6 +50,7 @@ class RatingViewSet(ModelViewSet):
                 "Restaurant ratings create": f"{request.build_absolute_uri()}restaurant_ratings/<restaurant_id>/create",
                 "City rating": f"{request.build_absolute_uri()}city_rating/<city_id>/",
                 "Food rating ratio": f"{request.build_absolute_uri()}food_ratings/<food_id>/food_rating_ratio",
+                "Restaurant rating ratio": f"{request.build_absolute_uri()}restaurant_ratings/<restaurant_id>/restaurant_rating_ratio",
             }
         ])
 
@@ -138,3 +139,8 @@ class RatingViewSet(ModelViewSet):
     def food_rating_ratio(self, request, pk=None, food_id=None):
         test = FoodRating.food_rating_ratio(food_id)
         return Response(test)
+
+    @action(detail=False, methods=['GET'], name='Restaurant rating ratio',url_path='restaurant_ratings/(?P<restaurant_id>[^/.]+)/restaurant_rating_ratio')
+    def restaurant_rating_ratio(self, request, pk=None, restaurant_id=None):
+        ratio = RestaurantRating.restaurant_rating_ratio(restaurant_id)
+        return Response(ratio)
