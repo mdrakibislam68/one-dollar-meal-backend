@@ -21,8 +21,11 @@ class Account(AbstractUser):
     phone = models.CharField(max_length=20, null=True, blank=True)
     country = models.ForeignKey('locations.Country', on_delete=models.SET_NULL, null=True)
     city = models.ForeignKey('locations.City', on_delete=models.SET_NULL, null=True)
+    state = models.ForeignKey('locations.StateOrDivision', on_delete=models.SET_NULL, null=True)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES, null=True)
     has_restaurants = models.BooleanField(default=False)
+    address = models.CharField(max_length=100, null=True)
+    about = models.TextField(blank=True)
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
