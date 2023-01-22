@@ -75,7 +75,7 @@ class FoodRating(BaseModel):
     def ratings(self):
         try:
             if self.food_taste or self.item_quantity or self.packaging or self.value_for_money is not None:
-                total_rating = self.food_taste + self.item_quantity + self.packaging + self.value_for_money
+                total_rating = int(self.food_taste) + int(self.item_quantity) + int(self.packaging) + int(self.value_for_money)
                 return total_rating / 4
         except:
             return 0
