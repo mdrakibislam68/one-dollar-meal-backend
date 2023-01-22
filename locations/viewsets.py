@@ -11,13 +11,15 @@ from django.db.models import Q
 from locations.filters import CityFilter
 from locations.models import Country, StateOrDivision, City
 from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer, RegionSerializer
+from restaurants.models import Restaurant
 from utilities.serializers import EmptySerializer
 from utilities.paginations import StandardResultsSetPagination
 
 
 class LocationViewSet(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
-    filter_backends = [DjangoFilterBackend, filters.SearchFilter]
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    ordering_fields = ['total_rating', 'popular', 'rising']
     filterset_class = None
 
     def get_queryset(self):
@@ -53,10 +55,14 @@ class LocationViewSet(ModelViewSet):
                 "state_list": f"{request.build_absolute_uri()}states/",
                 "rising_city_filter": f"{request.build_absolute_uri()}city_list/?rising=true",
                 "popular_city_filter": f"{request.build_absolute_uri()}city_list/?popular=true",
-                "region_city_filter": f"{request.build_absolute_uri()}city_list/?region=<region name>",
+                "subregion_city_filter": f"{request.build_absolute_uri()}city_list/?subregion=<subregion name>",
                 "country_city_filter": f"{request.build_absolute_uri()}city_list/?country=<country name>",
                 "state_city_filter": f"{request.build_absolute_uri()}city_list/?state=<state id>",
                 "price_city_filter": f"{request.build_absolute_uri()}city_list/?price=price_min=<minimum_price>&price_max=<maximum_price>",
+                "Popular_city_order": f"{request.build_absolute_uri()}city_list/?ordering=popular",
+                "rising_city_order": f"{request.build_absolute_uri()}city_list/?ordering=rising",
+                "Most_Reviewed_city_order": f"{request.build_absolute_uri()}city_list/?ordering=-total_rating",
+                "city_min_max_prices": f"{request.build_absolute_uri()}cities/<city_id>",
             }
         ])
 
@@ -133,3 +139,20 @@ class LocationViewSet(ModelViewSet):
         subregion = Country.objects.exclude(subregion__exact='').values('subregion').distinct().order_by('subregion')
         serializer = RegionSerializer(subregion, many=True)
         return Response(serializer.data)
+
+
+
+    @action(detail=False, methods=['GET'], name='City min and max price finder ', url_path='cities/(?P<city_id>[^/.]+)')
+    def city_min_max_prices(self, request, pk=None, city_id=None):
+        city = get_object_or_404(City, pk=city_id)
+        prices = city.get_min_and_max__price()
+        return Response({'prices':prices})
+
+
+    # This action is only for finding city  id from restaurant id. (This is only for testing )
+    @action(detail=False, methods=['GET'], name='city detail', url_path='city_id/(?P<restaurant_id>[^/.]+)')
+    def city_id_finder(self, request, pk=None, restaurant_id=None):
+        restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
+        id = restaurant.city.id
+        print(id)
+        return Response(id)
