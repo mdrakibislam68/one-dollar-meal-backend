@@ -1,6 +1,7 @@
+import django.http
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
-from django.db.models import Min
+from django.http import JsonResponse
 
 
 # Create your models here.
@@ -127,7 +128,13 @@ class City(models.Model):
                 for food in restaurant.food_set.all():
                     prices.append(food.price)
             else:
-                return self.name
+                return {"min_price": 0,
+                        "max_price": 0
+                        }
+        if not prices:
+            return {"min_price": 0,
+                    "max_price": 0
+                    }
         return {"min_price": min(prices),
                 "max_price": max(prices)
                 }

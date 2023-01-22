@@ -62,6 +62,7 @@ class LocationViewSet(ModelViewSet):
                 "Popular_city_order": f"{request.build_absolute_uri()}city_list/?ordering=popular",
                 "rising_city_order": f"{request.build_absolute_uri()}city_list/?ordering=rising",
                 "Most_Reviewed_city_order": f"{request.build_absolute_uri()}city_list/?ordering=-total_rating",
+                "city_min_max_prices": f"{request.build_absolute_uri()}cities/<city_id>",
             }
         ])
 
@@ -141,20 +142,17 @@ class LocationViewSet(ModelViewSet):
 
 
 
-
-    # This action is only for calling the "get_min_price" method. (This is only for testing )
-    @action(detail=False, methods=['GET'], name='country detail', url_path='cities/(?P<city_id>[^/.]+)')
-    def city_detail(self, request, pk=None, city_id=None):
+    @action(detail=False, methods=['GET'], name='City min and max price finder ', url_path='cities/(?P<city_id>[^/.]+)')
+    def city_min_max_prices(self, request, pk=None, city_id=None):
         city = get_object_or_404(City, pk=city_id)
-        min_price = city.get_min_and_max__price()
-        print("Here is Minimum price --------------------------------------->>>>", min_price)
-        return Response("")
+        prices = city.get_min_and_max__price()
+        return Response({'prices':prices})
 
 
     # This action is only for finding city  id from restaurant id. (This is only for testing )
-    @action(detail=False, methods=['GET'], name='country detail', url_path='city_id/(?P<restaurant_id>[^/.]+)')
+    @action(detail=False, methods=['GET'], name='city detail', url_path='city_id/(?P<restaurant_id>[^/.]+)')
     def city_id_finder(self, request, pk=None, restaurant_id=None):
         restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
         id = restaurant.city.id
         print(id)
-        return Response("")
+        return Response(id)
