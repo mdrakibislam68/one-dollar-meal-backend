@@ -30,8 +30,10 @@ class Food(BaseModel):
         list = []
         ratings = self.foodrating_set.all()
         for rating in ratings:
-           list.append(rating.rating)
-        average_rating = sum(list)/len(list)
+           list.append(rating.ratings)
+        list = [i for i in list if i is not None]
+        print(list)
+        average_rating = int(sum(list))/int(len(list))
         self.rating = average_rating
         self.save()
 
