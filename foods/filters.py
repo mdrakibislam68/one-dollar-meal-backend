@@ -11,9 +11,9 @@ class FoodFilter(filters.FilterSet):
     category = filters.BaseInFilter(field_name='food_category', label='Category', lookup_expr='in')
     country = filters.BaseInFilter(field_name='restaurant', label='Country', lookup_expr='country__in')
     city = filters.BaseInFilter(field_name='restaurant', label='City', lookup_expr='city__in')
-    payment_system = filters.BaseInFilter(field_name='restaurant', label='Payment Method',
+    payment_system = filters.BaseInFilter(field_name='restaurant', label='Payment Method', distinct=True,
                                           lookup_expr='payment_methods__in')
-    restaurant_facility = filters.BaseInFilter(field_name='restaurant', label='Restaurant Facility',
+    restaurant_facility = filters.BaseInFilter(field_name='restaurant', label='Restaurant Facility', distinct=True,
                                                lookup_expr='features__in')
 
     # parking_facility = filters.BaseInFilter(field_name='restaurant', label='Parking', lookup_expr='features__in')
