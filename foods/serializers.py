@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType
+from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType, FoodNutrition
 from restaurants.models import Restaurant
 from restaurants.serializers import RestaurantInFoodListSerializer, RestaurantPaymentMethodSerializer
 
@@ -9,6 +9,8 @@ Account = get_user_model()
 
 
 class FoodSerializer(serializers.ModelSerializer):
+    food_nutrition = serializers.PrimaryKeyRelatedField(many=True, queryset=FoodNutrition.objects.all())
+
     class Meta:
         model = Food
         exclude = ['rating']
@@ -26,10 +28,16 @@ class FoodSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         meal_time_types = validated_data.pop('meal_time_types')
+        food_nutrition = validated_data.pop('food_nutrition')
+
         food = Food.objects.create(**validated_data)
 
         for meal_time_type in meal_time_types:
             food.meal_time_types.add(meal_time_type)
+
+        for nutrition in food_nutrition:
+            food.food_nutrition.add(nutrition, through_defaults={'value': food, 'value_type': nutrition})
+
         food.save()
         country = food.restaurant.country
         country.get_total_food()
@@ -68,16 +76,16 @@ class FoodAttachmentSerializer(serializers.ModelSerializer):
 class FoodListSerializer(serializers.ModelSerializer):
     restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')
     qty_type = serializers.StringRelatedField(read_only=True)
-    favorite = serializers.SerializerMethodField()
+    # favorite = serializers.SerializerMethodField()
 
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'rating', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty',
+            'id', 'name', 'rating', 'price', 'feature_image', 'making_time', 'making_time_type', 'qty',
             'qty_type', 'description', 'restaurant_info')
 
-    def get_favorite(self, obj):
-        return obj.has_favorite(self.context['request'].user)
+    # def get_favorite(self, obj):
+    #     return obj.has_favorite(self.context['request'].user)
 
 
 class FoodFavoriteUpdateSerializer(serializers.ModelSerializer):
