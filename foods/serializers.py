@@ -36,7 +36,7 @@ class FoodSerializer(serializers.ModelSerializer):
             food.meal_time_types.add(meal_time_type)
 
         for nutrition in food_nutrition:
-            food.food_nutrition.add(nutrition, through_defaults={'value': food, 'value_type': nutrition})
+            food.food_nutrition.add(nutrition)
 
         food.save()
         country = food.restaurant.country
@@ -76,16 +76,16 @@ class FoodAttachmentSerializer(serializers.ModelSerializer):
 class FoodListSerializer(serializers.ModelSerializer):
     restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')
     qty_type = serializers.StringRelatedField(read_only=True)
-    # favorite = serializers.SerializerMethodField()
+    favorite = serializers.SerializerMethodField()
 
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'rating', 'price', 'feature_image', 'making_time', 'making_time_type', 'qty',
+            'id', 'name', 'rating', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty',
             'qty_type', 'description', 'restaurant_info')
 
-    # def get_favorite(self, obj):
-    #     return obj.has_favorite(self.context['request'].user)
+    def get_favorite(self, obj):
+        return obj.has_favorite(self.context['request'].user)
 
 
 class FoodFavoriteUpdateSerializer(serializers.ModelSerializer):
