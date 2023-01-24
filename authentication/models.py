@@ -2,6 +2,8 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import ugettext_lazy as _
 
+from foods.models import Food
+from restaurants.models import Restaurant
 from .managers import AccountManager
 
 
@@ -19,13 +21,32 @@ class Account(AbstractUser):
     phone = models.CharField(max_length=20, null=True, blank=True)
     country = models.ForeignKey('locations.Country', on_delete=models.SET_NULL, null=True)
     city = models.ForeignKey('locations.City', on_delete=models.SET_NULL, null=True)
+    state = models.ForeignKey('locations.StateOrDivision', on_delete=models.SET_NULL, null=True)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES, null=True)
     has_restaurants = models.BooleanField(default=False)
+    address = models.CharField(max_length=100, null=True)
+    about = models.TextField(blank=True)
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
 
     objects = AccountManager()
+
+    def activity_info(self):
+        submitted_restaurants = self.restaurant_set.all()
+        submitted_foods = []
+        if submitted_restaurants:
+            for restaurant in submitted_restaurants:
+                submitted_foods.append(restaurant.food_set.all().count())
+        submitted_foods = sum(submitted_foods)
+        reviewed_foods = Food.objects.filter(restaurant__user_id= self.id).distinct().count()
+        reviewed_restaurant = Restaurant.objects.filter(restaurantrating__user_id=self.id).distinct().count()
+        return ({
+            "submitted_restaurants": submitted_restaurants.count(),
+            "submitted_foods": submitted_foods,
+            "reviewed_foods": reviewed_foods,
+            "reviewed_restaurant": reviewed_restaurant,
+        })
 
     def __str__(self):
         return self.email

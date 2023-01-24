@@ -78,7 +78,7 @@ class ProfileInfoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Account
-        fields = ('email', 'first_name', 'last_name', 'country', 'city', 'gender', 'avatar')
+        fields = ('email', 'first_name', 'last_name', 'country', 'state' , 'city', 'gender', 'address' , 'about' , 'avatar')
 
     def update(self, instance, validated_data):
         user = Account.objects.get(id=instance.id)
@@ -96,6 +96,12 @@ class ProfileInfoSerializer(serializers.ModelSerializer):
             user.gender = validated_data.get('gender')
         if validated_data.get('avatar') is not None:
             user.avatar = validated_data.get('avatar')
+        if validated_data.get('state') is not None:
+            user.state = validated_data.get('state')
+        if validated_data.get('address') is not None:
+            user.address = validated_data.get('address')
+        if validated_data.get('about') is not None:
+            user.about = validated_data.get('about')
         # if validated_data.get('password') and validated_data.get('new_password') is not None:
         #     if not validated_data.get('password') == validated_data.get('new_password'):
         #         raise serializers.ValidationError({

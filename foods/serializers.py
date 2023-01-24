@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType
+from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType, FoodNutrition
 from restaurants.models import Restaurant
 from restaurants.serializers import RestaurantInFoodListSerializer, RestaurantPaymentMethodSerializer
 
@@ -9,6 +9,8 @@ Account = get_user_model()
 
 
 class FoodSerializer(serializers.ModelSerializer):
+    food_nutrition = serializers.PrimaryKeyRelatedField(many=True, queryset=FoodNutrition.objects.all())
+
     class Meta:
         model = Food
         exclude = ['rating']
@@ -26,10 +28,16 @@ class FoodSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         meal_time_types = validated_data.pop('meal_time_types')
+        food_nutrition = validated_data.pop('food_nutrition')
+
         food = Food.objects.create(**validated_data)
 
         for meal_time_type in meal_time_types:
             food.meal_time_types.add(meal_time_type)
+
+        for nutrition in food_nutrition:
+            food.food_nutrition.add(nutrition)
+
         food.save()
         country = food.restaurant.country
         country.get_total_food()

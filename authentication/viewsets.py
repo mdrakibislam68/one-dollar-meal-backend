@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
+from django.shortcuts import get_object_or_404
 from django.utils.encoding import force_bytes, force_text
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import status
@@ -18,6 +19,9 @@ from authentication.serializers import (AccountSerializer,
                                         ResetPasswordSendSerializer,
                                         ResetPasswordSerializer, RegisterSerializer, ProfileInfoSerializer,
                                         profile_avatarSerializer)
+from foods.models import Food
+from ratings.models import FoodRating
+from restaurants.models import Restaurant
 from utilities.serializers import EmptySerializer
 from utilities.token_generator import reset_password_token_generator, account_active_token_generator
 from utilities.viewsets import InitialModelViewSet
@@ -69,6 +73,7 @@ class AuthViewSets(InitialModelViewSet):
                 "Account": f"{request.build_absolute_uri()}account/",
                 "profile_info": f"{request.build_absolute_uri()}profile_info/",
                 "profile_avatar update": f"{request.build_absolute_uri()}profile_avatar/",
+                "user_activity_info": f"{request.build_absolute_uri()}user_activity/<user_id>",
             }
         ])
 
@@ -206,3 +211,9 @@ class AuthViewSets(InitialModelViewSet):
         query.social_account_setup()
         serializer = ProfileInfoSerializer(query)
         return Response(serializer.data)
+
+
+    @action(detail=False, methods=['GET'], name='User activity info', url_path='user_activity/(?P<user_id>[^/.]+)')
+    def user_activity_info(self, request, pk=None, user_id=None):
+        user = get_object_or_404(Account, pk=user_id)
+        return Response(user.activity_info())
