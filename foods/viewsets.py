@@ -68,7 +68,7 @@ class FoodsViewSet(ModelViewSet):
             self.perform_update(serializer)
             if getattr(instance, '_prefetched_objects_cache', None):
                 instance._prefetched_objects_cache = {}
-            serializer = FoodListSerializer(Food.objects.get(id=instance.id))
+            serializer = FoodListSerializer(Food.objects.get(id=instance.id), context={'request': request})
             return Response(serializer.data)
         return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
 
