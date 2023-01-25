@@ -51,6 +51,28 @@ class FoodSerializer(serializers.ModelSerializer):
         city.get_total_food()
         return food
 
+    def update(self, instance, validated_data):
+        meal_time_types = validated_data.pop('meal_time_types')
+        food_nutrition = validated_data.pop('food_nutrition')
+        nutrition_values = validated_data.pop('nutrition_values')
+
+        instance = super().update(instance, validated_data)
+
+        instance.meal_time_types.clear()
+        instance.food_nutrition.clear()
+
+        for meal_time_type in meal_time_types:
+            instance.meal_time_types.add(meal_time_type)
+
+        for nutrition in food_nutrition:
+            for nutrition_value in nutrition_values:
+                if nutrition.id == nutrition_value['id']:
+                    instance.food_nutrition.add(nutrition, through_defaults={'value': nutrition_value['value'],
+                                                                             'value_type': nutrition_value[
+                                                                                 'value_type']})
+
+        return instance
+
 
 class MealTimeTypeSerializer(serializers.ModelSerializer):
     class Meta:
