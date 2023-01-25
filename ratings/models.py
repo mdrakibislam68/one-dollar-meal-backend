@@ -17,21 +17,30 @@ class RestaurantRating(BaseModel):
     @staticmethod
     def restaurant_rating_ratio(id):
         restaurant = RestaurantRating.objects.filter(restaurant_id=id)
-        total = restaurant.count()
-        rating_fields = ['staff_behavior', 'food_test', 'hospitality', 'environment']
-        ratings = {}
+        if restaurant:
+            total = restaurant.count()
+            rating_fields = ['staff_behavior', 'food_test', 'hospitality', 'environment']
+            ratings = {}
 
-        for field in rating_fields:
-            sum_field = restaurant.aggregate(Sum(field))
-            average = sum_field[f'{field}__sum'] / total
-            ratio = 100 / (5 / average)
-            ratings[f'{field}_ratio'] = ratio
+            for field in rating_fields:
+                sum_field = restaurant.aggregate(Sum(field))
+                average = sum_field[f'{field}__sum'] / total
+                ratio = 100 / (5 / average)
+                ratings[f'{field}_ratio'] = ratio
 
-        total1 = restaurant.aggregate(total=Sum(F('staff_behavior') + F('food_test') + F('hospitality') + F('environment')))
-        average = total1['total'] / (total * 4)
-        total_ratio = 100 / (5 / average)
-        ratings['total_ratio'] = total_ratio
-        return ratings
+            total1 = restaurant.aggregate(
+                total=Sum(F('staff_behavior') + F('food_test') + F('hospitality') + F('environment')))
+            average = total1['total'] / (total * 4)
+            total_ratio = 100 / (5 / average)
+            ratings['total_ratio'] = total_ratio
+            return ratings
+        else:
+            return {
+                'staff_behavior':0,
+                'food_test':0,
+                'hospitality':0,
+                'environment':0,
+            }
 
     @property
     def rating(self):
@@ -55,27 +64,37 @@ class FoodRating(BaseModel):
     @staticmethod
     def food_rating_ratio(id):
         food = FoodRating.objects.filter(food_id=id)
-        total = food.count()
-        rating_fields = ['food_taste', 'item_quantity', 'packaging', 'value_for_money']
-        ratings = {}
+        if food:
+            total = food.count()
+            rating_fields = ['food_taste', 'item_quantity', 'packaging', 'value_for_money']
+            ratings = {}
 
-        for field in rating_fields:
-            sum_field = food.aggregate(Sum(field))
-            average = sum_field[f'{field}__sum'] / total
-            ratio = 100 / (5 / average)
-            ratings[f'{field}_ratio'] = ratio
+            for field in rating_fields:
+                sum_field = food.aggregate(Sum(field))
+                average = sum_field[f'{field}__sum'] / total
+                ratio = 100 / (5 / average)
+                ratings[f'{field}_ratio'] = ratio
 
-        total1 = food.aggregate(total=Sum(F('food_taste') + F('item_quantity') + F('packaging') + F('value_for_money')))
-        average = total1['total'] / (total * 4)
-        total_ratio = 100 / (5 / average)
-        ratings['total_ratio'] = total_ratio
-        return ratings
+            total1 = food.aggregate(
+                total=Sum(F('food_taste') + F('item_quantity') + F('packaging') + F('value_for_money')))
+            average = total1['total'] / (total * 4)
+            total_ratio = 100 / (5 / average)
+            ratings['total_ratio'] = total_ratio
+            return ratings
+        else:
+            return {
+                'food_taste': 0,
+                'item_quantity': 0,
+                'packaging': 0,
+                'value_for_money': 0
+            }
 
     @property
     def ratings(self):
         try:
             if self.food_taste or self.item_quantity or self.packaging or self.value_for_money is not None:
-                total_rating = int(self.food_taste) + int(self.item_quantity) + int(self.packaging) + int(self.value_for_money)
+                total_rating = int(self.food_taste) + int(self.item_quantity) + int(self.packaging) + int(
+                    self.value_for_money)
                 return total_rating / 4
         except:
             return 0
