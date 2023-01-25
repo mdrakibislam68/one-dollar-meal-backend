@@ -11,6 +11,7 @@ Account = get_user_model()
 class FoodSerializer(serializers.ModelSerializer):
     food_nutrition = serializers.PrimaryKeyRelatedField(many=True, queryset=FoodNutrition.objects.all())
     meal_time_types = serializers.PrimaryKeyRelatedField(many=True, queryset=MealTimeType.objects.all())
+    nutrition_values = serializers.JSONField(write_only=True, required=True)
 
     class Meta:
         model = Food
@@ -30,6 +31,7 @@ class FoodSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         meal_time_types = validated_data.pop('meal_time_types')
         food_nutrition = validated_data.pop('food_nutrition')
+        nutrition_values = validated_data.pop('nutrition_values')
 
         food = Food.objects.create(**validated_data)
 
@@ -37,7 +39,10 @@ class FoodSerializer(serializers.ModelSerializer):
             food.meal_time_types.add(meal_time_type)
 
         for nutrition in food_nutrition:
-            food.food_nutrition.add(nutrition)
+            for nutrition_value in nutrition_values:
+                if nutrition.id == nutrition_value['id']:
+                    food.food_nutrition.add(nutrition, through_defaults={'value': nutrition_value['value'],
+                                                                         'value_type': nutrition_value['value_type']})
 
         food.save()
         country = food.restaurant.country
@@ -190,5 +195,6 @@ class OwnerFoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'feature_image', 'name', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time', 'making_time_type'
+            'id', 'feature_image', 'name', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
+            'making_time_type'
         )
