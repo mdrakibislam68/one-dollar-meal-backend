@@ -79,8 +79,6 @@ class City(models.Model):
     lat = models.CharField(max_length=50, blank=True, null=True)
     image = models.ImageField(upload_to='cities', null=True, blank=True)
     rating = models.FloatField(null=True)
-    total_restaurant = models.PositiveIntegerField(null=True)
-    total_food = models.PositiveIntegerField(null=True)
     popular = models.BooleanField(default=False)
     rising = models.BooleanField(default=False)
     total_rating = models.PositiveIntegerField(null=True)  # number of rating. That means how many ratings this city has
@@ -104,7 +102,7 @@ class City(models.Model):
 
     def get_total_restaurant(self):
         restaurants = self.restaurant_set.all().count()
-        self.total_restaurant = restaurants
+        self.total_restaurants = restaurants
         self.save()
 
     def get_total_food(self):
@@ -114,7 +112,7 @@ class City(models.Model):
             food_per_restaurant = restaurant.food_set.all().count()
             foods.append(food_per_restaurant)
         total = sum(foods)
-        self.total_food = total
+        self.total_foods = total
         self.save()
 
     # def get_min_price(self):
