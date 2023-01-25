@@ -24,7 +24,8 @@ class FoodsViewSet(ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = FoodFilter
     ordering_fields = ['rating', 'price']
-    search_fields = ['name', 'restaurant__country__name', 'restaurant__city__name']
+    search_fields = ['name', 'foodandmealtimetype__mealtimetype__name', 'restaurant__country__name',
+                     'restaurant__city__name']
 
     def get_serializer_class(self):
         if self.action == 'list':

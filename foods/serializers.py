@@ -10,6 +10,7 @@ Account = get_user_model()
 
 class FoodSerializer(serializers.ModelSerializer):
     food_nutrition = serializers.PrimaryKeyRelatedField(many=True, queryset=FoodNutrition.objects.all())
+    meal_time_types = serializers.PrimaryKeyRelatedField(many=True, queryset=MealTimeType.objects.all())
 
     class Meta:
         model = Food

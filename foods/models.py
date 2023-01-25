@@ -21,7 +21,7 @@ class Food(BaseModel):
     qty_type = models.ForeignKey('QtyType', on_delete=models.CASCADE)
     restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE, null=True)
     food_category = models.ForeignKey('FoodCategory', on_delete=models.CASCADE)
-    meal_time_types = models.ManyToManyField('MealTimeType')
+    meal_time_types = models.ManyToManyField('MealTimeType', through='FoodAndMealTimeType')
     food_nutrition = models.ManyToManyField('FoodNutrition', through='FoodAndFoodNutrition')
 
     def __str__(self):
@@ -31,10 +31,10 @@ class Food(BaseModel):
         list = []
         ratings = self.foodrating_set.all()
         for rating in ratings:
-           list.append(rating.ratings)
+            list.append(rating.ratings)
         list = [i for i in list if i is not None]
         print(list)
-        average_rating = int(sum(list))/int(len(list))
+        average_rating = int(sum(list)) / int(len(list))
         self.rating = average_rating
         self.save()
 
@@ -105,6 +105,17 @@ class MealTimeType(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class FoodAndMealTimeType(models.Model):
+    food = models.ForeignKey('Food', on_delete=models.CASCADE)
+    mealtimetype = models.ForeignKey('MealTimeType', on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ('food', 'mealtimetype')
+
+    def __str__(self):
+        return self.food.name
 
 
 class QtyType(models.Model):
