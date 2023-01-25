@@ -198,3 +198,9 @@ class OwnerFoodListSerializer(serializers.ModelSerializer):
             'id', 'feature_image', 'name', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
             'making_time_type'
         )
+
+
+class FoodNutritionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FoodNutrition
+        fields = ('id', 'name')

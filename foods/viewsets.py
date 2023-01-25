@@ -8,10 +8,11 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.filters import FoodFilter
-from foods.models import Food, FoodCategory, MealTimeType, QtyType
+from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
-    PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer
+    PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
+    FoodNutritionSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -157,3 +158,9 @@ class FoodsViewSet(ModelViewSet):
         result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = OwnerFoodListSerializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Food Nutrition List', url_path='food-nutrition-list')
+    def food_nutrition_list(self, request, pk=None):
+        queryset = FoodNutrition.objects.filter(is_valid=True)
+        serializer = FoodNutritionSerializer(queryset, many=True)
+        return Response(serializer.data)
