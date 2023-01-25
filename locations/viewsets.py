@@ -154,5 +154,6 @@ class LocationViewSet(ModelViewSet):
     def city_id_finder(self, request, pk=None, restaurant_id=None):
         restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
         id = restaurant.city.id
-        print(id)
+        city=City.objects.get(pk=id)
+        print(city.total_restaurants, city.total_foods)
         return Response(id)
