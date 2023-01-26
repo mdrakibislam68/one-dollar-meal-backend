@@ -49,7 +49,7 @@ class FoodsViewSet(ModelViewSet):
         return super(self.__class__, self).get_permissions()
 
     def get_queryset(self):
-        if self.action in ['list', 'retrieve', 'update', 'add_to_favorite']z:
+        if self.action in ['list', 'retrieve', 'update', 'add_to_favorite']:
             return Food.objects.all()
         elif self.action == 'related_food':
             category = self.request.query_params.get('category')
