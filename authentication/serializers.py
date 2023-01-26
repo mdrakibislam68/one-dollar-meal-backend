@@ -1,6 +1,8 @@
 from django.utils.encoding import force_text
 from django.utils.http import urlsafe_base64_decode
 from rest_framework import serializers
+
+from foods.models import Food
 from utilities.token_generator import (account_active_token_generator,
                                        reset_password_token_generator)
 from django.contrib.auth.password_validation import validate_password
@@ -192,3 +194,19 @@ class ChangePasswordSerializer(serializers.Serializer):
             })
 
         return attrs
+
+
+
+
+class UserPublicWishlistFoodSerializer(serializers.ModelSerializer):
+    favorite = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Food
+        fields = (
+            'id', 'name', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty',
+            'description'
+        )
+
+    def get_favorite(self, obj):
+        return obj.has_favorite(self.context['request'].user)
