@@ -42,14 +42,14 @@ class FoodsViewSet(ModelViewSet):
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve', 'related_food', 'food_categories_list']:
+        if self.action in ['list', 'retrieve', 'related_food', 'food_categories_list', 'get_meal_time_type']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser, ]
         return super(self.__class__, self).get_permissions()
 
     def get_queryset(self):
-        if self.action in ['list', 'retrieve', 'update', 'add_to_favorite']:
+        if self.action in ['list', 'retrieve', 'update', 'add_to_favorite']z:
             return Food.objects.all()
         elif self.action == 'related_food':
             category = self.request.query_params.get('category')
