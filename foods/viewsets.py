@@ -42,7 +42,7 @@ class FoodsViewSet(ModelViewSet):
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve', 'related_food', 'food_categories_list']:
+        if self.action in ['list', 'retrieve', 'related_food', 'food_categories_list', 'get_meal_time_type']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser, ]
