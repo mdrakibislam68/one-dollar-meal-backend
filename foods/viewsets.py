@@ -8,10 +8,11 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.filters import FoodFilter
-from foods.models import Food, FoodCategory, MealTimeType, QtyType
+from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
-    PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer
+    PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
+    FoodNutritionSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -24,7 +25,8 @@ class FoodsViewSet(ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = FoodFilter
     ordering_fields = ['rating', 'price']
-    search_fields = ['name', 'restaurant__country__name', 'restaurant__city__name']
+    search_fields = ['name', 'foodandmealtimetype__mealtimetype__name', 'restaurant__country__name',
+                     'restaurant__city__name']
 
     def get_serializer_class(self):
         if self.action == 'list':
@@ -40,7 +42,7 @@ class FoodsViewSet(ModelViewSet):
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve', 'related_food']:
+        if self.action in ['list', 'retrieve', 'related_food', 'food_categories_list', 'get_meal_time_type']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser, ]
@@ -66,7 +68,7 @@ class FoodsViewSet(ModelViewSet):
             self.perform_update(serializer)
             if getattr(instance, '_prefetched_objects_cache', None):
                 instance._prefetched_objects_cache = {}
-            serializer = FoodListSerializer(Food.objects.get(id=instance.id))
+            serializer = FoodListSerializer(Food.objects.get(id=instance.id), context={'request': request})
             return Response(serializer.data)
         return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -156,3 +158,9 @@ class FoodsViewSet(ModelViewSet):
         result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = OwnerFoodListSerializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Food Nutrition List', url_path='food-nutrition-list')
+    def food_nutrition_list(self, request, pk=None):
+        queryset = FoodNutrition.objects.filter(is_valid=True)
+        serializer = FoodNutritionSerializer(queryset, many=True)
+        return Response(serializer.data)

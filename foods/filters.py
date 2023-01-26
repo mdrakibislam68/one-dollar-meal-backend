@@ -11,10 +11,14 @@ class FoodFilter(filters.FilterSet):
     category = filters.BaseInFilter(field_name='food_category', label='Category', lookup_expr='in')
     country = filters.BaseInFilter(field_name='restaurant', label='Country', lookup_expr='country__in')
     city = filters.BaseInFilter(field_name='restaurant', label='City', lookup_expr='city__in')
-    payment_system = filters.BaseInFilter(field_name='restaurant', label='Payment Method', lookup_expr='payment_methods__in')
-    parking_facility = filters.BaseInFilter(field_name='restaurant', label='Parking', lookup_expr='features__in')
-    internet_connection = filters.BaseInFilter(field_name='restaurant', label='Internet', lookup_expr='features__in')
-    emergency_exit = filters.BaseInFilter(field_name='restaurant', label='Emergency Exit', lookup_expr='features__in')
+    payment_system = filters.BaseInFilter(field_name='restaurant', label='Payment Method', distinct=True,
+                                          lookup_expr='payment_methods__in')
+    restaurant_facility = filters.BaseInFilter(field_name='restaurant', label='Restaurant Facility', distinct=True,
+                                               lookup_expr='features__in')
+
+    # parking_facility = filters.BaseInFilter(field_name='restaurant', label='Parking', lookup_expr='features__in')
+    # internet_connection = filters.BaseInFilter(field_name='restaurant', label='Internet', lookup_expr='features__in')
+    # emergency_exit = filters.BaseInFilter(field_name='restaurant', label='Emergency Exit', lookup_expr='features__in')
 
     class Meta:
         model = Food
