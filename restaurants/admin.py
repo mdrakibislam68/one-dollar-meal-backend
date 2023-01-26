@@ -1,11 +1,14 @@
 from django.contrib import admin
 from .models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
+from leaflet.admin import LeafletGeoAdmin
 
 
 # Register your models here.
-@admin.register(Restaurant)
-class RestaurantAdmin(admin.ModelAdmin):
-    list_display = ['name', 'user', 'country',  'city', 'is_approved']
+class RestaurantAdmin(LeafletGeoAdmin):
+    list_display = ['name', 'user', 'country', 'city', 'point', 'is_approved']
+
+
+admin.site.register(Restaurant, RestaurantAdmin)
 
 
 @admin.register(RestaurantFeature)
