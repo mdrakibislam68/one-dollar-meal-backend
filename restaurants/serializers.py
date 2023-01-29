@@ -52,16 +52,16 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
             'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
 
-    # def validate(self, attrs):
-    #     user = None
-    #     request = self.context.get("request")
-    #     if request and hasattr(request, "user"):
-    #         user = request.user
-    #     restaurant_owner = Account.objects.get(email=user)
-    #     if not restaurant_owner.has_restaurants:
-    #         raise serializers.ValidationError('You have no access to create restaurant.')
-    #
-    #     return attrs
+    def validate(self, attrs):
+        user = None
+        request = self.context.get("request")
+        if request and hasattr(request, "user"):
+            user = request.user
+        restaurant_owner = Account.objects.get(email=user)
+        if not restaurant_owner.has_restaurants:
+            raise serializers.ValidationError('You have no access to create restaurant.')
+
+        return attrs
 
 
 # RestaurantUpdate
