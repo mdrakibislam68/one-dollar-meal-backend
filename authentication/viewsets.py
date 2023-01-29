@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
+from django.shortcuts import get_object_or_404
 from django.utils.encoding import force_bytes, force_text
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework import status
@@ -17,7 +18,11 @@ from authentication.serializers import (AccountSerializer,
                                         RegisterAccountActiveSerializer,
                                         ResetPasswordSendSerializer,
                                         ResetPasswordSerializer, RegisterSerializer, ProfileInfoSerializer,
-                                        profile_avatarSerializer)
+                                        profile_avatarSerializer, UserPublicWishlistFoodSerializer)
+from foods.models import Food
+from ratings.models import FoodRating
+from restaurants.models import Restaurant
+from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 from utilities.token_generator import reset_password_token_generator, account_active_token_generator
 from utilities.viewsets import InitialModelViewSet
@@ -28,6 +33,7 @@ Account = get_user_model()
 
 class AuthViewSets(InitialModelViewSet):
     queryset = []
+    custom_pagination = StandardResultsSetPagination()
 
     def get_serializer_class(self):
         if self.action == 'register':
@@ -51,7 +57,7 @@ class AuthViewSets(InitialModelViewSet):
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['login_view', 'reset_password_send', 'reset_password', 'register_account_active']:
+        if self.action in ['login_view', 'reset_password_send', 'reset_password', 'register_account_active', 'public_single_user', 'user_public_wishlist_foods']:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()
 
@@ -69,6 +75,8 @@ class AuthViewSets(InitialModelViewSet):
                 "Account": f"{request.build_absolute_uri()}account/",
                 "profile_info": f"{request.build_absolute_uri()}profile_info/",
                 "profile_avatar update": f"{request.build_absolute_uri()}profile_avatar/",
+                "public_single_user": f"{request.build_absolute_uri()}public_single_user/<user_id>",
+                "user_public_wishlist_foods": f"{request.build_absolute_uri()}public_single_user/wishlist_food/<user_id>",
             }
         ])
 
@@ -206,3 +214,17 @@ class AuthViewSets(InitialModelViewSet):
         query.social_account_setup()
         serializer = ProfileInfoSerializer(query)
         return Response(serializer.data)
+
+
+    @action(detail=False, methods=['GET'], name='Public single user', url_path='public_single_user/(?P<user_id>[^/.]+)')
+    def public_single_user(self, request, pk=None, user_id=None):
+        user = get_object_or_404(Account, pk=user_id)
+        return Response(user.activity_info())
+
+    @action(detail=False, methods=['GET'], name='User public Wish List Foods', url_path='public_single_user/wishlist_food/(?P<user_id>[^/.]+)')
+    def user_public_wishlist_foods(self, request, pk=None, user_id=None):
+        user = get_object_or_404(Account, pk=user_id)
+        queryset = Food.objects.filter(favoritefood__user_id=user_id)
+        food_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = UserPublicWishlistFoodSerializer(food_page, many=True, context={'request': request})
+        return self.custom_pagination.get_paginated_response(serializer.data)

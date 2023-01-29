@@ -19,7 +19,7 @@ from utilities.paginations import StandardResultsSetPagination
 class LocationViewSet(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    ordering_fields = ['total_rating', 'popular', 'rising']
+    ordering_fields = ['total_rating', 'popular', 'rising', 'total_restaurants']
     filterset_class = None
 
     def get_queryset(self):
@@ -150,9 +150,17 @@ class LocationViewSet(ModelViewSet):
 
 
     # This action is only for finding city  id from restaurant id. (This is only for testing )
-    @action(detail=False, methods=['GET'], name='city detail', url_path='city_id/(?P<restaurant_id>[^/.]+)')
+    @action(detail=False, methods=['GET'], name='city detail', url_path='restaurant_id/(?P<restaurant_id>[^/.]+)')
     def city_id_finder(self, request, pk=None, restaurant_id=None):
         restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
         id = restaurant.city.id
-        print(id)
+        city=City.objects.get(pk=id)
+        print(city.total_restaurants, city.total_foods)
         return Response(id)
+
+
+    @action(detail=False, methods=['GET'], name='city detail', url_path='city_id/(?P<city_id>[^/.]+)')
+    def city_detail(self, request, pk=None, city_id=None):
+        city = get_object_or_404(City, pk=city_id)
+        print("name:",city.name,city.total_restaurants, city.total_foods)
+        return Response("")

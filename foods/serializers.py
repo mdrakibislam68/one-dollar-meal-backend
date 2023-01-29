@@ -1,7 +1,8 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
-from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType
+from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType, FoodNutrition, \
+    FoodAndFoodNutrition
 from restaurants.models import Restaurant
 from restaurants.serializers import RestaurantInFoodListSerializer, RestaurantPaymentMethodSerializer
 
@@ -9,6 +10,10 @@ Account = get_user_model()
 
 
 class FoodSerializer(serializers.ModelSerializer):
+    food_nutrition = serializers.PrimaryKeyRelatedField(many=True, queryset=FoodNutrition.objects.all())
+    meal_time_types = serializers.PrimaryKeyRelatedField(many=True, queryset=MealTimeType.objects.all())
+    nutrition_values = serializers.JSONField(write_only=True, required=True)
+
     class Meta:
         model = Food
         exclude = ['rating']
@@ -26,16 +31,48 @@ class FoodSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         meal_time_types = validated_data.pop('meal_time_types')
+        food_nutrition = validated_data.pop('food_nutrition')
+        nutrition_values = validated_data.pop('nutrition_values')
+
         food = Food.objects.create(**validated_data)
 
         for meal_time_type in meal_time_types:
             food.meal_time_types.add(meal_time_type)
+
+        for nutrition in food_nutrition:
+            for nutrition_value in nutrition_values:
+                if nutrition.id == nutrition_value['id']:
+                    food.food_nutrition.add(nutrition, through_defaults={'value': nutrition_value['value'],
+                                                                         'value_type': nutrition_value['value_type']})
+
         food.save()
         country = food.restaurant.country
         country.get_total_food()
         city = food.restaurant.city
         city.get_total_food()
         return food
+
+    def update(self, instance, validated_data):
+        meal_time_types = validated_data.pop('meal_time_types')
+        food_nutrition = validated_data.pop('food_nutrition')
+        nutrition_values = validated_data.pop('nutrition_values')
+
+        instance = super().update(instance, validated_data)
+
+        instance.meal_time_types.clear()
+        instance.food_nutrition.clear()
+
+        for meal_time_type in meal_time_types:
+            instance.meal_time_types.add(meal_time_type)
+
+        for nutrition in food_nutrition:
+            for nutrition_value in nutrition_values:
+                if nutrition.id == nutrition_value['id']:
+                    instance.food_nutrition.add(nutrition, through_defaults={'value': nutrition_value['value'],
+                                                                             'value_type': nutrition_value[
+                                                                                 'value_type']})
+
+        return instance
 
 
 class MealTimeTypeSerializer(serializers.ModelSerializer):
@@ -106,6 +143,14 @@ class ShortFoodListSerializer(serializers.ModelSerializer):
         return obj.has_favorite(self.context['request'].user)
 
 
+class FoodNutritionDetailSerializer(serializers.ModelSerializer):
+    name = serializers.ReadOnlyField(source='food_nutrition.name')
+
+    class Meta:
+        model = FoodAndFoodNutrition
+        fields = ('id', 'name', 'value', 'value_type')
+
+
 class FoodDetailSerializer(serializers.ModelSerializer):
     payment_methods = RestaurantPaymentMethodSerializer(read_only=True, many=True, source='restaurant.payment_methods')
     restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')
@@ -115,13 +160,14 @@ class FoodDetailSerializer(serializers.ModelSerializer):
     images = FoodAttachmentSerializer(read_only=True, many=True, source='foodattachment_set')
     qty_type = serializers.StringRelatedField(read_only=True)
     favorite = serializers.SerializerMethodField()
+    food_nutrition = FoodNutritionDetailSerializer(read_only=True, many=True, source='foodandfoodnutrition_set')
 
     class Meta:
         model = Food
         fields = (
             'id', 'name', 'rating', 'price', 'payment_methods', 'favorite', 'feature_image', 'images', 'making_time',
             'making_time_type', 'qty', 'qty_type', 'description', 'food_category', 'phone', 'restaurant_info', 'lat',
-            'lng')
+            'lng', 'food_nutrition')
 
     def get_favorite(self, obj):
         return obj.has_favorite(self.context['request'].user)
@@ -181,5 +227,12 @@ class OwnerFoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'feature_image', 'name', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time', 'making_time_type'
+            'id', 'feature_image', 'name', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
+            'making_time_type'
         )
+
+
+class FoodNutritionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FoodNutrition
+        fields = ('id', 'name')

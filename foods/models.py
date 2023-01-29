@@ -21,7 +21,8 @@ class Food(BaseModel):
     qty_type = models.ForeignKey('QtyType', on_delete=models.CASCADE)
     restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE, null=True)
     food_category = models.ForeignKey('FoodCategory', on_delete=models.CASCADE)
-    meal_time_types = models.ManyToManyField('MealTimeType')
+    meal_time_types = models.ManyToManyField('MealTimeType', through='FoodAndMealTimeType')
+    food_nutrition = models.ManyToManyField('FoodNutrition', through='FoodAndFoodNutrition')
 
     def __str__(self):
         return self.name
@@ -30,8 +31,10 @@ class Food(BaseModel):
         list = []
         ratings = self.foodrating_set.all()
         for rating in ratings:
-           list.append(rating.rating)
-        average_rating = sum(list)/len(list)
+            list.append(rating.ratings)
+        list = [i for i in list if i is not None]
+        print(list)
+        average_rating = int(sum(list)) / int(len(list))
         self.rating = average_rating
         self.save()
 
@@ -67,9 +70,23 @@ class FoodAttachment(BaseModel):
 
 class FoodNutrition(BaseModel):
     name = models.CharField(max_length=50)
-    value = models.FloatField()
-    food = models.ForeignKey('Food', on_delete=models.CASCADE)
     is_valid = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.name
+
+
+class FoodAndFoodNutrition(BaseModel):
+    food = models.ForeignKey('Food', on_delete=models.CASCADE)
+    food_nutrition = models.ForeignKey('FoodNutrition', on_delete=models.CASCADE)
+    value = models.FloatField(default=0)
+    value_type = models.CharField(max_length=50, blank=True)
+
+    class Meta:
+        unique_together = ('food', 'food_nutrition')
+
+    def __str__(self):
+        return self.food.name
 
 
 class FoodCategory(models.Model):
@@ -88,6 +105,17 @@ class MealTimeType(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class FoodAndMealTimeType(models.Model):
+    food = models.ForeignKey('Food', on_delete=models.CASCADE)
+    mealtimetype = models.ForeignKey('MealTimeType', on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ('food', 'mealtimetype')
+
+    def __str__(self):
+        return self.food.name
 
 
 class QtyType(models.Model):

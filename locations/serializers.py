@@ -1,6 +1,11 @@
 from .models import Country, StateOrDivision, City
 from rest_framework import serializers
 
+class CountryShortSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Country
+        fields = ('id', 'name', 'code')
+
 
 class CountrySerializer(serializers.ModelSerializer):
 
@@ -17,7 +22,8 @@ class StateOrDivisionSerializer(serializers.ModelSerializer):
 
 
 class CitySerializer(serializers.ModelSerializer):
-    country = CountrySerializer()
+    country = CountryShortSerializer()
+    pricing = serializers.ReadOnlyField(source='get_min_and_max__price')
 
     class Meta:
         model = City

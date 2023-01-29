@@ -1,10 +1,12 @@
-from django.contrib.auth import get_user_model
+from django.contrib.gis.db import models as geoModels
+from django.contrib.gis.geos import Point
 from django.db import models
 from django.db.models import Max, Min
 
 from utilities.base_models import BaseModel
 
-Account = get_user_model()
+
+# Account = get_user_model()
 
 
 # Create your models here.
@@ -19,6 +21,7 @@ class Restaurant(BaseModel):
     closing_time = models.TimeField()
     lng = models.FloatField(blank=True)
     lat = models.FloatField(blank=True)
+    point = geoModels.PointField(null=True, blank=True)
     is_approved = models.BooleanField(default=False)
     rating = models.FloatField(default=0, null=True, blank=True)
     image = models.ImageField(upload_to='restaurant', null=True, blank=True)
@@ -28,6 +31,7 @@ class Restaurant(BaseModel):
     food_categories = models.ManyToManyField('foods.FoodCategory')
     country = models.ForeignKey('locations.Country', on_delete=models.CASCADE)
     city = models.ForeignKey('locations.City', on_delete=models.CASCADE)
+    state = models.ForeignKey('locations.StateOrDivision', on_delete=models.CASCADE, null=True)
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
 
     def __str__(self):
@@ -64,6 +68,11 @@ class Restaurant(BaseModel):
             return self.restaurantrating_set.get(restaurant_id=self.id).rating
         except Exception:
             return 0
+
+    def save(self, *args, **kwargs):
+        if self.lng and self.lat:
+            self.point = Point(self.lng, self.lat)
+        super().save(*args, **kwargs)
 
 
 class RestaurantFeature(models.Model):
