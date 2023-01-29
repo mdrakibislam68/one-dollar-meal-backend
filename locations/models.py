@@ -105,6 +105,12 @@ class City(models.Model):
         self.total_restaurants = restaurants
         self.save()
 
+    def on_update(self, city):
+        if self != city:
+            restaurants = int(self.total_restaurants) - 1
+            self.total_restaurants = restaurants
+            self.save()
+
     def get_total_food(self):
         foods = []
         restaurants = self.restaurant_set.all()
