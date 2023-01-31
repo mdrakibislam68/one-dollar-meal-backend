@@ -197,11 +197,10 @@ class PopularFoodListSerializer(serializers.ModelSerializer):
     city = serializers.ReadOnlyField(source='restaurant.city.name')
     country = serializers.ReadOnlyField(source='restaurant.country.name')
     favorite = serializers.SerializerMethodField()
-    ratings = serializers.ReadOnlyField(source='get_ratings')
 
     class Meta:
         model = Food
-        fields = ('id', 'name', 'ratings', 'price', 'favorite', 'feature_image', 'restaurant_name', 'city', 'country')
+        fields = ('id', 'name', 'rating', 'price', 'favorite', 'feature_image', 'restaurant_name', 'city', 'country')
 
     def get_favorite(self, obj):
         return obj.has_favorite(self.context['request'].user)

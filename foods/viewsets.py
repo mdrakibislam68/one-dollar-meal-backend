@@ -42,7 +42,8 @@ class FoodsViewSet(ModelViewSet):
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve', 'related_food', 'food_categories_list', 'get_meal_time_type']:
+        if self.action in ['list', 'retrieve', 'related_food', 'food_categories_list', 'get_meal_time_type',
+                           'popular_foods']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser, ]
@@ -122,7 +123,7 @@ class FoodsViewSet(ModelViewSet):
     @action(detail=False, methods=['GET'], name='Desprately Popular Foods List',
             url_path='popular-foods-list')
     def popular_foods(self, request, pk=None):
-        query = Food.objects.all()
+        query = Food.objects.all().order_by('price', '-rating')[0:7]
         return Response(PopularFoodListSerializer(query, many=True, context={'request': request}).data)
 
     @action(detail=False, methods=['GET'], name='Making Time Type List',
