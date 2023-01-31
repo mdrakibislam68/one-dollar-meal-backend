@@ -123,7 +123,7 @@ class FoodsViewSet(ModelViewSet):
     @action(detail=False, methods=['GET'], name='Desprately Popular Foods List',
             url_path='popular-foods-list')
     def popular_foods(self, request, pk=None):
-        query = Food.objects.all().order_by('price', '-rating')[0:7]
+        query = Food.objects.order_by('-rating', 'price')[0:7]
         return Response(PopularFoodListSerializer(query, many=True, context={'request': request}).data)
 
     @action(detail=False, methods=['GET'], name='Making Time Type List',
