@@ -51,11 +51,6 @@ class FoodsViewSet(ModelViewSet):
     def get_queryset(self):
         if self.action in ['list', 'retrieve', 'update', 'add_to_favorite']:
             return Food.objects.all()
-        elif self.action == 'related_food':
-            category = self.request.query_params.get('category')
-            if category:
-                return Food.objects.filter(food_category=category)
-            return Food.objects.all()
         elif self.action == 'get_owner_food_list':
             return Food.objects.filter(restaurant__user_id=self.request.user.id)
 
@@ -109,7 +104,10 @@ class FoodsViewSet(ModelViewSet):
 
     @action(detail=True, methods=['GET'], name='Related Food List', url_path='related-food')
     def related_food(self, request, pk=None):
-        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        current_food = self.get_object()
+        result_page = self.custom_pagination.paginate_queryset(
+            Food.objects.filter(food_category=current_food.food_category).exclude(id=current_food.id),
+            request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
