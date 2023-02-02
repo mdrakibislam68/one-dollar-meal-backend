@@ -176,14 +176,14 @@ class FoodDetailSerializer(serializers.ModelSerializer):
     images = FoodAttachmentSerializer(read_only=True, many=True, source='foodattachment_set')
     qty_type = QuantityTypeSerializer(read_only=True)
     favorite = serializers.SerializerMethodField()
-    meal_time_type = ManyToManyMealTimeTypeSerializer(read_only=True, many=True, source='foodandmealtimetype_set')
+    meal_time_types = ManyToManyMealTimeTypeSerializer(read_only=True, many=True, source='foodandmealtimetype_set')
     food_nutrition = FoodNutritionDetailSerializer(read_only=True, many=True, source='foodandfoodnutrition_set')
 
     class Meta:
         model = Food
         fields = (
             'id', 'name', 'rating', 'price', 'payment_methods', 'favorite', 'feature_image', 'images', 'making_time',
-            'making_time_type', 'meal_time_type', 'qty', 'qty_type', 'description', 'food_category', 'phone',
+            'making_time_type', 'meal_time_types', 'qty', 'qty_type', 'description', 'food_category', 'phone',
             'restaurant_info', 'lat',
             'lng', 'food_nutrition')
 
