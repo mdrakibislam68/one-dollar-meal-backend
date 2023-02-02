@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
+from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from django.utils.encoding import force_bytes, force_text
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -18,7 +19,8 @@ from authentication.serializers import (AccountSerializer,
                                         RegisterAccountActiveSerializer,
                                         ResetPasswordSendSerializer,
                                         ResetPasswordSerializer, RegisterSerializer, ProfileInfoSerializer,
-                                        profile_avatarSerializer, UserPublicWishlistFoodSerializer)
+                                        profile_avatarSerializer, UserPublicWishlistFoodSerializer,
+                                        FeaturedContributorsSerializer)
 from foods.models import Food
 from ratings.models import FoodRating
 from restaurants.models import Restaurant
@@ -57,7 +59,8 @@ class AuthViewSets(InitialModelViewSet):
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['login_view', 'reset_password_send', 'reset_password', 'register_account_active', 'public_single_user', 'user_public_wishlist_foods']:
+        if self.action in ['login_view', 'reset_password_send', 'reset_password', 'register_account_active',
+                           'public_single_user', 'user_public_wishlist_foods', 'featured_contributors']:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()
 
@@ -77,6 +80,7 @@ class AuthViewSets(InitialModelViewSet):
                 "profile_avatar update": f"{request.build_absolute_uri()}profile_avatar/",
                 "public_single_user": f"{request.build_absolute_uri()}public_single_user/<user_id>",
                 "user_public_wishlist_foods": f"{request.build_absolute_uri()}public_single_user/wishlist_food/<user_id>",
+                "featured_contributors": f"{request.build_absolute_uri()}featured_contributors",
             }
         ])
 
@@ -204,8 +208,7 @@ class AuthViewSets(InitialModelViewSet):
             serializer = self.get_serializer(query)
             return Response(serializer.data)
 
-
-    @action(detail=False, methods=['POST'], name='User Social Register',)
+    @action(detail=False, methods=['POST'], name='User Social Register', )
     def user_social_register(self, request):
         serializer = self.get_serializer(data=request.data, context={'request': self.request})
         serializer.is_valid(raise_exception=True)
@@ -215,16 +218,24 @@ class AuthViewSets(InitialModelViewSet):
         serializer = ProfileInfoSerializer(query)
         return Response(serializer.data)
 
-
     @action(detail=False, methods=['GET'], name='Public single user', url_path='public_single_user/(?P<user_id>[^/.]+)')
     def public_single_user(self, request, pk=None, user_id=None):
         user = get_object_or_404(Account, pk=user_id)
         return Response(user.activity_info())
 
-    @action(detail=False, methods=['GET'], name='User public Wish List Foods', url_path='public_single_user/wishlist_food/(?P<user_id>[^/.]+)')
+    @action(detail=False, methods=['GET'], name='User public Wish List Foods',
+            url_path='public_single_user/wishlist_food/(?P<user_id>[^/.]+)')
     def user_public_wishlist_foods(self, request, pk=None, user_id=None):
         user = get_object_or_404(Account, pk=user_id)
         queryset = Food.objects.filter(favoritefood__user_id=user_id)
         food_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = UserPublicWishlistFoodSerializer(food_page, many=True, context={'request': request})
         return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Featured Contributors', url_path='featured_contributors')
+    def featured_contributors(self, request):
+        contributors = Account.objects.all().annotate(
+            total_rating=Count('foodrating', distinct=True) + Count('restaurantrating', distinct=True) * 2
+        ).order_by('-total_rating')[:50]
+        serializers = FeaturedContributorsSerializer(contributors, many=True)
+        return Response(serializers.data)

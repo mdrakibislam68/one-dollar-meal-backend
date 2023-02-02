@@ -1,18 +1,18 @@
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
-from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework import filters
 
 from foods.models import Food
 from foods.serializers import ShortFoodListSerializer
 from restaurants.filters import RestaurantFilter
-from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
+from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
-    RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantSerializer, \
-    FavoriteRestaurantUpdateSerializer, RestaurantShortSerializer
+    RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
+    RestaurantShortSerializer, PopularRestaurantSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -22,7 +22,7 @@ class RestaurantViewSets(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
     filter_backends = (DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter)
     filterset_class = RestaurantFilter
-    ordering_fields = ('rating', )
+    ordering_fields = ('rating',)
     search_fields = ['country__name', 'city__name', 'name']
 
     def get_serializer_class(self):
@@ -57,7 +57,8 @@ class RestaurantViewSets(ModelViewSet):
         return Restaurant.objects.filter(is_approved=True)
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve', 'restaurant_feature', 'restaurant_payment_method', 'available_foods']:
+        if self.action in ['list', 'retrieve', 'restaurant_feature', 'restaurant_payment_method', 'available_foods',
+                           'popular_restaurant']:
             self.permission_classes = [AllowAny]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser]
@@ -71,7 +72,8 @@ class RestaurantViewSets(ModelViewSet):
         created_restaurant = Restaurant.objects.get(id=serializer.data.get('id'))
         created_restaurant.country.get_total_restaurant()
         created_restaurant.city.get_total_restaurant()
-        return Response({'message': 'Restaurant Create Successful. Wait admin approval! '}, status=status.HTTP_201_CREATED, headers=headers)
+        return Response({'message': 'Restaurant Create Successful. Wait admin approval! '},
+                        status=status.HTTP_201_CREATED, headers=headers)
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
@@ -126,7 +128,7 @@ class RestaurantViewSets(ModelViewSet):
         queryset = self.get_queryset()
         result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = self.get_serializer(result_page, many=True, context={'request': request})
-        return self.custom_pagination.get_paginated_response(serializer.data,)
+        return self.custom_pagination.get_paginated_response(serializer.data, )
 
     @action(detail=True, methods=['POST'], name='Add or Remove Favorite', url_path='add-or-remove-favorite')
     def add_or_delete_favorite(self, request, pk=None):
@@ -169,3 +171,9 @@ class RestaurantViewSets(ModelViewSet):
             serializer.save()
             return Response({'message': 'New Payment Method created successfully!'}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors)
+
+    @action(detail=False, methods=['GET'], name='Popular Restaurant List', url_path='popular-restaurant')
+    def popular_restaurant(self, request):
+        queryset = Restaurant.objects.order_by('-rating')[0:7]
+        serializer = PopularRestaurantSerializer(queryset, many=True, context={'request': request})
+        return Response(serializer.data)

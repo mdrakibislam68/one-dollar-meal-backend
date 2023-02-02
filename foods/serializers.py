@@ -145,10 +145,17 @@ class ShortFoodListSerializer(serializers.ModelSerializer):
 
 class FoodNutritionDetailSerializer(serializers.ModelSerializer):
     name = serializers.ReadOnlyField(source='food_nutrition.name')
+    nutrition_id = serializers.ReadOnlyField(source='food_nutrition.id')
 
     class Meta:
         model = FoodAndFoodNutrition
-        fields = ('id', 'name', 'value', 'value_type')
+        fields = ('id', 'nutrition_id', 'name', 'value', 'value_type')
+
+
+class QuantityTypeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = QtyType
+        fields = ('id', 'name')
 
 
 class FoodDetailSerializer(serializers.ModelSerializer):
@@ -158,7 +165,7 @@ class FoodDetailSerializer(serializers.ModelSerializer):
     lng = serializers.FloatField(read_only=True, source='restaurant.lng')
     lat = serializers.FloatField(read_only=True, source='restaurant.lat')
     images = FoodAttachmentSerializer(read_only=True, many=True, source='foodattachment_set')
-    qty_type = serializers.StringRelatedField(read_only=True)
+    qty_type = QuantityTypeSerializer(read_only=True)
     favorite = serializers.SerializerMethodField()
     food_nutrition = FoodNutritionDetailSerializer(read_only=True, many=True, source='foodandfoodnutrition_set')
 
