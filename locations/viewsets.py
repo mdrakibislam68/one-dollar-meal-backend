@@ -19,13 +19,13 @@ from utilities.paginations import StandardResultsSetPagination
 class LocationViewSet(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    ordering_fields = ['total_rating', 'popular', 'rising', 'total_restaurants']
+    ordering_fields = ['total_rating', 'popular', 'rising',]
     filterset_class = None
 
     def get_queryset(self):
         if self.action == 'city_list':
             self.filterset_class = CityFilter
-            return City.objects.all()
+            return City.objects.all().order_by('-total_restaurants')
         return Country.objects.all()
 
     def get_serializer_class(self):
@@ -35,7 +35,7 @@ class LocationViewSet(ModelViewSet):
 
     def get_permissions(self):
         if self.action in ['country_list', 'country_detail', 'country_city', 'country_state', 'state_city',
-                           'state_list', 'region_list', 'city_list', 'rising_city_filter', 'popular_city_filter', 'subregion_city_filter', 'country_city_filter', 'state_city_filter', 'price_city_filter', 'Popular_city_order', 'rising_city_order', 'Most_Reviewed_city_order', 'city_min_max_prices' ]:
+                           'state_list', 'region_list', 'city_list', 'rising_city_filter', 'popular_city_filter', 'subregion_city_filter', 'country_city_filter', 'state_city_filter', 'price_city_filter', 'Popular_city_order', 'rising_city_order', 'Most_Reviewed_city_order', 'city_min_max_prices', 'region_country' ]:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()
 
@@ -45,7 +45,7 @@ class LocationViewSet(ModelViewSet):
             {
                 "country_list": f"{request.build_absolute_uri()}country_list/",
                 "city_list": f"{request.build_absolute_uri()}city_list/",
-                "region_list": f"{request.build_absolute_uri()}region_list/",
+                "region_list": f"{request.build_absolute_uri()}region_list/",     # This is mainly subregion list
                 # "country_city": f"{request.build_absolute_uri()}country_cities/",
                 # "country_state": f"{request.build_absolute_uri()}country_state/",
                 # "state_city": f"{request.build_absolute_uri()}states/state_id/cities/",
@@ -127,9 +127,10 @@ class LocationViewSet(ModelViewSet):
         serializer = CitySerializer(city_pages, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
-    @action(detail=False, methods=['GET'], name='region and country', url_path='regions/(?P<region_name>[^/.]+)/countries')
-    def region_country(self, request, pk=None, region_name=None):
-        countries = Country.objects.filter(region=region_name)
+    # This is mainly subregion Country action
+    @action(detail=False, methods=['GET'], name='region and country', url_path='regions/(?P<subregion_name>[^/.]+)/countries')
+    def region_country(self, request, pk=None, subregion_name=None):
+        countries = Country.objects.filter(subregion=subregion_name)
         country_pages = self.custom_pagination.paginate_queryset(countries, request)
         serializer = CountrySerializer(country_pages, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
