@@ -42,7 +42,8 @@ class FoodsViewSet(ModelViewSet):
         return EmptySerializer
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve', 'related_food', 'food_categories_list', 'get_meal_time_type']:
+        if self.action in ['list', 'retrieve', 'related_food', 'food_categories_list', 'get_meal_time_type',
+                           'popular_foods']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser, ]
@@ -50,11 +51,6 @@ class FoodsViewSet(ModelViewSet):
 
     def get_queryset(self):
         if self.action in ['list', 'retrieve', 'update', 'add_to_favorite']:
-            return Food.objects.all()
-        elif self.action == 'related_food':
-            category = self.request.query_params.get('category')
-            if category:
-                return Food.objects.filter(food_category=category)
             return Food.objects.all()
         elif self.action == 'get_owner_food_list':
             return Food.objects.filter(restaurant__user_id=self.request.user.id)
@@ -109,7 +105,10 @@ class FoodsViewSet(ModelViewSet):
 
     @action(detail=True, methods=['GET'], name='Related Food List', url_path='related-food')
     def related_food(self, request, pk=None):
-        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        current_food = self.get_object()
+        result_page = self.custom_pagination.paginate_queryset(
+            Food.objects.filter(food_category=current_food.food_category).exclude(id=current_food.id),
+            request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
@@ -124,7 +123,7 @@ class FoodsViewSet(ModelViewSet):
     @action(detail=False, methods=['GET'], name='Desprately Popular Foods List',
             url_path='popular-foods-list')
     def popular_foods(self, request, pk=None):
-        query = Food.objects.all()
+        query = Food.objects.order_by('-rating', 'price')[0:7]
         return Response(PopularFoodListSerializer(query, many=True, context={'request': request}).data)
 
     @action(detail=False, methods=['GET'], name='Making Time Type List',
