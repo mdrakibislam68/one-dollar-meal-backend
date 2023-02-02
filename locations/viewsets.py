@@ -51,6 +51,7 @@ class LocationViewSet(ModelViewSet):
                 # "state_city": f"{request.build_absolute_uri()}states/state_id/cities/",
                 "country_city": f"{request.build_absolute_uri()}country_list/<country_id>/cities/",
                 "country_state": f"{request.build_absolute_uri()}country_list/<country_id>/states/",
+                "region_country": f"{request.build_absolute_uri()}regions/<region_name>/countries",
                 "state_city": f"{request.build_absolute_uri()}states/<state_id>/cities/",
                 "state_list": f"{request.build_absolute_uri()}states/",
                 "rising_city_filter": f"{request.build_absolute_uri()}city_list/?rising=true",
@@ -124,6 +125,13 @@ class LocationViewSet(ModelViewSet):
         cities = state.city_set.all()
         city_pages = self.custom_pagination.paginate_queryset(cities, request)
         serializer = CitySerializer(city_pages, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='region and country', url_path='regions/(?P<region_name>[^/.]+)/countries')
+    def region_country(self, request, pk=None, region_name=None):
+        countries = Country.objects.filter(region=region_name)
+        country_pages = self.custom_pagination.paginate_queryset(countries, request)
+        serializer = CountrySerializer(country_pages, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='state list', url_path='states')
