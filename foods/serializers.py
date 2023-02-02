@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType, FoodNutrition, \
-    FoodAndFoodNutrition
+    FoodAndFoodNutrition, FoodAndMealTimeType
 from restaurants.models import Restaurant
 from restaurants.serializers import RestaurantInFoodListSerializer, RestaurantPaymentMethodSerializer
 
@@ -158,6 +158,15 @@ class QuantityTypeSerializer(serializers.ModelSerializer):
         fields = ('id', 'name')
 
 
+class ManyToManyMealTimeTypeSerializer(serializers.ModelSerializer):
+    name = serializers.ReadOnlyField(source='mealtimetype.name')
+    meal_type_id = serializers.ReadOnlyField(source='mealtimetype.id')
+
+    class Meta:
+        model = FoodAndMealTimeType
+        fields = ('id', 'meal_type_id', 'name')
+
+
 class FoodDetailSerializer(serializers.ModelSerializer):
     payment_methods = RestaurantPaymentMethodSerializer(read_only=True, many=True, source='restaurant.payment_methods')
     restaurant_info = RestaurantInFoodListSerializer(read_only=True, source='restaurant')
@@ -167,13 +176,15 @@ class FoodDetailSerializer(serializers.ModelSerializer):
     images = FoodAttachmentSerializer(read_only=True, many=True, source='foodattachment_set')
     qty_type = QuantityTypeSerializer(read_only=True)
     favorite = serializers.SerializerMethodField()
+    meal_time_type = ManyToManyMealTimeTypeSerializer(read_only=True, many=True, source='foodandmealtimetype_set')
     food_nutrition = FoodNutritionDetailSerializer(read_only=True, many=True, source='foodandfoodnutrition_set')
 
     class Meta:
         model = Food
         fields = (
             'id', 'name', 'rating', 'price', 'payment_methods', 'favorite', 'feature_image', 'images', 'making_time',
-            'making_time_type', 'qty', 'qty_type', 'description', 'food_category', 'phone', 'restaurant_info', 'lat',
+            'making_time_type', 'meal_time_type', 'qty', 'qty_type', 'description', 'food_category', 'phone',
+            'restaurant_info', 'lat',
             'lng', 'food_nutrition')
 
     def get_favorite(self, obj):
