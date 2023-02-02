@@ -210,3 +210,9 @@ class UserPublicWishlistFoodSerializer(serializers.ModelSerializer):
 
     def get_favorite(self, obj):
         return obj.has_favorite(self.context['request'].user)
+
+
+class FeaturedContributorsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Account
+        fields = ('id', 'avatar', 'get_full_name')
