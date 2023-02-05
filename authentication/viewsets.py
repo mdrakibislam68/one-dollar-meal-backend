@@ -60,7 +60,7 @@ class AuthViewSets(InitialModelViewSet):
 
     def get_permissions(self):
         if self.action in ['login_view', 'reset_password_send', 'reset_password', 'register_account_active',
-                           'public_single_user', 'user_public_wishlist_foods', 'featured_contributors']:
+                           'public_single_user', 'user_public_wishlist_foods', 'featured_contributors', 'register']:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()
 
