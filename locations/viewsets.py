@@ -10,7 +10,8 @@ from django.db.models import Q
 
 from locations.filters import CityFilter
 from locations.models import Country, StateOrDivision, City
-from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer, RegionSerializer
+from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer, RegionSerializer, \
+    CityOptionSerializer, StateOrDivisionOptionSerializer, CountryOptionSerializer
 from restaurants.models import Restaurant
 from utilities.serializers import EmptySerializer
 from utilities.paginations import StandardResultsSetPagination
@@ -92,48 +93,31 @@ class LocationViewSet(ModelViewSet):
     def country_city(self, request, pk=None, country_id=None):
         country = get_object_or_404(self.get_queryset(), pk=country_id)
         cities = country.city_set.all()
-        city_pages = self.custom_pagination.paginate_queryset(cities, request)
-        serializer = CitySerializer(city_pages, many=True)
-        return self.custom_pagination.get_paginated_response(serializer.data)
+        serializer = CityOptionSerializer(cities, many=True)
+        return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='country and state',
             url_path='country_list/(?P<country_id>[^/.]+)/states')
     def country_state(self, request, pk=None, country_id=None):
         country = get_object_or_404(self.get_queryset(), pk=country_id)
         states = country.stateordivision_set.all()
-        state_pages = self.custom_pagination.paginate_queryset(states, request)
-        serializer = StateOrDivisionSerializer(state_pages, many=True)
-        return self.custom_pagination.get_paginated_response(serializer.data)
+        serializer = StateOrDivisionOptionSerializer(states, many=True)
+        return Response(serializer.data)
 
-    # @action(detail=True, methods=['GET'], name='country and cities', url_path='country_cities')
-    # def country_city(self, request, pk=None):
-    #     country = get_object_or_404(self.get_queryset(), pk=pk)
-    #     cities = country.city_set.all()
-    #     serializer = CitySerializer(cities, many=True)
-    #     return Response(serializer.data)
-    #
-    # @action(detail=True, methods=['GET'], name='country and state', url_path='country_state')
-    # def country_state(self, request, pk=None):
-    #     country = get_object_or_404(self.get_queryset(), pk=pk)
-    #     states = country.stateordivision_set.all()
-    #     serializer = StateOrDivisionSerializer(states, many=True)
-    #     return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='state and cities', url_path='states/(?P<state_id>[^/.]+)/cities')
     def state_city(self, request, pk=None, state_id=None):
         state = get_object_or_404(StateOrDivision.objects.all(), pk=state_id)
         cities = state.city_set.all()
-        city_pages = self.custom_pagination.paginate_queryset(cities, request)
-        serializer = CitySerializer(city_pages, many=True)
-        return self.custom_pagination.get_paginated_response(serializer.data)
+        serializer = CityOptionSerializer(cities, many=True)
+        return Response(serializer.data)
 
     # This is mainly subregion Country action
     @action(detail=False, methods=['GET'], name='region and country', url_path='regions/(?P<subregion_name>[^/.]+)/countries')
     def region_country(self, request, pk=None, subregion_name=None):
         countries = Country.objects.filter(subregion=subregion_name)
-        country_pages = self.custom_pagination.paginate_queryset(countries, request)
-        serializer = CountrySerializer(country_pages, many=True)
-        return self.custom_pagination.get_paginated_response(serializer.data)
+        serializer = CountryOptionSerializer(countries, many=True)
+        return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='state list', url_path='states')
     def state_list(self, request):
