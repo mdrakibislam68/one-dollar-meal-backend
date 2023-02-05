@@ -14,11 +14,25 @@ class CountrySerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class CountryOptionSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Country
+        fields = ('id', 'name')
+
+
 class StateOrDivisionSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StateOrDivision
         fields = '__all__'
+
+
+class StateOrDivisionOptionSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = StateOrDivision
+        fields = ('id', 'name')
 
 
 class CitySerializer(serializers.ModelSerializer):
@@ -28,6 +42,12 @@ class CitySerializer(serializers.ModelSerializer):
     class Meta:
         model = City
         fields = '__all__'
+
+class CityOptionSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = City
+        fields = ('id', 'name')
 
 class RegionSerializer(serializers.Serializer):
     subregion = serializers.CharField(max_length=255)
