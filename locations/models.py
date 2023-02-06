@@ -60,7 +60,7 @@ class Country(models.Model):
 
     def save(self, *args, **kwargs):
         if self.lng and self.lat:
-            self.point = Point(self.lng, self.lat)
+            self.point = Point(float(self.lng), float(self.lat))
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -77,7 +77,7 @@ class StateOrDivision(models.Model):
 
     def save(self, *args, **kwargs):
         if self.lng and self.lat:
-            self.point = Point(self.lng, self.lat)
+            self.point = Point(float(self.lng), float(self.lat))
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -162,7 +162,7 @@ class City(models.Model):
 
     def save(self, *args, **kwargs):
         if self.lng and self.lat:
-            self.point = Point(self.lng, self.lat)
+            self.point = Point(float(self.lng), float(self.lat))
         super().save(*args, **kwargs)
 
     def __str__(self):

@@ -1,5 +1,6 @@
 from django.core.management.base import BaseCommand
-from foods.models import FoodCategory
+from foods.models import FoodCategory, FoodNutrition, MealTimeType
+from restaurants.models import RestaurantFeature
 
 
 class Command(BaseCommand):
@@ -14,3 +15,31 @@ class Command(BaseCommand):
         for category in categories:
             FoodCategory.objects.get_or_create(name=category, is_approved=True)
             self.stdout.write(self.style.SUCCESS(f"✔ {category}"))
+
+        food_nutritious = ['Vitamin A', 'Thiamin', 'Riboflavin', 'Niacin', 'Pantothenic acid', 'Vitamin B6',
+                           'VitaminB12',
+                           'Folate', 'Vitamin C', 'Vitamin D', 'VitaminE', 'Vitamin K1', 'Betaine', 'Choline',
+                           'Calcium',
+                           'Copper', 'Fluoride', 'Iron', 'Magnesium', 'Manganese', 'Phosphorus', 'Potassium',
+                           'Selenium',
+                           'Sodium', 'Zinc', 'Protein', 'Carbohydrate', 'Fiber', 'Sugars', 'Fat',
+                           'Saturated fatty acids',
+                           'Monounsaturated fatty acids', 'Polyunsaturated fatty acids', 'Water', 'Ash']
+
+        for nutrition in food_nutritious:
+            FoodNutrition.objects.get_or_create(name=nutrition, is_approved=True)
+            self.stdout.write(self.style.SUCCESS(f"✔ {nutrition}"))
+
+        meals = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Buffet']
+
+        for meal in meals:
+            MealTimeType.objects.get_or_create(name=meal, is_approved=True)
+            self.stdout.write(self.style.SUCCESS(f"✔ {meal}"))
+
+        restaurant_features = ['Delivery', 'Takeout', 'Reservations', 'Seating', 'Wheelchair Accessible',
+                               'Serves Alcohol', 'Free Wifi', 'Accepts Credit Cards', 'Table Service', 'Buffet', 'Street Parking',
+                               'Digital Payments', 'Wine and Beer', 'Family style', 'Outdoor Seating', 'Full Bar', 'Television',
+                               'Dog Friendly', 'Non-smoking restaurants', ]
+        for feature in restaurant_features:
+            RestaurantFeature.objects.get_or_create(name=feature, is_approved=True)
+            self.stdout.write(self.style.SUCCESS(f"✔ {feature}"))
