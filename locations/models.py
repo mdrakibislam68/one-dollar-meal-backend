@@ -1,6 +1,8 @@
 import django.http
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
+from django.contrib.gis.db import models as geoModels
+from django.contrib.gis.geos import Point
 from django.http import JsonResponse
 
 
@@ -21,6 +23,8 @@ class Country(models.Model):
     timezone_dst_offset = models.CharField(max_length=50, blank=True)
     lat = models.CharField(max_length=50, blank=True)
     lng = models.CharField(max_length=50, blank=True)
+    point = geoModels.PointField(blank=True, null=True)
+
     rating = models.FloatField(null=True)
     total_restaurant = models.PositiveIntegerField(null=True, default=0)
     total_food = models.PositiveIntegerField(default=0)
@@ -54,6 +58,11 @@ class Country(models.Model):
         self.total_food = total
         self.save()
 
+    def save(self, *args, **kwargs):
+        if self.lng and self.lat:
+            self.point = Point(float(self.lng), float(self.lat))
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return self.name
 
@@ -64,6 +73,12 @@ class StateOrDivision(models.Model):
     country_code = models.CharField(max_length=2)
     lat = models.CharField(max_length=50, blank=True, null=True)
     lng = models.CharField(max_length=50, blank=True, null=True)
+    point = geoModels.PointField(blank=True, null=True)
+
+    def save(self, *args, **kwargs):
+        if self.lng and self.lat:
+            self.point = Point(float(self.lng), float(self.lat))
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
@@ -77,6 +92,7 @@ class City(models.Model):
     total_foods = models.PositiveIntegerField(default=0)
     lng = models.CharField(max_length=50, blank=True, null=True)
     lat = models.CharField(max_length=50, blank=True, null=True)
+    point = geoModels.PointField(blank=True, null=True)
     image = models.ImageField(upload_to='cities', null=True, blank=True)
     rating = models.FloatField(null=True)
     popular = models.BooleanField(default=False)
@@ -143,6 +159,11 @@ class City(models.Model):
                 "max_price": max(prices)
                 }
         # return self.restaurant_set.all().aggregate(Min('food__price'))['price__min']
+
+    def save(self, *args, **kwargs):
+        if self.lng and self.lat:
+            self.point = Point(float(self.lng), float(self.lat))
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name

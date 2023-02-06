@@ -25,12 +25,14 @@ class Restaurant(BaseModel):
     is_approved = models.BooleanField(default=False)
     rating = models.FloatField(default=0, null=True, blank=True)
     image = models.ImageField(upload_to='restaurant', null=True, blank=True)
+    is_scraped = models.BooleanField(default=False)
+    scraped_url = models.URLField(null=True, blank=True)
 
     features = models.ManyToManyField('RestaurantFeature')
     payment_methods = models.ManyToManyField('RestaurantPaymentMethod')
     food_categories = models.ManyToManyField('foods.FoodCategory')
-    country = models.ForeignKey('locations.Country', on_delete=models.CASCADE)
-    city = models.ForeignKey('locations.City', on_delete=models.CASCADE)
+    country = models.ForeignKey('locations.Country', on_delete=models.CASCADE, null=True)
+    city = models.ForeignKey('locations.City', on_delete=models.CASCADE, null=True)
     state = models.ForeignKey('locations.StateOrDivision', on_delete=models.CASCADE, null=True)
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
 
@@ -71,7 +73,7 @@ class Restaurant(BaseModel):
 
     def save(self, *args, **kwargs):
         if self.lng and self.lat:
-            self.point = Point(self.lng, self.lat)
+            self.point = Point(float(self.lng), float(self.lat))
         super().save(*args, **kwargs)
 
 

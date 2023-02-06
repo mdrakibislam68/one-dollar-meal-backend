@@ -54,6 +54,8 @@ class FoodsViewSet(ModelViewSet):
             return Food.objects.all()
         elif self.action == 'get_owner_food_list':
             return Food.objects.filter(restaurant__user_id=self.request.user.id)
+        elif self.action == 'get_wishlist_foods':
+            return Food.objects.filter(favoritefood__user_id=self.request.user.id)
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
@@ -146,7 +148,7 @@ class FoodsViewSet(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Wish List Foods', url_path='wish-list-foods')
     def get_wishlist_foods(self, request, pk=None):
-        queryset = Food.objects.filter(favoritefood__user_id=request.user.id)
+        queryset = self.filter_queryset(self.get_queryset())
         result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = ShortFoodListSerializer(result_page, many=True, context={'request': request})
         return self.custom_pagination.get_paginated_response(serializer.data)

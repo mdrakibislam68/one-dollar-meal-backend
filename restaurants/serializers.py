@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from foods.models import FoodCategory
+from locations.models import City, Country
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
 
 Account = get_user_model()
@@ -65,13 +66,25 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class RestaurantCitySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = City
+        fields = ('id', 'name')
+
+
+class RestaurantCountrySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Country
+        fields = ('id', 'name')
+
+
 # RestaurantUpdate
 class RestaurantUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
             'name', 'description', 'address', 'phone', 'email', 'website', 'opening_time',
-            'closing_time', 'lng', 'lat', 'city'
+            'closing_time', 'lng', 'lat', 'city', 'country'
         )
 
 
@@ -80,8 +93,8 @@ class RestaurantSerializer(serializers.ModelSerializer):
     features = RestaurantFeatureSerializer(many=True)
     payment_methods = RestaurantPaymentMethodSerializer(many=True)
     food_categories = FoodCategoriesSerializer(many=True)
-    city = serializers.StringRelatedField()
-    country = serializers.StringRelatedField()
+    city = RestaurantCitySerializer()
+    country = RestaurantCountrySerializer()
     favorite = serializers.SerializerMethodField()
     min_price = serializers.ReadOnlyField(source='get_min_price')
     max_price = serializers.ReadOnlyField(source='get_max_price')
@@ -162,3 +175,13 @@ class PopularRestaurantSerializer(serializers.ModelSerializer):
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)
+
+
+class RestaurantsImportSerializer(serializers.Serializer):
+    file = serializers.FileField()
+
+    def validate(self, attrs):
+        if attrs['file'] and not attrs['file'].name.endswith('.csv'):
+            raise serializers.ValidationError({"file": "File extension must be .csv"})
+
+        return attrs
