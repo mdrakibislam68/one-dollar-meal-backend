@@ -71,7 +71,7 @@ class Restaurant(BaseModel):
 
     def save(self, *args, **kwargs):
         if self.lng and self.lat:
-            self.point = Point(self.lng, self.lat)
+            self.point = Point(float(self.lng), float(self.lat))
         super().save(*args, **kwargs)
 
 
