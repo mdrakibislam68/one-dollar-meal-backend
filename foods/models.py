@@ -19,10 +19,10 @@ class Food(BaseModel):
     feature_image = models.ImageField(upload_to='foods', null=True)
 
     qty_type = models.ForeignKey('QtyType', on_delete=models.CASCADE)
-    restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE, null=True)
     food_category = models.ForeignKey('FoodCategory', on_delete=models.CASCADE)
     meal_time_types = models.ManyToManyField('MealTimeType', through='FoodAndMealTimeType')
     food_nutrition = models.ManyToManyField('FoodNutrition', through='FoodAndFoodNutrition')
+    restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE, null=True)
 
     def __str__(self):
         return self.name

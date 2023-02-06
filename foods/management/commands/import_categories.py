@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 from foods.models import FoodCategory, FoodNutrition, MealTimeType
-from restaurants.models import RestaurantFeature
+from restaurants.models import RestaurantFeature, RestaurantPaymentMethod
 
 
 class Command(BaseCommand):
@@ -37,9 +37,17 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f"✔ {meal}"))
 
         restaurant_features = ['Delivery', 'Takeout', 'Reservations', 'Seating', 'Wheelchair Accessible',
-                               'Serves Alcohol', 'Free Wifi', 'Accepts Credit Cards', 'Table Service', 'Buffet', 'Street Parking',
-                               'Digital Payments', 'Wine and Beer', 'Family style', 'Outdoor Seating', 'Full Bar', 'Television',
+                               'Serves Alcohol', 'Free Wifi', 'Accepts Credit Cards', 'Table Service', 'Buffet',
+                               'Street Parking',
+                               'Digital Payments', 'Wine and Beer', 'Family style', 'Outdoor Seating', 'Full Bar',
+                               'Television',
                                'Dog Friendly', 'Non-smoking restaurants', ]
         for feature in restaurant_features:
             RestaurantFeature.objects.get_or_create(name=feature, is_approved=True)
             self.stdout.write(self.style.SUCCESS(f"✔ {feature}"))
+
+        payment_methods = ['Cash', 'Credit Card', 'Debit Card', 'PayPal', 'Apple Pay', 'Google Pay', 'Samsung Pay']
+
+        for method in payment_methods:
+            RestaurantPaymentMethod.objects.get_or_create(name=method, is_approved=True)
+            self.stdout.write(self.style.SUCCESS(f"✔ {method}"))
