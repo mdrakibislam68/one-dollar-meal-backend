@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from foods.models import FoodCategory
+from locations.models import City, Country
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
 
 Account = get_user_model()
@@ -65,8 +66,22 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
         return attrs
 
 
+class RestaurantCitySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = City
+        fields = ('id', 'name')
+
+
+class RestaurantCountrySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Country
+        fields = ('id', 'name')
+
+
 # RestaurantUpdate
 class RestaurantUpdateSerializer(serializers.ModelSerializer):
+    city = RestaurantCitySerializer()
+    country = RestaurantCountrySerializer()
     class Meta:
         model = Restaurant
         fields = (
