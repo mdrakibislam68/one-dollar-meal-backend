@@ -131,14 +131,8 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Account
-        fields = ('email', 'first_name', 'last_name', 'password', 'country', 'city', 'gender')
+        fields = ('email', 'first_name', 'last_name', 'password', 'gender')
 
-    def validate(self, attrs):
-        country = attrs['country']
-        cities = country.city_set.all()
-        if not attrs['city'] in cities:
-            raise serializers.ValidationError({"city": f" {attrs['city']} is not a city of {attrs['country']} !"})
-        return attrs
 
     def create(self, validated_data):
         user = Account.objects.create(
@@ -146,8 +140,6 @@ class RegisterSerializer(serializers.ModelSerializer):
             email=validated_data['email'],
             first_name=validated_data['first_name'],
             last_name=validated_data['last_name'],
-            country=validated_data['country'],
-            city=validated_data['city'],
             gender=validated_data['gender'],
         )
 

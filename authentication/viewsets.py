@@ -119,6 +119,10 @@ class AuthViewSets(InitialModelViewSet):
         if serializer.is_valid():
             user = Account.objects.get(email=serializer.data['email'])
             refresh = RefreshToken.for_user(user)
+            if user.avatar:
+                avatar = user.avatar.url
+            else:
+                avatar = None
             return Response({
                 'refresh': str(refresh),
                 'access': str(refresh.access_token),
@@ -128,6 +132,7 @@ class AuthViewSets(InitialModelViewSet):
                     'last_name': str(user.last_name),
                     'email': str(user.email),
                     'is_staff': str(user.is_staff),
+                    'avatar': avatar
                 }
             })
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
