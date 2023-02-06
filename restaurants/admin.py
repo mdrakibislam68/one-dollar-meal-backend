@@ -6,6 +6,7 @@ from leaflet.admin import LeafletGeoAdmin
 # Register your models here.
 class RestaurantAdmin(LeafletGeoAdmin):
     list_display = ['name', 'user', 'country', 'city', 'point', 'is_approved']
+    raw_id_fields = ('city', 'state', 'country', 'user')
 
 
 admin.site.register(Restaurant, RestaurantAdmin)

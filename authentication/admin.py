@@ -13,7 +13,7 @@ class AccountAdmin(UserAdmin):
     list_display = ('email', 'is_staff', 'is_active',)
     list_filter = ('email', 'is_staff', 'is_active',)
     fieldsets = (
-        (None, {'fields': ('email', 'password', 'first_name', 'last_name', 'gender')}),
+        (None, {'fields': ('email', 'password', 'first_name', 'last_name', 'gender', 'city', 'state', 'country')}),
         ('Permissions', {'fields': ('is_superuser', 'is_staff', 'is_active', 'has_restaurants')}),
         ('Important dates', {'fields': ('last_login', 'date_joined')}),
     )
@@ -23,6 +23,7 @@ class AccountAdmin(UserAdmin):
             'fields': ('email', 'first_name', 'last_name', 'password1', 'password2', 'is_staff', 'is_active')}
         ),
     )
+    raw_id_fields = ('city', 'state', 'country')
     search_fields = ('email',)
     ordering = ('email',)
 
