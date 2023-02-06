@@ -33,7 +33,7 @@ class Command(BaseCommand):
         meals = ['Breakfast', 'Lunch', 'Dinner', 'Snack', 'Buffet']
 
         for meal in meals:
-            MealTimeType.objects.get_or_create(name=meal, is_approved=True)
+            MealTimeType.objects.get_or_create(name=meal)
             self.stdout.write(self.style.SUCCESS(f"✔ {meal}"))
 
         restaurant_features = ['Delivery', 'Takeout', 'Reservations', 'Seating', 'Wheelchair Accessible',
