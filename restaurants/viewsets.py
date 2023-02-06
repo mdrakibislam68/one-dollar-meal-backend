@@ -1,3 +1,7 @@
+import re
+import pandas as pd
+from django.contrib.gis.geos import Point
+
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 from rest_framework import status
@@ -6,13 +10,14 @@ from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
-from foods.models import Food
+from foods.models import Food, FoodCategory
 from foods.serializers import ShortFoodListSerializer
+from locations.models import City
 from restaurants.filters import RestaurantFilter
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
-    RestaurantShortSerializer, PopularRestaurantSerializer
+    RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -44,6 +49,8 @@ class RestaurantViewSets(ModelViewSet):
             return EmptySerializer
         elif self.action == 'available_foods':
             return ShortFoodListSerializer
+        elif self.action == 'import_restaurant':
+            return RestaurantsImportSerializer
         return RestaurantSerializer
 
     def get_queryset(self):
@@ -177,3 +184,62 @@ class RestaurantViewSets(ModelViewSet):
         queryset = Restaurant.objects.order_by('-rating')[0:7]
         serializer = PopularRestaurantSerializer(queryset, many=True, context={'request': request})
         return Response(serializer.data)
+
+    @action(detail=False, methods=['POST'], name='Import Restaurant', url_path='import-restaurant')
+    def import_restaurant(self, request):
+        serializer = self.get_serializer(data=request.data)
+        if serializer.is_valid():
+            file = serializer.validated_data['file']
+            restaurants = pd.read_csv(file)
+            for index, row in restaurants.iterrows():
+
+                if index > 4:
+                    break
+
+                if row['Name'] not in ['Name', '']:
+                    lat = row['Google Map Url'].split('@')[1].split(',')[0]
+                    lng = row['Google Map Url'].split('@')[1].split(',')[1]
+                    city = row['City'].replace(' ', '-').lower()
+                    country_regex = re.compile(r'(?<=\s)\w+')
+                    country = country_regex.findall(row['Address'])[-1].lower()
+                    category = row['Cuisines'].split(', ')
+                    features = row['Features'].split(', ')
+
+                    try:
+                        Restaurant.objects.get(name=row['Name'], phone=row['Phone'], website=row['Website'])
+                    except Restaurant.DoesNotExist:
+                        city_query = City.objects.filter(name__iexact=city, country__name__icontains=country)
+                        restaurant = Restaurant()
+                        restaurant.name = row['Name']
+                        restaurant.website = row['Website']
+                        restaurant.phone = row['Phone']
+                        restaurant.address = row['Address']
+                        restaurant.description = row['About']
+                        restaurant.email = row['Email']
+                        restaurant.opening_time = '10:00 AM'
+                        restaurant.closing_time = '10:00 PM'
+                        restaurant.is_approved = True
+                        restaurant.is_scraped = True
+                        restaurant.scraped_url = row['URL']
+                        restaurant.user = request.user
+                        if lat and lng:
+                            restaurant.lat = lat
+                            restaurant.lng = lng
+                            restaurant.point = Point(float(lng), float(lat))
+                        if city_query.exists():
+                            restaurant.city = city_query.first()
+                            restaurant.state = city_query.first().state_or_division
+                            restaurant.country = city_query.first().country
+
+                        restaurant.save()
+
+                        for cat in category:
+                            category_query, created = FoodCategory.objects.get_or_create(name=cat, is_approved=True)
+                            restaurant.food_categories.add(category_query)
+
+                        for feature in features:
+                            feature_query, created = RestaurantFeature.objects.get_or_create(name=feature, is_approved=True)
+                            restaurant.features.add(feature_query)
+                        restaurant.save()
+
+        return Response('ok', status=status.HTTP_201_CREATED)

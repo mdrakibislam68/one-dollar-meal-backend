@@ -162,3 +162,13 @@ class PopularRestaurantSerializer(serializers.ModelSerializer):
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)
+
+
+class RestaurantsImportSerializer(serializers.Serializer):
+    file = serializers.FileField()
+
+    def validate(self, attrs):
+        if attrs['file'] and not attrs['file'].name.endswith('.csv'):
+            raise serializers.ValidationError({"file": "File extension must be .csv"})
+
+        return attrs
