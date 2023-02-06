@@ -80,8 +80,6 @@ class RestaurantCountrySerializer(serializers.ModelSerializer):
 
 # RestaurantUpdate
 class RestaurantUpdateSerializer(serializers.ModelSerializer):
-    city = RestaurantCitySerializer()
-    country = RestaurantCountrySerializer()
     class Meta:
         model = Restaurant
         fields = (
@@ -95,8 +93,8 @@ class RestaurantSerializer(serializers.ModelSerializer):
     features = RestaurantFeatureSerializer(many=True)
     payment_methods = RestaurantPaymentMethodSerializer(many=True)
     food_categories = FoodCategoriesSerializer(many=True)
-    city = serializers.StringRelatedField()
-    country = serializers.StringRelatedField()
+    city = RestaurantCitySerializer()
+    country = RestaurantCountrySerializer()
     favorite = serializers.SerializerMethodField()
     min_price = serializers.ReadOnlyField(source='get_min_price')
     max_price = serializers.ReadOnlyField(source='get_max_price')
