@@ -192,10 +192,6 @@ class RestaurantViewSets(ModelViewSet):
             file = serializer.validated_data['file']
             restaurants = pd.read_csv(file)
             for index, row in restaurants.iterrows():
-
-                if index > 4:
-                    break
-
                 if row['Name'] not in ['Name', '']:
                     lat = row['Google Map Url'].split('@')[1].split(',')[0]
                     lng = row['Google Map Url'].split('@')[1].split(',')[1]

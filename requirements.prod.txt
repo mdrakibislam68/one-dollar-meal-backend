@@ -17,3 +17,6 @@ requests==2.28.1
 django-cloudinary-storage==0.3.0
 django-leaflet==0.28.3
 pandas==1.5.3
+
+https://maps.google.com/maps?saddr=&daddr=@13.754588,100.54206
+https://maps.google.com/maps?saddr=&daddr=Campo+de+Santa+Clara+141%2C+Lisbon+1100-474+Portugal@38.71598,-9.124876
