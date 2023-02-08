@@ -98,21 +98,22 @@ class FoodsViewSet(ModelViewSet):
             return Response({'message': 'New category created successfully!'}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors)
 
-    @action(detail=True, methods=['POST', 'PUT'], name='Add Food Attachment', url_path='add-food-attachment')
+    @action(detail=True, methods=['POST'], name='Add Food Attachment', url_path='add-food-attachment')
     def add_food_attachment(self, request, pk=None):
-        if request.method == 'POST':
-            serializer = FoodAttachmentSerializer(data=request.data, context={'request': request, 'pk': pk})
-            serializer.is_valid(raise_exception=True)
-            serializer.save(food=self.get_object())
-            return Response(serializer.data)
-        if request.method == 'PUT':
-            instance = FoodAttachment.objects.get(pk=request.data.id)
-            serializer = FoodAttachmentSerializer(instance, data=request.data, context={'request': request, 'pk': pk})
-            serializer.is_valid(raise_exception=True)
-            serializer.save()
-            query = FoodAttachment.objects.get(pk=request.data.id)
-            serializer = FoodAttachmentSerializer(query, context={'request': request, 'pk': pk})
-            return Response(serializer.data)
+        serializer = FoodAttachmentSerializer(data=request.data, context={'request': request, 'pk': pk})
+        serializer.is_valid(raise_exception=True)
+        serializer.save(food=self.get_object())
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['DELETE'], name='Delete Food Attachment',
+            url_path='delete-food-attachment/(?P<attach_id>[^/.]+)')
+    def delete_food_attachment(self, request, pk=None, attach_id=None):
+        try:
+            attachment = FoodAttachment.objects.get(pk=attach_id)
+            attachment.delete()
+            return Response({'message': 'Successfully deleted'}, status=status.HTTP_200_OK)
+        except FoodAttachment.DoesNotExist:
+            return Response({'error': 'Object not found'}, status=status.HTTP_404_NOT_FOUND)
 
     @action(detail=True, methods=['GET'], name='Related Food List', url_path='related-food')
     def related_food(self, request, pk=None):
