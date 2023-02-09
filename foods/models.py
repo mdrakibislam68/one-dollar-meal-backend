@@ -77,16 +77,37 @@ class FoodNutrition(BaseModel):
 
 
 class FoodAndFoodNutrition(BaseModel):
+    value_type_options = (
+        ('microgram', 'Microgram'),
+        ('milligram', 'Milligram'),
+        ('gram', 'Gram'),
+        ('kilogram', 'Kilogram'),
+        ('ounce', 'Ounce'),
+        ('pound', 'Pound'),
+        ('milliliter', 'Milliliter'),
+        ('liter', 'Liter'),
+    )
+
     food = models.ForeignKey('Food', on_delete=models.CASCADE)
     food_nutrition = models.ForeignKey('FoodNutrition', on_delete=models.CASCADE)
     value = models.FloatField(default=0)
-    value_type = models.CharField(max_length=50, blank=True)
+    value_type = models.CharField(max_length=50, blank=True, choices=value_type_options)
 
     class Meta:
         unique_together = ('food', 'food_nutrition')
 
     def __str__(self):
         return self.food.name
+
+    @staticmethod
+    def choices_option_list(arr):
+        option_list = []
+        for status in arr:
+            option_list.append({
+                'value': status[0],
+                'label': status[1]
+            })
+        return option_list
 
 
 class FoodCategory(models.Model):

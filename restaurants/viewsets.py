@@ -192,54 +192,61 @@ class RestaurantViewSets(ModelViewSet):
             file = serializer.validated_data['file']
             restaurants = pd.read_csv(file)
             for index, row in restaurants.iterrows():
-
-                if index > 4:
-                    break
-
-                if row['Name'] not in ['Name', '']:
-                    lat = row['Google Map Url'].split('@')[1].split(',')[0]
-                    lng = row['Google Map Url'].split('@')[1].split(',')[1]
+                if type(row['Name']) == str:
+                    try:
+                        lat = row['Google Map Url'].split('@')[1].split(',')[0]
+                        lng = row['Google Map Url'].split('@')[1].split(',')[1]
+                    except:
+                        lat = ''
+                        lng = ''
                     city = row['City'].replace(' ', '-').lower()
                     country_regex = re.compile(r'(?<=\s)\w+')
                     country = country_regex.findall(row['Address'])[-1].lower()
-                    category = row['Cuisines'].split(', ')
-                    features = row['Features'].split(', ')
+
+                    category = row['Cuisines'].split(', ') if type(row['Cuisines']) == str else []
+                    features = row['Features'].split(', ') if type(row['Features']) == str else []
+
+                    print(lat, lng, city, country, category, features)
 
                     try:
                         Restaurant.objects.get(name=row['Name'], phone=row['Phone'], website=row['Website'])
                     except Restaurant.DoesNotExist:
-                        city_query = City.objects.filter(name__iexact=city, country__name__icontains=country)
-                        restaurant = Restaurant()
-                        restaurant.name = row['Name']
-                        restaurant.website = row['Website']
-                        restaurant.phone = row['Phone']
-                        restaurant.address = row['Address']
-                        restaurant.description = row['About']
-                        restaurant.email = row['Email']
-                        restaurant.opening_time = '10:00 AM'
-                        restaurant.closing_time = '10:00 PM'
-                        restaurant.is_approved = True
-                        restaurant.is_scraped = True
-                        restaurant.scraped_url = row['URL']
-                        restaurant.user = request.user
-                        if lat and lng:
-                            restaurant.lat = lat
-                            restaurant.lng = lng
-                            restaurant.point = Point(float(lng), float(lat))
-                        if city_query.exists():
-                            restaurant.city = city_query.first()
-                            restaurant.state = city_query.first().state_or_division
-                            restaurant.country = city_query.first().country
+                        try:
+                            city_query = City.objects.filter(name__iexact=city, country__name__icontains=country)
+                            restaurant = Restaurant()
+                            restaurant.name = row['Name']
+                            restaurant.website = row['Website']
+                            restaurant.phone = row['Phone']
+                            restaurant.address = row['Address']
+                            restaurant.description = row['About']
+                            restaurant.email = row['Email']
+                            restaurant.opening_time = '10:00 AM'
+                            restaurant.closing_time = '10:00 PM'
+                            restaurant.is_approved = True
+                            restaurant.is_scraped = True
+                            restaurant.scraped_url = row['URL']
+                            restaurant.user = request.user
+                            if lat != '' and lng != '':
+                                restaurant.lat = lat
+                                restaurant.lng = lng
+                                restaurant.point = Point(float(lng), float(lat))
+                            if city_query.exists():
+                                restaurant.city = city_query.first()
+                                restaurant.state = city_query.first().state_or_division
+                                restaurant.country = city_query.first().country
 
-                        restaurant.save()
+                            restaurant.save()
 
-                        for cat in category:
-                            category_query, created = FoodCategory.objects.get_or_create(name=cat, is_approved=True)
-                            restaurant.food_categories.add(category_query)
+                            for cat in category:
+                                category_query, created = FoodCategory.objects.get_or_create(name=cat, is_approved=True)
+                                restaurant.food_categories.add(category_query)
 
-                        for feature in features:
-                            feature_query, created = RestaurantFeature.objects.get_or_create(name=feature, is_approved=True)
-                            restaurant.features.add(feature_query)
-                        restaurant.save()
+                            for feature in features:
+                                feature_query, created = RestaurantFeature.objects.get_or_create(name=feature, is_approved=True)
+                                restaurant.features.add(feature_query)
+                            restaurant.save()
+                        except Exception as e:
+                            print(e)
+                            pass
 
         return Response('ok', status=status.HTTP_201_CREATED)

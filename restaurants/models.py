@@ -11,9 +11,9 @@ from utilities.base_models import BaseModel
 
 # Create your models here.
 class Restaurant(BaseModel):
-    name = models.CharField(max_length=50)
+    name = models.CharField(max_length=255)
     description = models.TextField()
-    address = models.CharField(max_length=100)
+    address = models.CharField(max_length=255)
     phone = models.CharField(max_length=20)
     email = models.EmailField()
     website = models.URLField()
@@ -72,8 +72,9 @@ class Restaurant(BaseModel):
             return 0
 
     def save(self, *args, **kwargs):
-        if self.lng and self.lat:
-            self.point = Point(float(self.lng), float(self.lat))
+        print(self.lng, self.lat)
+        # if self.lng and self.lat:
+        #     self.point = Point(float(self.lng), float(self.lat))
         super().save(*args, **kwargs)
 
 
