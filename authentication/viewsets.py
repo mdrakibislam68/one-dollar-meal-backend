@@ -120,7 +120,7 @@ class AuthViewSets(InitialModelViewSet):
             user = Account.objects.get(email=serializer.data['email'])
             refresh = RefreshToken.for_user(user)
             if user.avatar:
-                avatar = user.avatar.url
+                avatar = request.build_absolute_uri(user.avatar.url)
             else:
                 avatar = None
             return Response({
