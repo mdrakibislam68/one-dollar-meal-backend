@@ -104,8 +104,8 @@ class FoodAndFoodNutrition(BaseModel):
         option_list = []
         for status in arr:
             option_list.append({
-                'key': status[0],
-                'name': status[1]
+                'value': status[0],
+                'label': status[1]
             })
         return option_list
 
