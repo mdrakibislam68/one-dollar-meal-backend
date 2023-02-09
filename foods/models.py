@@ -88,6 +88,16 @@ class FoodAndFoodNutrition(BaseModel):
     def __str__(self):
         return self.food.name
 
+    @staticmethod
+    def choices_option_list(arr):
+        option_list = []
+        for status in arr:
+            option_list.append({
+                'key': status[0],
+                'name': status[1]
+            })
+        return option_list
+
 
 class FoodCategory(models.Model):
     name = models.CharField(max_length=50)

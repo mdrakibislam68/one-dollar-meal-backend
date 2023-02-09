@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.filters import FoodFilter
-from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition, FoodAttachment
+from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition, FoodAttachment, FoodAndFoodNutrition
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
@@ -175,3 +175,8 @@ class FoodsViewSet(ModelViewSet):
         queryset = FoodNutrition.objects.filter(is_approved=True)
         serializer = FoodNutritionSerializer(queryset, many=True)
         return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Nutrition Value Type List',
+            url_path='nutrition-value-type-list')
+    def nutrition_value_type_list(self, request, pk=None):
+        return Response(FoodAndFoodNutrition.choices_option_list(FoodAndFoodNutrition.value_type_optins))
