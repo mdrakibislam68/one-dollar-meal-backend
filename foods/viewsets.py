@@ -179,4 +179,4 @@ class FoodsViewSet(ModelViewSet):
     @action(detail=False, methods=['GET'], name='Nutrition Value Type List',
             url_path='nutrition-value-type-list')
     def nutrition_value_type_list(self, request, pk=None):
-        return Response(FoodAndFoodNutrition.choices_option_list(FoodAndFoodNutrition.value_type_optins))
+        return Response(FoodAndFoodNutrition.choices_option_list(FoodAndFoodNutrition.value_type_options))
