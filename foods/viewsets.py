@@ -162,6 +162,6 @@ class FoodsViewSet(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Food Nutrition List', url_path='food-nutrition-list')
     def food_nutrition_list(self, request, pk=None):
-        queryset = FoodNutrition.objects.filter(is_valid=True)
+        queryset = FoodNutrition.objects.filter(is_approved=True)
         serializer = FoodNutritionSerializer(queryset, many=True)
         return Response(serializer.data)
