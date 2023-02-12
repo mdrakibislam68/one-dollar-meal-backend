@@ -104,3 +104,36 @@ class FavoriteRestaurant(BaseModel):
 
     def __str__(self):
         return self.restaurant.name
+
+
+class RestaurantDraft(BaseModel):
+    DRAFT_STATUS_OPTION=[
+        ('update', 'Update'),
+        ('create', 'Create')
+    ]
+    name = models.CharField(max_length=255)
+    description = models.TextField()
+    address = models.CharField(max_length=255)
+    phone = models.CharField(max_length=20)
+    email = models.EmailField()
+    website = models.URLField()
+    opening_time = models.TimeField()
+    closing_time = models.TimeField()
+    lng = models.FloatField(blank=True)
+    lat = models.FloatField(blank=True)
+    point = geoModels.PointField(null=True, blank=True)
+    is_approved = models.BooleanField(default=False)
+    image = models.ImageField(upload_to='restaurant_draft', null=True, blank=True)
+    draft_status = models.CharField(choices=DRAFT_STATUS_OPTION, max_length=6)
+
+    features = models.ManyToManyField('RestaurantFeature')
+    payment_methods = models.ManyToManyField('RestaurantPaymentMethod')
+    food_categories = models.ManyToManyField('foods.FoodCategory')
+    restaurant = models.ForeignKey('Restaurant', on_delete=models.CASCADE)
+    country = models.ForeignKey('locations.Country', on_delete=models.CASCADE, null=True)
+    city = models.ForeignKey('locations.City', on_delete=models.CASCADE, null=True)
+    state = models.ForeignKey('locations.StateOrDivision', on_delete=models.CASCADE, null=True)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.name
