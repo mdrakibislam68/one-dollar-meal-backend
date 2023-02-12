@@ -87,7 +87,8 @@ INSTALLED_APPS = [
     'locations',
     'restaurants',
     'foods',
-    'ratings'
+    'ratings',
+    'blogs'
 ]
 
 MIDDLEWARE = [
