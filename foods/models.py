@@ -152,3 +152,77 @@ class FavoriteFood(BaseModel):
 
     def __str__(self):
         return self.food.name
+
+
+class FoodDraft(BaseModel):
+    TIME_TYPE_OPTIONS = [
+        ('min', 'min'),
+        ('hrs', 'hrs')
+    ]
+    DRAFT_STATUS_OPTIONS = [
+        ('update', 'Update'),
+        ('create', 'Create')
+    ]
+    name = models.CharField(max_length=50)
+    price = models.FloatField()
+    description = models.TextField()
+    making_time = models.PositiveIntegerField()
+    making_time_type = models.CharField(choices=TIME_TYPE_OPTIONS, max_length=50)
+    draft_status = models.CharField(choices=DRAFT_STATUS_OPTIONS, max_length=6)
+    qty = models.PositiveIntegerField()
+    is_approved = models.BooleanField(default=False)
+    feature_image = models.ImageField(upload_to='foods_draft', null=True)
+
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
+    qty_type = models.ForeignKey('QtyType', on_delete=models.CASCADE)
+    food_category = models.ForeignKey('FoodCategory', on_delete=models.CASCADE)
+    restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE)
+    food = models.ForeignKey('Food', on_delete=models.CASCADE)
+    meal_time_types = models.ManyToManyField('MealTimeType', through='FoodAndMealTimeTypeDraft')
+    food_nutrition = models.ManyToManyField('FoodNutrition', through='FoodAndFoodNutritionDraft')
+
+    def __str__(self):
+        return self.name
+
+
+class FoodAndMealTimeTypeDraft(models.Model):
+    food = models.ForeignKey('FoodDraft', on_delete=models.CASCADE)
+    mealtimetype = models.ForeignKey('MealTimeType', on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ('food', 'mealtimetype')
+
+    def __str__(self):
+        return self.food.name
+
+
+class FoodAndFoodNutritionDraft(BaseModel):
+    value_type_options = (
+        ('microgram', 'Microgram'),
+        ('milligram', 'Milligram'),
+        ('gram', 'Gram'),
+        ('kilogram', 'Kilogram'),
+        ('ounce', 'Ounce'),
+        ('pound', 'Pound'),
+        ('milliliter', 'Milliliter'),
+        ('liter', 'Liter'),
+    )
+
+    food = models.ForeignKey('FoodDraft', on_delete=models.CASCADE)
+    food_nutrition = models.ForeignKey('FoodNutrition', on_delete=models.CASCADE)
+    value = models.FloatField(default=0)
+    value_type = models.CharField(max_length=50, blank=True, choices=value_type_options)
+
+    class Meta:
+        unique_together = ('food', 'food_nutrition')
+
+    def __str__(self):
+        return self.food.name
+
+
+class FoodAttachmentDraft(BaseModel):
+    image = models.ImageField(upload_to='foods_draft')
+    food = models.ForeignKey('FoodDraft', on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.food.name
