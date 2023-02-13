@@ -13,7 +13,7 @@ from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutritio
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
-    FoodNutritionSerializer, FoodDraftSerializer
+    FoodNutritionSerializer, FoodDraftSerializer, FoodDraftListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -184,18 +184,26 @@ class FoodsViewSet(ModelViewSet):
 
 
 class FoodsDraftViewSet(ModelViewSet):
+    custom_pagination = StandardResultsSetPagination()
     queryset = []
 
     def get_serializer_class(self):
         if self.action == 'create_food_draft':
             return FoodDraftSerializer
+        elif self.action == 'food_draft_list':
+            return FoodDraftListSerializer
         return EmptySerializer
+
+    def get_queryset(self):
+        if self.action == 'food_draft_list':
+            return FoodDraft.objects.filter(is_approved=False, user_id=self.request.user.id)
 
     def list(self, request):
         return Response([
             'Food Draft API endpoints',
             {
-                "Create Food Draft": f"{request.build_absolute_uri()}create-food-draft/<food_id>"
+                "Create Food Draft": f"{request.build_absolute_uri()}create-food-draft/<food_id>",
+                "Food Draft List": f"{request.build_absolute_uri()}food-draft-list"
             }])
 
     @action(detail=False, methods=['POST'], name='Create Food Draft', url_path='create-food-draft/(?P<food_id>[^/.]+)')
@@ -212,3 +220,9 @@ class FoodsDraftViewSet(ModelViewSet):
             serializer.is_valid(raise_exception=True)
             serializer.save(user=request.user, food=food)
             return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Food Draft List', url_path='food-draft-list')
+    def food_draft_list(self, request, pk=None):
+        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        serializer = self.get_serializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
