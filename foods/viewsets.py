@@ -8,7 +8,8 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.filters import FoodFilter
-from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition, FoodAttachment, FoodAndFoodNutrition
+from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition, FoodAttachment, \
+    FoodAndFoodNutrition, FoodDraft
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
@@ -194,12 +195,20 @@ class FoodsDraftViewSet(ModelViewSet):
         return Response([
             'Food Draft API endpoints',
             {
-                "Create Food Draft": f"{request.build_absolute_uri()}create-food-draft/"
+                "Create Food Draft": f"{request.build_absolute_uri()}create-food-draft/<food_id>"
             }])
 
-    @action(detail=False, methods=['POST'], name='Create Food Draft', url_path='create-food-draft')
-    def create_food_draft(self, request, pk=None):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)
+    @action(detail=False, methods=['POST'], name='Create Food Draft', url_path='create-food-draft/(?P<food_id>[^/.]+)')
+    def create_food_draft(self, request, pk=None, food_id=None):
+        try:
+            obj = FoodDraft.objects.get(food_id=food_id, user_id=request.user.id)
+            serializer = self.get_serializer(obj, data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            return Response(serializer.data)
+        except FoodDraft.DoesNotExist:
+            food = Food.objects.get(id=food_id)
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(user=request.user, food=food)
+            return Response(serializer.data)

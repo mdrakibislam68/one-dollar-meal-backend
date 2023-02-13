@@ -262,7 +262,7 @@ class FoodDraftSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = FoodDraft
-        fields = '__all__'
+        exclude = ['draft_status', 'is_approved', 'user', 'food']
 
     def create(self, validated_data):
         meal_time_types = validated_data.pop('meal_time_types')
