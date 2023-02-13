@@ -14,10 +14,10 @@ from foods.models import Food, FoodCategory
 from foods.serializers import ShortFoodListSerializer
 from locations.models import City
 from restaurants.filters import RestaurantFilter
-from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod
+from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, RestaurantDraft
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
-    RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer
+    RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer, RestaurantsDraftSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -250,3 +250,35 @@ class RestaurantViewSets(ModelViewSet):
                             pass
 
         return Response('ok', status=status.HTTP_201_CREATED)
+
+
+class RestaurantDraftViewSets(ModelViewSet):
+    queryset = []
+
+    def get_serializer_class(self):
+        if self.action == 'create_restaurant_draft':
+            return RestaurantsDraftSerializer
+        return EmptySerializer
+
+    def list(self, request):
+        return Response([
+            'Restaurant Draft API endpoints',
+            {
+                "Create Restaurant Draft": f"{request.build_absolute_uri()}create-restaurant-draft/<restaurant_id>"
+            }
+        ])
+
+    @action(detail=False, methods=['POST'], name='Create Restaurant Draft', url_path='create-restaurant-draft/(?P<restaurant_id>[^/.]+)')
+    def create_restaurant_draft(self, request, pk=None, restaurant_id=None):
+        try:
+            obj = RestaurantDraft.objects.get(restaurant_id=restaurant_id, user_id=request.user.id)
+            serializer = self.get_serializer(obj, data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            return Response(serializer.data)
+        except RestaurantDraft.DoesNotExist:
+            restaurant = Restaurant.objects.get(id=restaurant_id)
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(user=request.user, restaurant=restaurant)
+            return Response(serializer.data)
