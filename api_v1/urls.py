@@ -3,6 +3,7 @@ from rest_framework import routers
 
 from authentication.views import GoogleLogin, FacebookLogin
 from authentication.viewsets import AuthViewSets
+from blogs.viewsets import BlogViewset
 from locations.viewsets import LocationViewSet
 from ratings.viewsets import RatingViewSet
 from restaurants.viewsets import RestaurantViewSets
@@ -14,6 +15,7 @@ router.register(r'restaurants', RestaurantViewSets, basename="restaurant")
 router.register(r'foods', FoodsViewSet, basename="foods")
 router.register(r'locations', LocationViewSet, basename="locations")
 router.register(r'ratings', RatingViewSet, basename="ratings")
+router.register(r'blogs', BlogViewset, basename="blogs")
 
 
 urlpatterns = [
