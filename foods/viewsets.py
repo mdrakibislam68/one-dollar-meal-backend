@@ -12,7 +12,7 @@ from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutritio
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
-    FoodNutritionSerializer
+    FoodNutritionSerializer, FoodDraftSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -186,6 +186,8 @@ class FoodsDraftViewSet(ModelViewSet):
     queryset = []
 
     def get_serializer_class(self):
+        if self.action == 'create_food_draft':
+            return FoodDraftSerializer
         return EmptySerializer
 
     def list(self, request):
@@ -194,3 +196,10 @@ class FoodsDraftViewSet(ModelViewSet):
             {
                 "Create Food Draft": f"{request.build_absolute_uri()}create-food-draft/"
             }])
+
+    @action(detail=False, methods=['POST'], name='Create Food Draft', url_path='create-food-draft')
+    def create_food_draft(self, request, pk=None):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)

@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType, FoodNutrition, \
-    FoodAndFoodNutrition, FoodAndMealTimeType
+    FoodAndFoodNutrition, FoodAndMealTimeType, FoodDraft
 from restaurants.models import Restaurant
 from restaurants.serializers import RestaurantInFoodListSerializer, RestaurantPaymentMethodSerializer
 
@@ -253,3 +253,55 @@ class FoodNutritionSerializer(serializers.ModelSerializer):
     class Meta:
         model = FoodNutrition
         fields = ('id', 'name')
+
+
+class FoodDraftSerializer(serializers.ModelSerializer):
+    food_nutrition = serializers.PrimaryKeyRelatedField(many=True, queryset=FoodNutrition.objects.all())
+    meal_time_types = serializers.PrimaryKeyRelatedField(many=True, queryset=MealTimeType.objects.all())
+    nutrition_values = serializers.JSONField(write_only=True, required=True)
+
+    class Meta:
+        model = FoodDraft
+        fields = '__all__'
+
+    def create(self, validated_data):
+        meal_time_types = validated_data.pop('meal_time_types')
+        food_nutrition = validated_data.pop('food_nutrition')
+        nutrition_values = validated_data.pop('nutrition_values')
+
+        food_draft = FoodDraft.objects.create(**validated_data)
+
+        for meal_time_type in meal_time_types:
+            food_draft.meal_time_types.add(meal_time_type)
+
+        for nutrition in food_nutrition:
+            for nutrition_value in nutrition_values:
+                if nutrition.id == nutrition_value['id']:
+                    food_draft.food_nutrition.add(nutrition, through_defaults={'value': nutrition_value['value'],
+                                                                               'value_type': nutrition_value[
+                                                                                   'value_type']})
+
+        food_draft.save()
+        return food_draft
+
+    def update(self, instance, validated_data):
+        meal_time_types = validated_data.pop('meal_time_types')
+        food_nutrition = validated_data.pop('food_nutrition')
+        nutrition_values = validated_data.pop('nutrition_values')
+
+        instance = super().update(instance, validated_data)
+
+        instance.meal_time_types.clear()
+        instance.food_nutrition.clear()
+
+        for meal_time_type in meal_time_types:
+            instance.meal_time_types.add(meal_time_type)
+
+        for nutrition in food_nutrition:
+            for nutrition_value in nutrition_values:
+                if nutrition.id == nutrition_value['id']:
+                    instance.food_nutrition.add(nutrition, through_defaults={'value': nutrition_value['value'],
+                                                                             'value_type': nutrition_value[
+                                                                                 'value_type']})
+
+        return instance
