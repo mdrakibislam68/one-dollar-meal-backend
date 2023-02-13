@@ -8,11 +8,12 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.filters import FoodFilter
-from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition, FoodAttachment, FoodAndFoodNutrition
+from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition, FoodAttachment, \
+    FoodAndFoodNutrition, FoodDraft
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
-    FoodNutritionSerializer
+    FoodNutritionSerializer, FoodDraftSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -180,3 +181,34 @@ class FoodsViewSet(ModelViewSet):
             url_path='nutrition-value-type-list')
     def nutrition_value_type_list(self, request, pk=None):
         return Response(FoodAndFoodNutrition.choices_option_list(FoodAndFoodNutrition.value_type_options))
+
+
+class FoodsDraftViewSet(ModelViewSet):
+    queryset = []
+
+    def get_serializer_class(self):
+        if self.action == 'create_food_draft':
+            return FoodDraftSerializer
+        return EmptySerializer
+
+    def list(self, request):
+        return Response([
+            'Food Draft API endpoints',
+            {
+                "Create Food Draft": f"{request.build_absolute_uri()}create-food-draft/<food_id>"
+            }])
+
+    @action(detail=False, methods=['POST'], name='Create Food Draft', url_path='create-food-draft/(?P<food_id>[^/.]+)')
+    def create_food_draft(self, request, pk=None, food_id=None):
+        try:
+            obj = FoodDraft.objects.get(food_id=food_id, user_id=request.user.id)
+            serializer = self.get_serializer(obj, data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            return Response(serializer.data)
+        except FoodDraft.DoesNotExist:
+            food = Food.objects.get(id=food_id)
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(user=request.user, food=food)
+            return Response(serializer.data)
