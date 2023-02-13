@@ -233,3 +233,13 @@ class RestaurantsDraftSerializer(serializers.ModelSerializer):
             instance.food_categories.add(food_categorie)
 
         return instance
+
+
+class RestaurantsDraftListSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = RestaurantDraft
+        fields = (
+            'id', 'name', 'address'
+        )
+

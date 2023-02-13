@@ -17,7 +17,8 @@ from restaurants.filters import RestaurantFilter
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, RestaurantDraft
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
-    RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer, RestaurantsDraftSerializer
+    RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer, RestaurantsDraftSerializer, \
+    RestaurantsDraftListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -253,18 +254,26 @@ class RestaurantViewSets(ModelViewSet):
 
 
 class RestaurantDraftViewSets(ModelViewSet):
+    custom_pagination = StandardResultsSetPagination()
     queryset = []
 
     def get_serializer_class(self):
         if self.action == 'create_restaurant_draft':
             return RestaurantsDraftSerializer
+        elif self.action == 'restaurant_draft_list':
+            return RestaurantsDraftListSerializer
         return EmptySerializer
+
+    def get_queryset(self):
+        if self.action == 'restaurant_draft_list':
+            return RestaurantDraft.objects.filter(is_approved=False, user_id=self.request.user.id)
 
     def list(self, request):
         return Response([
             'Restaurant Draft API endpoints',
             {
-                "Create Restaurant Draft": f"{request.build_absolute_uri()}create-restaurant-draft/<restaurant_id>"
+                "Create Restaurant Draft": f"{request.build_absolute_uri()}create-restaurant-draft/<restaurant_id>",
+                "Restaurant Draft List": f"{request.build_absolute_uri()}restaurant-draft-list"
             }
         ])
 
@@ -282,3 +291,9 @@ class RestaurantDraftViewSets(ModelViewSet):
             serializer.is_valid(raise_exception=True)
             serializer.save(user=request.user, restaurant=restaurant)
             return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Restaurant Draft List', url_path='restaurant-draft-list')
+    def restaurant_draft_list(self, request, pk=None):
+        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        serializer = self.get_serializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
