@@ -305,3 +305,16 @@ class FoodDraftSerializer(serializers.ModelSerializer):
                                                                                  'value_type']})
 
         return instance
+
+
+class FoodDraftListSerializer(serializers.ModelSerializer):
+    type = MealTimeTypeSerializer(read_only=True, many=True, source='meal_time_types')
+    qty_type = serializers.StringRelatedField(read_only=True)
+    restaurant = OwnerRestaurantSerializer(read_only=True)
+
+    class Meta:
+        model = FoodDraft
+        fields = (
+            'id', 'feature_image', 'name', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
+            'making_time_type'
+        )
