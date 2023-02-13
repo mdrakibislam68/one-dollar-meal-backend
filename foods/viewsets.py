@@ -180,3 +180,17 @@ class FoodsViewSet(ModelViewSet):
             url_path='nutrition-value-type-list')
     def nutrition_value_type_list(self, request, pk=None):
         return Response(FoodAndFoodNutrition.choices_option_list(FoodAndFoodNutrition.value_type_options))
+
+
+class FoodsDraftViewSet(ModelViewSet):
+    queryset = []
+
+    def get_serializer_class(self):
+        return EmptySerializer
+
+    def list(self, request):
+        return Response([
+            'Food Draft API endpoints',
+            {
+                "Create Food Draft": f"{request.build_absolute_uri()}create-food-draft/"
+            }])
