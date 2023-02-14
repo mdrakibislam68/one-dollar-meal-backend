@@ -7,7 +7,7 @@ from .models import Blog
 class AuthorSerializer(ModelSerializer):
     class Meta:
         model = Account
-        fields = ('id', 'username', 'email')
+        fields = ('id', 'get_full_name')
 
 
 class BlogCreateSerializer(ModelSerializer):
