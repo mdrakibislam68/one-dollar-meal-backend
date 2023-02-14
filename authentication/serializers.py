@@ -30,7 +30,7 @@ class LoginSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         try:
-            user = Account.objects.get(email=attrs['email'])
+            user = Account.objects.get(email=attrs['email'], is_active=True)
             if not user.check_password(attrs['password']):
                 raise Exception('Wrong password!')
         except Exception:

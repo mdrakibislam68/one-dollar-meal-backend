@@ -119,19 +119,15 @@ class AuthViewSets(InitialModelViewSet):
         if serializer.is_valid():
             user = Account.objects.get(email=serializer.data['email'])
             refresh = RefreshToken.for_user(user)
-            if user.avatar:
-                avatar = user.avatar.url
-            else:
-                avatar = None
+            avatar = user.avatar.url if user.avatar else None
             return Response({
                 'refresh': str(refresh),
                 'access': str(refresh.access_token),
                 'user': {
-                    'id': str(user.id),
+                    'id': user.id,
                     'first_name': str(user.first_name),
                     'last_name': str(user.last_name),
                     'email': str(user.email),
-                    'is_staff': str(user.is_staff),
                     'avatar': avatar
                 }
             })
