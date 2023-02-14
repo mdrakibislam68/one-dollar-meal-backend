@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from foods.models import FoodCategory
 from locations.models import City, Country
-from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
+from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant, RestaurantDraft
 
 Account = get_user_model()
 
@@ -185,3 +185,61 @@ class RestaurantsImportSerializer(serializers.Serializer):
             raise serializers.ValidationError({"file": "File extension must be .csv"})
 
         return attrs
+
+
+class RestaurantsDraftSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = RestaurantDraft
+        exclude = ['is_approved', 'draft_status', 'restaurant', 'user']
+
+    def create(self, validated_data):
+        features = validated_data.pop('features')
+        payment_methods = validated_data.pop('payment_methods')
+        food_categories = validated_data.pop('food_categories')
+
+        restaurant_draft = RestaurantDraft.objects.create(**validated_data)
+
+        for feature in features:
+            restaurant_draft.features.add(feature)
+
+        for payment_method in payment_methods:
+            restaurant_draft.payment_methods.add(payment_method)
+
+        for food_categorie in food_categories:
+            restaurant_draft.food_categories.add(food_categorie)
+
+        restaurant_draft.save()
+        return restaurant_draft
+
+    def update(self, instance, validated_data):
+        features = validated_data.pop('features')
+        payment_methods = validated_data.pop('payment_methods')
+        food_categories = validated_data.pop('food_categories')
+
+        instance = super().update(instance, validated_data)
+
+        instance.features.clear()
+        instance.payment_methods.clear()
+        instance.food_categories.clear()
+
+        for feature in features:
+            instance.features.add(feature)
+
+        for payment_method in payment_methods:
+            instance.payment_methods.add(payment_method)
+
+        for food_categorie in food_categories:
+            instance.food_categories.add(food_categorie)
+
+        return instance
+
+
+class RestaurantsDraftListSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = RestaurantDraft
+        fields = (
+            'id', 'name', 'address'
+        )
+
