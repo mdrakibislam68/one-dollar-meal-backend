@@ -5,6 +5,7 @@ from rest_framework.decorators import action
 from rest_framework.generics import get_object_or_404
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 
 from foods.models import Food
 from locations.models import City, Country
@@ -67,11 +68,14 @@ class RatingViewSet(ModelViewSet):
     def food_rating_create(self, request, pk=None, food_id=None):
         food = get_object_or_404(Food, pk=food_id)
         user = self.request.user
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save(food=food, user=user)
-        food.calculate_rating()
-        return Response(serializer.data)
+        if food.foodrating_set.filter(user=user):
+            raise ValidationError({"non_field_errors": ["You have already given a rating here"]})
+        else:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(food=food, user=user)
+            food.calculate_rating()
+            return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='Restaurant rating list',
             url_path='restaurant_ratings/(?P<restaurant_id>[^/.]+)')
@@ -89,13 +93,16 @@ class RatingViewSet(ModelViewSet):
         city = restaurant.city
         country = city.country
         user = self.request.user
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save(restaurant=restaurant, user=user)
-        city.calculate_rating()
-        country.country_rating()
-        restaurant.calculate_rating()
-        return Response(serializer.data)
+        if restaurant.restaurantrating_set.filter(user=user):
+            raise ValidationError({"non_field_errors": ["You have already given a rating here"]})
+        else:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(restaurant=restaurant, user=user)
+            city.calculate_rating()
+            country.country_rating()
+            restaurant.calculate_rating()
+            return Response(serializer.data)
 
     # @action(detail=False, methods=['GET'], name='City rating list',
     #         url_path='city_ratings/(?P<city_id>[^/.]+)')
@@ -113,34 +120,33 @@ class RatingViewSet(ModelViewSet):
     #     except Exception as e:
     #         return Response("No Rating available", status=status.HTTP_404_NOT_FOUND)
 
-
     @action(detail=False, methods=['GET'], name='find city', url_path='city')
     def find_city(self, request, pk=None, food_id=None):
         city = get_object_or_404(City, name='Villerupt')
         country = city.country_id
 
-        return Response({'country':str(country)})
+        return Response({'country': str(country)})
 
-    @action(detail=False, methods=['GET'], name='City rating',url_path='city_rating/(?P<city_id>[^/.]+)')
+    @action(detail=False, methods=['GET'], name='City rating', url_path='city_rating/(?P<city_id>[^/.]+)')
     def city_rating(self, request, pk=None, city_id=None):
         city = get_object_or_404(City, pk=city_id)
         city_rating = city.rating
-        return Response({'city_rating':str(city_rating)})
+        return Response({'city_rating': str(city_rating)})
 
-    @action(detail=False, methods=['GET'], name='Country rating',url_path='country_rating/(?P<country_id>[^/.]+)')
+    @action(detail=False, methods=['GET'], name='Country rating', url_path='country_rating/(?P<country_id>[^/.]+)')
     def country_rating(self, request, pk=None, country_id=None):
         country = get_object_or_404(Country, pk=country_id)
         country_rating = country.rating
-        return Response({'country_rating':str(country_rating)})
+        return Response({'country_rating': str(country_rating)})
 
-
-
-    @action(detail=False, methods=['GET'], name='Food rating ratio',url_path='food_ratings/(?P<food_id>[^/.]+)/food_rating_ratio')
+    @action(detail=False, methods=['GET'], name='Food rating ratio',
+            url_path='food_ratings/(?P<food_id>[^/.]+)/food_rating_ratio')
     def food_rating_ratio(self, request, pk=None, food_id=None):
         test = FoodRating.food_rating_ratio(food_id)
         return Response(test)
 
-    @action(detail=False, methods=['GET'], name='Restaurant rating ratio',url_path='restaurant_ratings/(?P<restaurant_id>[^/.]+)/restaurant_rating_ratio')
+    @action(detail=False, methods=['GET'], name='Restaurant rating ratio',
+            url_path='restaurant_ratings/(?P<restaurant_id>[^/.]+)/restaurant_rating_ratio')
     def restaurant_rating_ratio(self, request, pk=None, restaurant_id=None):
         ratio = RestaurantRating.restaurant_rating_ratio(restaurant_id)
         return Response(ratio)

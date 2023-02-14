@@ -8,11 +8,12 @@ from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.filters import FoodFilter
-from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition
+from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition, FoodAttachment, \
+    FoodAndFoodNutrition, FoodDraft
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
-    FoodNutritionSerializer
+    FoodNutritionSerializer, FoodDraftSerializer, FoodDraftListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -105,6 +106,16 @@ class FoodsViewSet(ModelViewSet):
         serializer.save(food=self.get_object())
         return Response(serializer.data)
 
+    @action(detail=False, methods=['DELETE'], name='Delete Food Attachment',
+            url_path='delete-food-attachment/(?P<attach_id>[^/.]+)')
+    def delete_food_attachment(self, request, pk=None, attach_id=None):
+        try:
+            attachment = FoodAttachment.objects.get(pk=attach_id)
+            attachment.delete()
+            return Response({'message': 'Successfully deleted'}, status=status.HTTP_200_OK)
+        except FoodAttachment.DoesNotExist:
+            return Response({'error': 'Object not found'}, status=status.HTTP_404_NOT_FOUND)
+
     @action(detail=True, methods=['GET'], name='Related Food List', url_path='related-food')
     def related_food(self, request, pk=None):
         current_food = self.get_object()
@@ -165,3 +176,53 @@ class FoodsViewSet(ModelViewSet):
         queryset = FoodNutrition.objects.filter(is_approved=True)
         serializer = FoodNutritionSerializer(queryset, many=True)
         return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Nutrition Value Type List',
+            url_path='nutrition-value-type-list')
+    def nutrition_value_type_list(self, request, pk=None):
+        return Response(FoodAndFoodNutrition.choices_option_list(FoodAndFoodNutrition.value_type_options))
+
+
+class FoodsDraftViewSet(ModelViewSet):
+    custom_pagination = StandardResultsSetPagination()
+    queryset = []
+
+    def get_serializer_class(self):
+        if self.action == 'create_food_draft':
+            return FoodDraftSerializer
+        elif self.action == 'food_draft_list':
+            return FoodDraftListSerializer
+        return EmptySerializer
+
+    def get_queryset(self):
+        if self.action == 'food_draft_list':
+            return FoodDraft.objects.filter(is_approved=False, user_id=self.request.user.id)
+
+    def list(self, request):
+        return Response([
+            'Food Draft API endpoints',
+            {
+                "Create Food Draft": f"{request.build_absolute_uri()}create-food-draft/<food_id>",
+                "Food Draft List": f"{request.build_absolute_uri()}food-draft-list"
+            }])
+
+    @action(detail=False, methods=['POST'], name='Create Food Draft', url_path='create-food-draft/(?P<food_id>[^/.]+)')
+    def create_food_draft(self, request, pk=None, food_id=None):
+        try:
+            obj = FoodDraft.objects.get(food_id=food_id, user_id=request.user.id)
+            serializer = self.get_serializer(obj, data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+            return Response(serializer.data)
+        except FoodDraft.DoesNotExist:
+            food = Food.objects.get(id=food_id)
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(user=request.user, food=food)
+            return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Food Draft List', url_path='food-draft-list')
+    def food_draft_list(self, request, pk=None):
+        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        serializer = self.get_serializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
