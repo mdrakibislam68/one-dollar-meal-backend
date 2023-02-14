@@ -3,18 +3,21 @@ from rest_framework import routers
 
 from authentication.views import GoogleLogin, FacebookLogin
 from authentication.viewsets import AuthViewSets
+from blogs.viewsets import BlogViewset
+from foods.viewsets import FoodsViewSet, FoodsDraftViewSet
 from locations.viewsets import LocationViewSet
 from ratings.viewsets import RatingViewSet
-from restaurants.viewsets import RestaurantViewSets
-from foods.viewsets import FoodsViewSet
+from restaurants.viewsets import RestaurantViewSets, RestaurantDraftViewSets
 
 router = routers.DefaultRouter()
 router.register(r'auth', AuthViewSets, basename="auth")
 router.register(r'restaurants', RestaurantViewSets, basename="restaurant")
+router.register(r'restaurants_drafts', RestaurantDraftViewSets, basename="restaurants_drafts")
 router.register(r'foods', FoodsViewSet, basename="foods")
+router.register(r'foods_drafts', FoodsDraftViewSet, basename="foods_drafts")
 router.register(r'locations', LocationViewSet, basename="locations")
 router.register(r'ratings', RatingViewSet, basename="ratings")
-
+router.register(r'blogs', BlogViewset, basename="blogs")
 
 urlpatterns = [
     path('', include(router.urls)),
@@ -22,4 +25,3 @@ urlpatterns = [
     path('auth-social-login/google/', GoogleLogin.as_view(), name='google-auth'),
     path('auth-social-login/facebook/', FacebookLogin.as_view(), name='facebook-auth'),
 ]
-
