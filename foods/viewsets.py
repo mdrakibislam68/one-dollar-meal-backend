@@ -13,7 +13,7 @@ from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutritio
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
-    FoodNutritionSerializer, FoodDraftSerializer, FoodDraftListSerializer
+    FoodNutritionSerializer, FoodDraftSerializer, FoodDraftListSerializer, FoodTastedUpdateSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -57,6 +57,8 @@ class FoodsViewSet(ModelViewSet):
             return Food.objects.filter(restaurant__user_id=self.request.user.id)
         elif self.action == 'get_wishlist_foods':
             return Food.objects.filter(favoritefood__user_id=self.request.user.id)
+        elif self.action == 'get_tasted_foods':
+            return Food.objects.filter(tastedfood__user_id=self.request.user.id)
 
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
@@ -133,6 +135,14 @@ class FoodsViewSet(ModelViewSet):
         query = self.get_object()
         return Response(FoodFavoriteUpdateSerializer(query, context={'request': request}).data)
 
+    @action(detail=True, methods=['POST'], name='Add or Remove Tasted Food',
+            url_path='add-or-remove-tasted')
+    def add_to_tasted_food(self, request, pk=None):
+        query = self.get_object()
+        query.add_or_remove_tasted_food(request.user)
+        query = self.get_object()
+        return Response(FoodTastedUpdateSerializer(query, context={'request': request}).data)
+
     @action(detail=False, methods=['GET'], name='Desprately Popular Foods List',
             url_path='popular-foods-list')
     def popular_foods(self, request, pk=None):
@@ -159,6 +169,13 @@ class FoodsViewSet(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Wish List Foods', url_path='wish-list-foods')
     def get_wishlist_foods(self, request, pk=None):
+        queryset = self.filter_queryset(self.get_queryset())
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = ShortFoodListSerializer(result_page, many=True, context={'request': request})
+        return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Tasted Foods List', url_path='tasted-foods')
+    def get_tasted_foods(self, request, pk=None):
         queryset = self.filter_queryset(self.get_queryset())
         result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = ShortFoodListSerializer(result_page, many=True, context={'request': request})

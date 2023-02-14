@@ -128,6 +128,17 @@ class FoodFavoriteUpdateSerializer(serializers.ModelSerializer):
         return obj.has_favorite(self.context['request'].user)
 
 
+class FoodTastedUpdateSerializer(serializers.ModelSerializer):
+    tasted = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Food
+        fields = ('id', 'tasted')
+
+    def get_tasted(self, obj):
+        return obj.has_tasted(self.context['request'].user)
+
+
 class ShortFoodListSerializer(serializers.ModelSerializer):
     qty_type = serializers.StringRelatedField(read_only=True)
     favorite = serializers.SerializerMethodField()
