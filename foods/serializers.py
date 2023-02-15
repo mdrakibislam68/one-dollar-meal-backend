@@ -128,6 +128,17 @@ class FoodFavoriteUpdateSerializer(serializers.ModelSerializer):
         return obj.has_favorite(self.context['request'].user)
 
 
+class FoodTastedUpdateSerializer(serializers.ModelSerializer):
+    tasted = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Food
+        fields = ('id', 'tasted')
+
+    def get_tasted(self, obj):
+        return obj.has_tasted(self.context['request'].user)
+
+
 class ShortFoodListSerializer(serializers.ModelSerializer):
     qty_type = serializers.StringRelatedField(read_only=True)
     favorite = serializers.SerializerMethodField()
@@ -176,19 +187,22 @@ class FoodDetailSerializer(serializers.ModelSerializer):
     images = FoodAttachmentSerializer(read_only=True, many=True, source='foodattachment_set')
     qty_type = QuantityTypeSerializer(read_only=True)
     favorite = serializers.SerializerMethodField()
+    tasted = serializers.SerializerMethodField()
     meal_time_types = ManyToManyMealTimeTypeSerializer(read_only=True, many=True, source='foodandmealtimetype_set')
     food_nutrition = FoodNutritionDetailSerializer(read_only=True, many=True, source='foodandfoodnutrition_set')
 
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'rating', 'price', 'payment_methods', 'favorite', 'feature_image', 'images', 'making_time',
-            'making_time_type', 'meal_time_types', 'qty', 'qty_type', 'description', 'food_category', 'phone',
-            'restaurant_info', 'lat',
-            'lng', 'food_nutrition')
+            'id', 'name', 'rating', 'price', 'payment_methods', 'favorite', 'tasted', 'feature_image', 'images',
+            'making_time', 'making_time_type', 'meal_time_types', 'qty', 'qty_type', 'description', 'food_category',
+            'phone', 'restaurant_info', 'lat', 'lng', 'food_nutrition')
 
     def get_favorite(self, obj):
         return obj.has_favorite(self.context['request'].user)
+
+    def get_tasted(self, obj):
+        return obj.has_tasted(self.context['request'].user)
 
 
 class FoodCategorySerializer(serializers.ModelSerializer):
