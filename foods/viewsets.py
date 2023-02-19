@@ -13,7 +13,8 @@ from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutritio
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
-    FoodNutritionSerializer, FoodDraftSerializer, FoodDraftListSerializer, FoodTastedUpdateSerializer
+    FoodNutritionSerializer, FoodDraftSerializer, FoodDraftListSerializer, FoodTastedUpdateSerializer, \
+    QuickAddFoodListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -51,7 +52,7 @@ class FoodsViewSet(ModelViewSet):
         return super(self.__class__, self).get_permissions()
 
     def get_queryset(self):
-        if self.action in ['list', 'retrieve', 'update', 'add_to_favorite']:
+        if self.action in ['list', 'retrieve', 'update', 'add_to_favorite', 'quick_add_food_list']:
             return Food.objects.all()
         elif self.action == 'get_owner_food_list':
             return Food.objects.filter(restaurant__user_id=self.request.user.id)
@@ -198,6 +199,13 @@ class FoodsViewSet(ModelViewSet):
             url_path='nutrition-value-type-list')
     def nutrition_value_type_list(self, request, pk=None):
         return Response(FoodAndFoodNutrition.choices_option_list(FoodAndFoodNutrition.value_type_options))
+
+    @action(detail=False, methods=['GET'], name='Quick Add Food List', url_path='quick-add-food-list')
+    def quick_add_food_list(self, request, pk=None):
+        queryset = self.filter_queryset(self.get_queryset())
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = QuickAddFoodListSerializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
 
 
 class FoodsDraftViewSet(ModelViewSet):

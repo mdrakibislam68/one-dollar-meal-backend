@@ -269,6 +269,18 @@ class FoodNutritionSerializer(serializers.ModelSerializer):
         fields = ('id', 'name')
 
 
+class QuickAddFoodListSerializer(serializers.ModelSerializer):
+    qty_type = serializers.StringRelatedField(read_only=True)
+    restaurant_name = serializers.StringRelatedField(read_only=True, source='restaurant')
+
+    class Meta:
+        model = Food
+        fields = (
+            'id', 'name', 'restaurant_name', 'price', 'feature_image', 'rating', 'making_time', 'making_time_type', 'qty',
+            'qty_type',
+        )
+
+
 class FoodDraftSerializer(serializers.ModelSerializer):
     food_nutrition = serializers.PrimaryKeyRelatedField(many=True, queryset=FoodNutrition.objects.all())
     meal_time_types = serializers.PrimaryKeyRelatedField(many=True, queryset=MealTimeType.objects.all())
