@@ -3,7 +3,8 @@ from rest_framework import serializers
 
 from foods.models import FoodCategory
 from locations.models import City, Country
-from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant, RestaurantDraft
+from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant, \
+    RestaurantDraft
 
 Account = get_user_model()
 
@@ -171,7 +172,8 @@ class PopularRestaurantSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Restaurant
-        fields = ('id', 'name', 'food_categories', 'image', 'rating', 'favorite', 'min_price', 'max_price', 'city', 'country')
+        fields = (
+            'id', 'name', 'food_categories', 'image', 'rating', 'favorite', 'min_price', 'max_price', 'city', 'country')
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)
@@ -188,7 +190,6 @@ class RestaurantsImportSerializer(serializers.Serializer):
 
 
 class RestaurantsDraftSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = RestaurantDraft
         exclude = ['is_approved', 'draft_status', 'restaurant', 'user']
@@ -236,10 +237,19 @@ class RestaurantsDraftSerializer(serializers.ModelSerializer):
 
 
 class RestaurantsDraftListSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = RestaurantDraft
         fields = (
             'id', 'name', 'address'
         )
 
+
+class RestaurantQuickAddListSerializer(serializers.ModelSerializer):
+    city = serializers.StringRelatedField()
+    state = serializers.StringRelatedField()
+    country = serializers.StringRelatedField()
+
+    class Meta:
+        model = Restaurant
+        fields = (
+            'id', 'name', 'rating', 'image', 'address', 'city', 'state', 'country', 'opening_time', 'closing_time')
