@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.text import slugify
 
 # Create your models here.
 from utilities.base_models import BaseModel
@@ -9,23 +10,41 @@ class Food(BaseModel):
         ('min', 'min'),
         ('hrs', 'hrs')
     ]
+    Food_STATUS_OPTIONS = [
+        ('pending', 'Pending'),
+        ('published', 'Published')
+    ]
+
     name = models.CharField(max_length=50)
-    price = models.FloatField()
+    slug = models.SlugField(max_length=100, unique=True, null=True)
+    status = models.CharField(choices=Food_STATUS_OPTIONS, max_length=15, default='pending')
+    price = models.FloatField(null=True, blank=True)
     rating = models.FloatField(default=0, null=True, blank=True)
-    description = models.TextField()
-    making_time = models.PositiveIntegerField()
+    description = models.TextField(null=True, blank=True)
+    making_time = models.PositiveIntegerField(null=True, blank=True)
     making_time_type = models.CharField(choices=TIME_TYPE_OPTIONS, max_length=50, blank=True)
-    qty = models.PositiveIntegerField()
+    qty = models.PositiveIntegerField(null=True, blank=True)
     feature_image = models.ImageField(upload_to='foods', null=True)
 
-    qty_type = models.ForeignKey('QtyType', on_delete=models.CASCADE)
-    food_category = models.ForeignKey('FoodCategory', on_delete=models.CASCADE)
+    restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE)
+    qty_type = models.ForeignKey('QtyType', on_delete=models.CASCADE, null=True)
+    food_category = models.ForeignKey('FoodCategory', on_delete=models.CASCADE, null=True)
     meal_time_types = models.ManyToManyField('MealTimeType', through='FoodAndMealTimeType')
     food_nutrition = models.ManyToManyField('FoodNutrition', through='FoodAndFoodNutrition')
-    restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE, null=True)
 
     def __str__(self):
         return self.name
+
+    def create_unique_slug(self, name, suffix=0):
+        original_slug = slug = slugify(name)
+        while Food.objects.filter(slug=slug).exists():
+            suffix += 1
+            slug = f"{original_slug}-{suffix}"
+        return slug
+
+    def save(self, *args, **kwargs):
+        self.slug = self.create_unique_slug(self.name)
+        super(Food, self).save(*args, **kwargs)
 
     def calculate_rating(self):
         list = []
