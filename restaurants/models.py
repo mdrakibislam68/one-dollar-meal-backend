@@ -1,7 +1,7 @@
 from django.contrib.gis.db import models as geoModels
-from django.contrib.gis.geos import Point
 from django.db import models
 from django.db.models import Max, Min
+from django.utils.text import slugify
 
 from utilities.base_models import BaseModel
 
@@ -12,13 +12,14 @@ from utilities.base_models import BaseModel
 # Create your models here.
 class Restaurant(BaseModel):
     name = models.CharField(max_length=255)
-    description = models.TextField()
+    description = models.TextField(blank=True)
+    slug = models.SlugField(max_length=100, unique=True, null=True)
     address = models.CharField(max_length=255)
-    phone = models.CharField(max_length=20)
-    email = models.EmailField()
-    website = models.URLField()
-    opening_time = models.TimeField()
-    closing_time = models.TimeField()
+    phone = models.CharField(max_length=20, blank=True)
+    email = models.EmailField(blank=True)
+    website = models.URLField(blank=True)
+    opening_time = models.TimeField(blank=True)
+    closing_time = models.TimeField(blank=True)
     lng = models.FloatField(blank=True)
     lat = models.FloatField(blank=True)
     point = geoModels.PointField(null=True, blank=True)
@@ -34,10 +35,21 @@ class Restaurant(BaseModel):
     country = models.ForeignKey('locations.Country', on_delete=models.CASCADE, null=True)
     city = models.ForeignKey('locations.City', on_delete=models.CASCADE, null=True)
     state = models.ForeignKey('locations.StateOrDivision', on_delete=models.CASCADE, null=True)
-    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE, null=True)
 
     def __str__(self):
         return self.name
+
+    def save(self, *args, **kwargs):
+        self.slug = self.create_unique_slug(self.name)
+        super().save(*args, **kwargs)
+
+    def create_unique_slug(self, name, suffix=0):
+        slug = slugify(name)
+        while Restaurant.objects.filter(slug=slug).exists():
+            suffix += 1
+            slug = f"{slug}-{suffix}"
+        return slug
 
     def get_min_price(self):
         return self.food_set.all().aggregate(Min('price'))['price__min']
@@ -107,7 +119,7 @@ class FavoriteRestaurant(BaseModel):
 
 
 class RestaurantDraft(BaseModel):
-    DRAFT_STATUS_OPTION=[
+    DRAFT_STATUS_OPTION = [
         ('update', 'Update'),
         ('create', 'Create')
     ]
