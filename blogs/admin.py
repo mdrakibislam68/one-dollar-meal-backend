@@ -1,5 +1,19 @@
 from django.contrib import admin
+from django.forms import ModelForm
 from .models import Blog
 
+
 # Register your models here.
-admin.site.register(Blog)
+
+
+class BlogForm(ModelForm):
+    class Meta:
+        model = Blog
+        exclude = ('slug',)
+
+
+class BlogAdmin(admin.ModelAdmin):
+    form = BlogForm
+
+
+admin.site.register(Blog, BlogAdmin)

@@ -13,6 +13,7 @@ class RestaurantRating(BaseModel):
     comment = models.TextField()
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
     restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE)
+    is_approved = models.BooleanField(default=False)
 
     @staticmethod
     def restaurant_rating_ratio(id):
@@ -57,6 +58,7 @@ class FoodRating(BaseModel):
     packaging = models.PositiveIntegerField(null=True)
     value_for_money = models.PositiveIntegerField(null=True)
     comment = models.TextField()
+    is_approved = models.BooleanField(default=False)
 
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
     food = models.ForeignKey('foods.Food', on_delete=models.CASCADE)
