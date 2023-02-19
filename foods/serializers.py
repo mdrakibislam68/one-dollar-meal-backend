@@ -34,7 +34,6 @@ class FoodSerializer(serializers.ModelSerializer):
                     food.food_nutrition.add(nutrition, through_defaults={'value': nutrition_value['value'],
                                                                          'value_type': nutrition_value['value_type']})
 
-        food.save()
         country = food.restaurant.country
         country.get_total_food()
         city = food.restaurant.city

@@ -35,16 +35,16 @@ class Food(BaseModel):
     def __str__(self):
         return self.name
 
-    def create_unique_slug(self, name, suffix=0):
-        original_slug = slug = slugify(name)
-        while Food.objects.filter(slug=slug).exists():
-            suffix += 1
-            slug = f"{original_slug}-{suffix}"
-        return slug
-
     def save(self, *args, **kwargs):
         self.slug = self.create_unique_slug(self.name)
-        super(Food, self).save(*args, **kwargs)
+        super().save(*args, **kwargs)
+
+    def create_unique_slug(self, name, suffix=0):
+        slug = slugify(name)
+        while Food.objects.filter(slug=slug).exists():
+            suffix += 1
+            slug = f"{slug}-{suffix}"
+        return slug
 
     def calculate_rating(self):
         list = []
