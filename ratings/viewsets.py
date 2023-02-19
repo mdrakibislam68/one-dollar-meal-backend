@@ -24,13 +24,13 @@ class RatingViewSet(ModelViewSet):
         return FoodRating.objects.all()
 
     def get_serializer_class(self):
-        if self.action == "food_rating_create":
+        if self.action in ['food_rating_create', 'food_quick_rating_create']:
             return FoodRatingCreateSerializer
         if self.action == "food_rating":
             return FoodRatingSerializer
         if self.action == "restaurant_rating":
             return RestaurantRatingSerializer
-        if self.action == "restaurant_rating_create":
+        if self.action in ['restaurant_rating_create', 'restaurant_quick_rating_create']:
             return RestaurantRatingCreateSerializer
         return EmptySerializer
 
@@ -47,8 +47,10 @@ class RatingViewSet(ModelViewSet):
             {
                 "Food ratings": f"{request.build_absolute_uri()}food_ratings/<food_id>",
                 "Food ratings create": f"{request.build_absolute_uri()}food_ratings/<food_id>/create",
+                "Food quick rating create": f"{request.build_absolute_uri()}food_quick_ratings/<food_id>/create",
                 "Restaurant ratings": f"{request.build_absolute_uri()}restaurant_ratings/<restaurant_id>",
                 "Restaurant ratings create": f"{request.build_absolute_uri()}restaurant_ratings/<restaurant_id>/create",
+                "Restaurant quick ratings create": f"{request.build_absolute_uri()}restaurant_quick_ratings/<restaurant_id>/create",
                 "City rating": f"{request.build_absolute_uri()}city_rating/<city_id>/",
                 "Food rating ratio": f"{request.build_absolute_uri()}food_ratings/<food_id>/food_rating_ratio",
                 "Restaurant rating ratio": f"{request.build_absolute_uri()}restaurant_ratings/<restaurant_id>/restaurant_rating_ratio",
@@ -77,6 +79,20 @@ class RatingViewSet(ModelViewSet):
             food.calculate_rating()
             return Response(serializer.data)
 
+    @action(detail=False, methods=['POST'], name='Food Quick rating create',
+            url_path='food_quick_ratings/(?P<food_id>[^/.]+)/create')
+    def food_quick_rating_create(self, request, pk=None, food_id=None):
+        food = get_object_or_404(Food, pk=food_id)
+        user = self.request.user
+        if food.foodrating_set.filter(user=user):
+            raise ValidationError({"non_field_errors": ["You have already given a rating here"]})
+        else:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(food=food, user=user)
+            # food.calculate_rating()
+            return Response(serializer.data)
+
     @action(detail=False, methods=['GET'], name='Restaurant rating list',
             url_path='restaurant_ratings/(?P<restaurant_id>[^/.]+)')
     def restaurant_rating(self, request, pk=None, restaurant_id=None):
@@ -102,6 +118,25 @@ class RatingViewSet(ModelViewSet):
             city.calculate_rating()
             country.country_rating()
             restaurant.calculate_rating()
+            return Response(serializer.data)
+
+
+    @action(detail=False, methods=['POST'], name='Restaurant quick rating create',
+            url_path='restaurant_quick_ratings/(?P<restaurant_id>[^/.]+)/create')
+    def restaurant_quick_rating_create(self, request, pk=None, restaurant_id=None):
+        restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
+        city = restaurant.city
+        country = city.country
+        user = self.request.user
+        if restaurant.restaurantrating_set.filter(user=user):
+            raise ValidationError({"non_field_errors": ["You have already given a rating here"]})
+        else:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(restaurant=restaurant, user=user)
+            # city.calculate_rating()
+            # country.country_rating()
+            # restaurant.calculate_rating()
             return Response(serializer.data)
 
     # @action(detail=False, methods=['GET'], name='City rating list',
