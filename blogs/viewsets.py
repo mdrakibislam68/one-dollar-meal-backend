@@ -12,6 +12,7 @@ class BlogViewset(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
     pagination_class = StandardResultsSetPagination
     lookup_field = 'slug'
+    http_method_names = ['get']
 
     def get_queryset(self):
         return Blog.objects.all()
