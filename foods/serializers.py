@@ -322,6 +322,12 @@ class FoodDraftSerializer(serializers.ModelSerializer):
         return instance
 
 
+class QuickFoodCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Food
+        fields = ('name', 'restaurant', 'feature_image')
+
+
 class FoodDraftListSerializer(serializers.ModelSerializer):
     type = MealTimeTypeSerializer(read_only=True, many=True, source='meal_time_types')
     qty_type = serializers.StringRelatedField(read_only=True)
