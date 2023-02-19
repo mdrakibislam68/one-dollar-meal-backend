@@ -43,6 +43,7 @@ class Account(AbstractUser):
         reviewed_restaurant = Restaurant.objects.filter(restaurantrating__user_id=self.id).distinct().count()
         return ({
             "name": f"{self.first_name} {self.last_name}" ,
+            "avatar": self.avatar.url,
             "address": self.address,
             "submitted_restaurants": submitted_restaurants.count(),
             "submitted_foods": submitted_foods,
