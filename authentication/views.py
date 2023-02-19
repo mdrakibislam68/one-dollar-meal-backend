@@ -1,6 +1,7 @@
 from allauth.socialaccount.providers.facebook.views import FacebookOAuth2Adapter
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client
+from allauth.socialaccount.providers.twitter.views import TwitterOAuthAdapter
 from dj_rest_auth.app_settings import JWTSerializerWithExpiration, TokenSerializer
 from dj_rest_auth.registration.views import SocialLoginView
 from django.conf import settings
@@ -31,6 +32,13 @@ class GoogleLogin(SocialLoginMain):
 class FacebookLogin(SocialLoginMain):
     authentication_classes = []  # disables authentication
     adapter_class = FacebookOAuth2Adapter
+    callback_url = f'{settings.FRONT_END_URL}/login'
+    client_class = OAuth2Client
+
+
+class TwitterLogin(SocialLoginMain):
+    authentication_classes = []  # disables authentication
+    adapter_class = TwitterOAuthAdapter
     callback_url = f'{settings.FRONT_END_URL}/login'
     client_class = OAuth2Client
 
