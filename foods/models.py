@@ -26,7 +26,7 @@ class Food(BaseModel):
     qty = models.PositiveIntegerField(null=True, blank=True)
     feature_image = models.ImageField(upload_to='foods', null=True)
 
-    restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE)
+    restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE, null=True)
     qty_type = models.ForeignKey('QtyType', on_delete=models.CASCADE, null=True)
     food_category = models.ForeignKey('FoodCategory', on_delete=models.CASCADE, null=True)
     meal_time_types = models.ManyToManyField('MealTimeType', through='FoodAndMealTimeType')
