@@ -18,17 +18,6 @@ class FoodSerializer(serializers.ModelSerializer):
         model = Food
         exclude = ['rating']
 
-    def validate(self, attrs):
-        user = None
-        request = self.context.get("request")
-        if request and hasattr(request, "user"):
-            user = request.user
-        owner_restaurant = Restaurant.objects.filter(user=user, is_approved=True)
-        if attrs['restaurant'] not in owner_restaurant:
-            raise serializers.ValidationError("Invalid restaurant or the restaurant not approved yet")
-
-        return attrs
-
     def create(self, validated_data):
         meal_time_types = validated_data.pop('meal_time_types')
         food_nutrition = validated_data.pop('food_nutrition')
@@ -45,7 +34,6 @@ class FoodSerializer(serializers.ModelSerializer):
                     food.food_nutrition.add(nutrition, through_defaults={'value': nutrition_value['value'],
                                                                          'value_type': nutrition_value['value_type']})
 
-        food.save()
         country = food.restaurant.country
         country.get_total_food()
         city = food.restaurant.city
@@ -276,7 +264,8 @@ class QuickAddFoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'restaurant_name', 'price', 'feature_image', 'rating', 'making_time', 'making_time_type', 'qty',
+            'id', 'name', 'restaurant_name', 'price', 'feature_image', 'rating', 'making_time', 'making_time_type',
+            'qty',
             'qty_type',
         )
 
@@ -331,6 +320,12 @@ class FoodDraftSerializer(serializers.ModelSerializer):
                                                                                  'value_type']})
 
         return instance
+
+
+class QuickFoodCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Food
+        fields = ('name', 'restaurant', 'feature_image')
 
 
 class FoodDraftListSerializer(serializers.ModelSerializer):

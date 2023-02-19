@@ -14,7 +14,7 @@ from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSe
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
     FoodNutritionSerializer, FoodDraftSerializer, FoodDraftListSerializer, FoodTastedUpdateSerializer, \
-    QuickAddFoodListSerializer
+    QuickAddFoodListSerializer, QuickFoodCreateSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -41,6 +41,8 @@ class FoodsViewSet(ModelViewSet):
             return ShortFoodListSerializer
         elif self.action == 'add_food_attachment':
             return FoodAttachmentSerializer
+        elif self.action == 'create_quick_food':
+            return QuickFoodCreateSerializer
         return EmptySerializer
 
     def get_permissions(self):
@@ -199,6 +201,13 @@ class FoodsViewSet(ModelViewSet):
             url_path='nutrition-value-type-list')
     def nutrition_value_type_list(self, request, pk=None):
         return Response(FoodAndFoodNutrition.choices_option_list(FoodAndFoodNutrition.value_type_options))
+
+    @action(detail=False, methods=['POST'], name='Quick Food Create', url_path='create-quick-food')
+    def create_quick_food(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='Quick Add Food List', url_path='quick-add-food-list')
     def quick_add_food_list(self, request, pk=None):
