@@ -243,7 +243,7 @@ class AuthViewSets(InitialModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Featured Contributors', url_path='featured_contributors')
     def featured_contributors(self, request):
-        contributors = Account.objects.all().annotate(
+        contributors = Account.objects.filter(is_active=True).annotate(
             total_rating=Count('foodrating', distinct=True) + Count('restaurantrating', distinct=True) * 2
         ).order_by('-total_rating')[:50]
         serializers = FeaturedContributorsSerializer(contributors, many=True)
