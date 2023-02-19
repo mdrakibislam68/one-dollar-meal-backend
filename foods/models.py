@@ -43,11 +43,22 @@ class Food(BaseModel):
             return self.favoritefood_set.filter(user=user).exists()
         return False
 
+    def has_tasted(self, user):
+        if not user.is_anonymous:
+            return self.tastedfood_set.filter(user=user).exists()
+        return False
+
     def add_or_remove_favorite(self, user):
         if self.has_favorite(user):
             self.favoritefood_set.filter(user=user).delete()
         else:
             FavoriteFood.objects.create(food=self, user=user)
+
+    def add_or_remove_tasted_food(self, user):
+        if self.has_tasted(user):
+            self.tastedfood_set.filter(user=user).delete()
+        else:
+            TastedFood.objects.create(food=self, user=user)
 
     @staticmethod
     def choices_option_list(arr):
@@ -147,6 +158,14 @@ class QtyType(models.Model):
 
 
 class FavoriteFood(BaseModel):
+    food = models.ForeignKey('Food', on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.food.name
+
+
+class TastedFood(BaseModel):
     food = models.ForeignKey('Food', on_delete=models.CASCADE)
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
 

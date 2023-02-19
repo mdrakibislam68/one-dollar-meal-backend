@@ -1,7 +1,7 @@
 import re
+
 import pandas as pd
 from django.contrib.gis.geos import Point
-
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 from rest_framework import status
@@ -18,7 +18,7 @@ from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentM
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
     RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer, RestaurantsDraftSerializer, \
-    RestaurantsDraftListSerializer
+    RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -55,7 +55,7 @@ class RestaurantViewSets(ModelViewSet):
         return RestaurantSerializer
 
     def get_queryset(self):
-        if self.action in ['list', 'retrieve']:
+        if self.action in ['list', 'retrieve', 'quick_add_restaurant_list']:
             return Restaurant.objects.filter(is_approved=True)
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
             user = self.request.user
@@ -186,6 +186,13 @@ class RestaurantViewSets(ModelViewSet):
         serializer = PopularRestaurantSerializer(queryset, many=True, context={'request': request})
         return Response(serializer.data)
 
+    @action(detail=False, methods=['GET'], name='Quick Add Restaurant List', url_path='quick-add-restaurant-list')
+    def quick_add_restaurant_list(self, request):
+        queryset = self.filter_queryset(self.get_queryset())
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = RestaurantQuickAddListSerializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
+
     @action(detail=False, methods=['POST'], name='Import Restaurant', url_path='import-restaurant')
     def import_restaurant(self, request):
         serializer = self.get_serializer(data=request.data)
@@ -243,7 +250,8 @@ class RestaurantViewSets(ModelViewSet):
                                 restaurant.food_categories.add(category_query)
 
                             for feature in features:
-                                feature_query, created = RestaurantFeature.objects.get_or_create(name=feature, is_approved=True)
+                                feature_query, created = RestaurantFeature.objects.get_or_create(name=feature,
+                                                                                                 is_approved=True)
                                 restaurant.features.add(feature_query)
                             restaurant.save()
                         except Exception as e:
@@ -277,7 +285,8 @@ class RestaurantDraftViewSets(ModelViewSet):
             }
         ])
 
-    @action(detail=False, methods=['POST'], name='Create Restaurant Draft', url_path='create-restaurant-draft/(?P<restaurant_id>[^/.]+)')
+    @action(detail=False, methods=['POST'], name='Create Restaurant Draft',
+            url_path='create-restaurant-draft/(?P<restaurant_id>[^/.]+)')
     def create_restaurant_draft(self, request, pk=None, restaurant_id=None):
         try:
             obj = RestaurantDraft.objects.get(restaurant_id=restaurant_id, user_id=request.user.id)
