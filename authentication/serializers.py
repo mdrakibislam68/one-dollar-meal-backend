@@ -1,5 +1,7 @@
+from django.conf import settings
 from django.utils.encoding import force_text
 from django.utils.http import urlsafe_base64_decode
+from django.utils.module_loading import import_string
 from rest_framework import serializers
 
 from foods.models import Food
@@ -137,6 +139,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         user = Account.objects.create(
             is_active=False,
+            has_restaurants=True,
             email=validated_data['email'],
             first_name=validated_data['first_name'],
             last_name=validated_data['last_name'],
@@ -188,8 +191,6 @@ class ChangePasswordSerializer(serializers.Serializer):
         return attrs
 
 
-
-
 class UserPublicWishlistFoodSerializer(serializers.ModelSerializer):
     favorite = serializers.SerializerMethodField()
 
@@ -208,3 +209,22 @@ class FeaturedContributorsSerializer(serializers.ModelSerializer):
     class Meta:
         model = Account
         fields = ('id', 'avatar', 'get_full_name')
+
+
+class UserTokenLoginResponseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Account
+        fields = ('id', 'first_name', 'last_name', 'email', 'avatar')
+
+
+class ModifiedJWTSerializer(serializers.Serializer):
+    """
+    Serializer for JWT authentication.
+    """
+    access = serializers.CharField(source='access_token')
+    refresh = serializers.CharField(source='refresh_token')
+    user = serializers.SerializerMethodField()
+
+    def get_user(self, obj):
+        user_data = UserTokenLoginResponseSerializer(obj['user'], context=self.context).data
+        return user_data
