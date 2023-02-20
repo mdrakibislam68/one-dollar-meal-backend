@@ -26,6 +26,7 @@ class FoodsViewSet(ModelViewSet):
     pagination_class = StandardResultsSetPagination
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = FoodFilter
+    lookup_field = 'slug'
     ordering_fields = ['rating', 'price']
     search_fields = ['name', 'foodandmealtimetype__mealtimetype__name', 'restaurant__country__name',
                      'restaurant__city__name']
@@ -62,19 +63,6 @@ class FoodsViewSet(ModelViewSet):
             return Food.objects.filter(favoritefood__user_id=self.request.user.id)
         elif self.action == 'get_tasted_foods':
             return Food.objects.filter(tastedfood__user_id=self.request.user.id)
-
-    def update(self, request, *args, **kwargs):
-        partial = kwargs.pop('partial', False)
-        instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data, partial=partial)
-        serializer.is_valid(raise_exception=True)
-        if Food.objects.filter(id=instance.id, restaurant__user=request.user).exists():
-            self.perform_update(serializer)
-            if getattr(instance, '_prefetched_objects_cache', None):
-                instance._prefetched_objects_cache = {}
-            serializer = FoodListSerializer(Food.objects.get(id=instance.id), context={'request': request})
-            return Response(serializer.data)
-        return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
 
     def destroy(self, request, *args, **kwargs):
         try:
