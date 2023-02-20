@@ -37,10 +37,10 @@ class RestaurantRating(BaseModel):
             return ratings
         else:
             return {
-                'staff_behavior':0,
-                'food_test':0,
-                'hospitality':0,
-                'environment':0,
+                'staff_behavior': 0,
+                'food_test': 0,
+                'hospitality': 0,
+                'environment': 0,
             }
 
     @property
@@ -103,3 +103,15 @@ class FoodRating(BaseModel):
 
     def __str__(self):
         return self.comment
+
+
+class RestaurantReviewReply(BaseModel):
+    restaurant_rating = models.ForeignKey(RestaurantRating, on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
+    reply = models.TextField()
+
+
+class FoodReviewReply(BaseModel):
+    food_rating = models.ForeignKey(FoodRating, on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
+    reply = models.TextField()

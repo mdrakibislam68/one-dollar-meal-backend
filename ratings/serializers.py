@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth import get_user_model
 
 Account = get_user_model()
-from .models import FoodRating, RestaurantRating
+from .models import FoodRating, RestaurantRating, RestaurantReviewReply, FoodReviewReply
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -11,12 +11,22 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ('id', 'avatar', 'first_name', 'last_name',)
 
 
-class FoodRatingSerializer(serializers.ModelSerializer):
+class FoodReviewListSerializer(serializers.ModelSerializer):
     user = UserSerializer()
 
     class Meta:
+        model = FoodReviewReply
+        fields = ('user', 'reply', 'created_at')
+
+
+class FoodRatingSerializer(serializers.ModelSerializer):
+    user = UserSerializer()
+    replies = FoodReviewListSerializer(many=True, source='foodreviewreply_set')
+
+
+    class Meta:
         model = FoodRating
-        fields = ('ratings', 'comment', 'user', 'created_at')
+        fields = ('ratings', 'comment', 'user', 'created_at', 'replies')
 
 
 class FoodRatingCreateSerializer(serializers.ModelSerializer):
@@ -38,13 +48,22 @@ class FoodRatingCreateSerializer(serializers.ModelSerializer):
         return attrs
 
 
-class RestaurantRatingSerializer(serializers.ModelSerializer):
-    ratings = serializers.FloatField(source='rating', allow_null=True, read_only=True)
+class RestaurantReviewListSerializer(serializers.ModelSerializer):
     user = UserSerializer()
 
     class Meta:
+        model = RestaurantReviewReply
+        fields = ('user', 'reply', 'created_at')
+
+
+class RestaurantRatingSerializer(serializers.ModelSerializer):
+    ratings = serializers.FloatField(source='rating', allow_null=True, read_only=True)
+    user = UserSerializer()
+    replies = RestaurantReviewListSerializer(many=True, source='restaurantreviewreply_set')
+
+    class Meta:
         model = RestaurantRating
-        fields = ('ratings', 'comment', 'user', 'created_at')
+        fields = ('ratings', 'comment', 'user', 'created_at', 'replies')
 
 
 class RestaurantRatingCreateSerializer(serializers.ModelSerializer):
@@ -62,3 +81,18 @@ class RestaurantRatingCreateSerializer(serializers.ModelSerializer):
         except Exception:
             raise serializers.ValidationError({"rating": "Invalid rating"})
         return attrs
+
+
+class RestaurantReviewCreateSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+    class Meta:
+        model = RestaurantReviewReply
+        fields = ('user', 'reply',)
+
+
+class FoodReviewCreateSerializer(serializers.ModelSerializer):
+    user = UserSerializer(read_only=True)
+
+    class Meta:
+        model = FoodReviewReply
+        fields = ('user', 'reply',)
