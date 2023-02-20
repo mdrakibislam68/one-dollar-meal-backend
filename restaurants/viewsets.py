@@ -29,6 +29,7 @@ class RestaurantViewSets(ModelViewSet):
     filter_backends = (DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter)
     filterset_class = RestaurantFilter
     ordering_fields = ('rating',)
+    lookup_field = 'slug'
     search_fields = ['country__name', 'city__name', 'name']
 
     def get_serializer_class(self):
@@ -94,13 +95,10 @@ class RestaurantViewSets(ModelViewSet):
         self.perform_update(serializer)
         prev_city.on_update(instance.city)
         instance.city.get_total_restaurant()
-        if Restaurant.objects.filter(id=instance.id, user=request.user).exists():
-            self.perform_update(serializer)
-            if getattr(instance, '_prefetched_objects_cache', None):
-                instance._prefetched_objects_cache = {}
-            serializer = RestaurantSerializer(Restaurant.objects.get(id=instance.id), context={'request': request})
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
+        if getattr(instance, '_prefetched_objects_cache', None):
+            instance._prefetched_objects_cache = {}
+        serializer = RestaurantSerializer(Restaurant.objects.get(id=instance.id), context={'request': request})
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     def destroy(self, request, *args, **kwargs):
         try:
