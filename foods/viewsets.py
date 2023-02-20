@@ -122,18 +122,18 @@ class FoodsViewSet(ModelViewSet):
 
     @action(detail=True, methods=['POST'], name='Add or Remove Favorite Food',
             url_path='add-or-remove-favorite')
-    def add_to_favorite(self, request, pk=None):
-        query = self.get_object()
+    def add_to_favorite(self, request, pk=None, slug=None):
+        query = Food.objects.get(slug=slug)
         query.add_or_remove_favorite(request.user)
-        query = self.get_object()
+        query = Food.objects.get(slug=slug)
         return Response(FoodFavoriteUpdateSerializer(query, context={'request': request}).data)
 
     @action(detail=True, methods=['POST'], name='Add or Remove Tasted Food',
             url_path='add-or-remove-tasted')
-    def add_to_tasted_food(self, request, pk=None):
-        query = self.get_object()
+    def add_to_tasted_food(self, request, pk=None, slug=None):
+        query = Food.objects.get(slug=slug)
         query.add_or_remove_tasted_food(request.user)
-        query = self.get_object()
+        query = Food.objects.get(slug=slug)
         return Response(FoodTastedUpdateSerializer(query, context={'request': request}).data)
 
     @action(detail=False, methods=['GET'], name='Desprately Popular Foods List',
