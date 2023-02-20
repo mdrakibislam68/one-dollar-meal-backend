@@ -98,7 +98,8 @@ class FoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'rating', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty',
+            'id', 'name', 'slug', 'rating', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type',
+            'qty',
             'qty_type', 'description', 'restaurant_info')
 
     def get_favorite(self, obj):
@@ -134,7 +135,8 @@ class ShortFoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty', 'qty_type',
+            'id', 'name', 'slug', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty',
+            'qty_type',
             'description'
         )
 
@@ -220,7 +222,8 @@ class PopularFoodListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Food
-        fields = ('id', 'name', 'rating', 'price', 'favorite', 'feature_image', 'restaurant_name', 'city', 'country')
+        fields = (
+            'id', 'name', 'slug', 'rating', 'price', 'favorite', 'feature_image', 'restaurant_name', 'city', 'country')
 
     def get_favorite(self, obj):
         return obj.has_favorite(self.context['request'].user)
@@ -246,7 +249,7 @@ class OwnerFoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'feature_image', 'name', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
+            'id', 'feature_image', 'name', 'slug', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
             'making_time_type'
         )
 
@@ -264,9 +267,8 @@ class QuickAddFoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'restaurant_name', 'price', 'feature_image', 'rating', 'making_time', 'making_time_type',
-            'qty',
-            'qty_type',
+            'id', 'name', 'slug', 'restaurant_name', 'price', 'feature_image', 'rating', 'making_time',
+            'making_time_type', 'qty', 'qty_type',
         )
 
 
