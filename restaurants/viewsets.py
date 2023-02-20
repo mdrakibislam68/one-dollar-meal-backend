@@ -146,8 +146,8 @@ class RestaurantViewSets(ModelViewSet):
         return Response(FavoriteRestaurantUpdateSerializer(query, context={'request': request}).data)
 
     @action(detail=True, methods=['GET'], name='Available Foods', url_path='available-foods')
-    def available_foods(self, request, pk=None):
-        queryset = Food.objects.filter(restaurant_id=pk)
+    def available_foods(self, request, pk=None, slug=None):
+        queryset = Restaurant.objects.get(slug=slug).food_set.filter(status='published')
         result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = self.get_serializer(result_page, many=True, context={'request': request})
         return self.custom_pagination.get_paginated_response(serializer.data)
