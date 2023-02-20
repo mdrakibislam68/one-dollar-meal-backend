@@ -55,7 +55,9 @@ class FoodsViewSet(ModelViewSet):
         return super(self.__class__, self).get_permissions()
 
     def get_queryset(self):
-        if self.action in ['list', 'retrieve', 'update', 'add_to_favorite', 'quick_add_food_list']:
+        if self.action in ['list', 'quick_add_food_list']:
+            return Food.objects.filter(status='published')
+        elif self.action in ['retrieve', 'update', 'add_to_favorite']:
             return Food.objects.all()
         elif self.action == 'get_owner_food_list':
             return Food.objects.filter(restaurant__user_id=self.request.user.id)
@@ -110,10 +112,10 @@ class FoodsViewSet(ModelViewSet):
             return Response({'error': 'Object not found'}, status=status.HTTP_404_NOT_FOUND)
 
     @action(detail=True, methods=['GET'], name='Related Food List', url_path='related-food')
-    def related_food(self, request, pk=None):
-        current_food = self.get_object()
+    def related_food(self, request, pk=None, slug=None):
+        current_food = Food.objects.get(slug=slug)
         result_page = self.custom_pagination.paginate_queryset(
-            Food.objects.filter(food_category=current_food.food_category).exclude(id=current_food.id),
+            Food.objects.filter(status='published', food_category=current_food.food_category).exclude(id=current_food.id),
             request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
@@ -137,7 +139,7 @@ class FoodsViewSet(ModelViewSet):
     @action(detail=False, methods=['GET'], name='Desprately Popular Foods List',
             url_path='popular-foods-list')
     def popular_foods(self, request, pk=None):
-        query = Food.objects.order_by('-rating', 'price')[0:7]
+        query = Food.objects.filter(status='published').order_by('-rating', 'price')[0:7]
         return Response(PopularFoodListSerializer(query, many=True, context={'request': request}).data)
 
     @action(detail=False, methods=['GET'], name='Making Time Type List',
