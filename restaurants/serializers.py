@@ -242,3 +242,11 @@ class RestaurantQuickAddListSerializer(serializers.ModelSerializer):
         model = Restaurant
         fields = (
             'id', 'name', 'rating', 'image', 'address', 'city', 'state', 'country', 'opening_time', 'closing_time')
+
+
+class QuickRestaurantCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Restaurant
+        fields = (
+            'id', 'name', 'address', 'country', 'state', 'city', 'image'
+        )

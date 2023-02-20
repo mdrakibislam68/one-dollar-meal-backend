@@ -18,7 +18,7 @@ from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentM
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
     RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer, RestaurantsDraftSerializer, \
-    RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer
+    RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer, QuickRestaurantCreateSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -34,6 +34,8 @@ class RestaurantViewSets(ModelViewSet):
     def get_serializer_class(self):
         if self.action in ['create']:
             return RestaurantCreateSerializer
+        elif self.action == 'quick_restaurant_create':
+            return QuickRestaurantCreateSerializer
         elif self.action == 'list':
             return RestaurantShortSerializer
         elif self.action in ['retrieve', 'owner_restaurant_list']:
@@ -184,6 +186,13 @@ class RestaurantViewSets(ModelViewSet):
     def popular_restaurant(self, request):
         queryset = Restaurant.objects.order_by('-rating')[0:7]
         serializer = PopularRestaurantSerializer(queryset, many=True, context={'request': request})
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['POST'], name='Quick Restaurant Create', url_path='quick-restaurant-create')
+    def quick_restaurant_create(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(user=request.user)
         return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='Quick Add Restaurant List', url_path='quick-add-restaurant-list')
