@@ -139,10 +139,10 @@ class RestaurantViewSets(ModelViewSet):
         return self.custom_pagination.get_paginated_response(serializer.data, )
 
     @action(detail=True, methods=['POST'], name='Add or Remove Favorite', url_path='add-or-remove-favorite')
-    def add_or_delete_favorite(self, request, pk=None):
-        query = self.get_object()
+    def add_or_delete_favorite(self, request, pk=None, slug=None):
+        query = Restaurant.objects.get(slug=slug)
         query.add_or_remove_favorites(request.user)
-        query = self.get_object()
+        query = Restaurant.objects.get(slug=slug)
         return Response(FavoriteRestaurantUpdateSerializer(query, context={'request': request}).data)
 
     @action(detail=True, methods=['GET'], name='Available Foods', url_path='available-foods')
