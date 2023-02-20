@@ -16,8 +16,8 @@ class RestaurantRating(BaseModel):
     is_approved = models.BooleanField(default=False)
 
     @staticmethod
-    def restaurant_rating_ratio(id):
-        restaurant = RestaurantRating.objects.filter(restaurant_id=id)
+    def restaurant_rating_ratio(restaurant_slug):
+        restaurant = RestaurantRating.objects.filter(restaurant__slug=restaurant_slug)
         if restaurant:
             total = restaurant.count()
             rating_fields = ['staff_behavior', 'food_test', 'hospitality', 'environment']
@@ -64,8 +64,8 @@ class FoodRating(BaseModel):
     food = models.ForeignKey('foods.Food', on_delete=models.CASCADE)
 
     @staticmethod
-    def food_rating_ratio(id):
-        food = FoodRating.objects.filter(food_id=id)
+    def food_rating_ratio(food_slug):
+        food = FoodRating.objects.filter(food__slug=food_slug)
         if food:
             total = food.count()
             rating_fields = ['food_taste', 'item_quantity', 'packaging', 'value_for_money']
