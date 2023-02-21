@@ -57,7 +57,7 @@ class RestaurantViewSets(ModelViewSet):
             return RestaurantsImportSerializer
         return RestaurantSerializer
 
-    def get_queryset(self):
+    def get_queryset(self, **kwargs):
         if self.action in ['list', 'retrieve', 'quick_add_restaurant_list']:
             return Restaurant.objects.filter(is_approved=True)
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
@@ -65,6 +65,11 @@ class RestaurantViewSets(ModelViewSet):
             return Restaurant.objects.filter(user=user, is_approved=True)
         elif self.action == 'favorite_restaurant_list':
             return Restaurant.objects.filter(favoriterestaurant__user_id=self.request.user.id)
+        elif self.action == 'available_foods':
+            self.ordering_fields = ('rating', 'price')
+            self.search_fields = None
+            self.filterset_class = None
+            return Restaurant.objects.get(slug=self.kwargs['slug']).food_set.filter(status='published')
         return Restaurant.objects.filter(is_approved=True)
 
     def get_permissions(self):
@@ -117,16 +122,16 @@ class RestaurantViewSets(ModelViewSet):
         return self.custom_pagination.get_paginated_response(serializer.data)
 
     @action(detail=True, methods=['GET', 'PUT'], name='Owner Restaurant Details', url_path=r'owner-detail')
-    def owner_restaurant_detail(self, request, pk=None):
-        query = self.get_object()
+    def owner_restaurant_detail(self, request, pk=None, slug=None):
+        query = Restaurant.objects.get(slug=slug)
         if request.method == 'GET':
-            serializer = RestaurantSerializer(query)
+            serializer = RestaurantSerializer(query, context={'request': request})
             return Response(serializer.data, status=status.HTTP_200_OK)
         elif request.method == 'PUT':
             serializer = RestaurantUpdateSerializer(query, data=request.data)
             serializer.is_valid(raise_exception=True)
             serializer.save()
-            query = self.get_object()
+            query = Restaurant.objects.get(slug=slug)
             serializer = RestaurantSerializer(query)
             return Response(serializer.data)
         return Response({'none_field_error': ['No restaurant found!']}, status=status.HTTP_404_NOT_FOUND)
@@ -147,7 +152,7 @@ class RestaurantViewSets(ModelViewSet):
 
     @action(detail=True, methods=['GET'], name='Available Foods', url_path='available-foods')
     def available_foods(self, request, pk=None, slug=None):
-        queryset = Restaurant.objects.get(slug=slug).food_set.filter(status='published')
+        queryset = self.filter_queryset(self.get_queryset())
         result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = self.get_serializer(result_page, many=True, context={'request': request})
         return self.custom_pagination.get_paginated_response(serializer.data)
