@@ -70,21 +70,15 @@ class MealTimeTypeSerializer(serializers.ModelSerializer):
 
 
 class FoodAttachmentSerializer(serializers.ModelSerializer):
+    food = serializers.PrimaryKeyRelatedField(read_only=True)
+
     class Meta:
         model = FoodAttachment
         fields = ['id', 'food', 'image']
 
     def validate(self, attrs):
-        user = None
-        request = self.context.get("request")
-        pk = self.context.get("pk")
-        total_attachment = FoodAttachment.objects.filter(food_id=pk).count()
-        if request and hasattr(request, "user"):
-            user = request.user
-        if pk:
-            food = Food.objects.filter(id=pk, restaurant__user=user).exists()
-            if not food:
-                raise serializers.ValidationError({"non_field_errors": ["You don't have access to add attachment"]})
+        slug = self.context.get("slug")
+        total_attachment = Food.objects.get(slug=slug).foodattachment_set.count()
         if total_attachment == 4:
             raise serializers.ValidationError({"non_field_errors": ["You can't add more than 4 attachment"]})
         return attrs
@@ -98,7 +92,8 @@ class FoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'rating', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty',
+            'id', 'name', 'slug', 'rating', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type',
+            'qty',
             'qty_type', 'description', 'restaurant_info')
 
     def get_favorite(self, obj):
@@ -134,7 +129,8 @@ class ShortFoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty', 'qty_type',
+            'id', 'name', 'slug', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type', 'qty',
+            'qty_type',
             'description'
         )
 
@@ -182,7 +178,7 @@ class FoodDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'rating', 'price', 'payment_methods', 'favorite', 'tasted', 'feature_image', 'images',
+            'id', 'name', 'slug', 'rating', 'price', 'payment_methods', 'favorite', 'tasted', 'feature_image', 'images',
             'making_time', 'making_time_type', 'meal_time_types', 'qty', 'qty_type', 'description', 'food_category',
             'phone', 'restaurant_info', 'lat', 'lng', 'food_nutrition')
 
@@ -220,7 +216,8 @@ class PopularFoodListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Food
-        fields = ('id', 'name', 'rating', 'price', 'favorite', 'feature_image', 'restaurant_name', 'city', 'country')
+        fields = (
+            'id', 'name', 'slug', 'rating', 'price', 'favorite', 'feature_image', 'restaurant_name', 'city', 'country')
 
     def get_favorite(self, obj):
         return obj.has_favorite(self.context['request'].user)
@@ -246,7 +243,7 @@ class OwnerFoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'feature_image', 'name', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
+            'id', 'feature_image', 'name', 'slug', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
             'making_time_type'
         )
 
@@ -264,9 +261,8 @@ class QuickAddFoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'name', 'restaurant_name', 'price', 'feature_image', 'rating', 'making_time', 'making_time_type',
-            'qty',
-            'qty_type',
+            'id', 'name', 'slug', 'restaurant_name', 'price', 'feature_image', 'rating', 'making_time',
+            'making_time_type', 'qty', 'qty_type',
         )
 
 

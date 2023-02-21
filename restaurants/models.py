@@ -18,10 +18,10 @@ class Restaurant(BaseModel):
     phone = models.CharField(max_length=20, blank=True)
     email = models.EmailField(blank=True)
     website = models.URLField(blank=True)
-    opening_time = models.TimeField(blank=True)
-    closing_time = models.TimeField(blank=True)
-    lng = models.FloatField(blank=True)
-    lat = models.FloatField(blank=True)
+    opening_time = models.TimeField(null=True, blank=True)
+    closing_time = models.TimeField(null=True, blank=True)
+    lng = models.FloatField(null=True, blank=True)
+    lat = models.FloatField(null=True, blank=True)
     point = geoModels.PointField(null=True, blank=True)
     is_approved = models.BooleanField(default=False)
     rating = models.FloatField(default=0, null=True, blank=True)
@@ -29,9 +29,9 @@ class Restaurant(BaseModel):
     is_scraped = models.BooleanField(default=False)
     scraped_url = models.URLField(null=True, blank=True)
 
-    features = models.ManyToManyField('RestaurantFeature')
-    payment_methods = models.ManyToManyField('RestaurantPaymentMethod')
-    food_categories = models.ManyToManyField('foods.FoodCategory')
+    features = models.ManyToManyField('RestaurantFeature', blank=True)
+    payment_methods = models.ManyToManyField('RestaurantPaymentMethod', blank=True)
+    food_categories = models.ManyToManyField('foods.FoodCategory', blank=True)
     country = models.ForeignKey('locations.Country', on_delete=models.CASCADE, null=True)
     city = models.ForeignKey('locations.City', on_delete=models.CASCADE, null=True)
     state = models.ForeignKey('locations.StateOrDivision', on_delete=models.CASCADE, null=True)
@@ -82,12 +82,6 @@ class Restaurant(BaseModel):
             return self.restaurantrating_set.get(restaurant_id=self.id).rating
         except Exception:
             return 0
-
-    def save(self, *args, **kwargs):
-        print(self.lng, self.lat)
-        # if self.lng and self.lat:
-        #     self.point = Point(float(self.lng), float(self.lat))
-        super().save(*args, **kwargs)
 
 
 class RestaurantFeature(models.Model):

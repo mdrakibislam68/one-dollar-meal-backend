@@ -18,7 +18,7 @@ from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentM
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
     RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer, RestaurantsDraftSerializer, \
-    RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer
+    RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer, QuickRestaurantCreateSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -29,11 +29,14 @@ class RestaurantViewSets(ModelViewSet):
     filter_backends = (DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter)
     filterset_class = RestaurantFilter
     ordering_fields = ('rating',)
+    lookup_field = 'slug'
     search_fields = ['country__name', 'city__name', 'name']
 
     def get_serializer_class(self):
         if self.action in ['create']:
             return RestaurantCreateSerializer
+        elif self.action == 'quick_restaurant_create':
+            return QuickRestaurantCreateSerializer
         elif self.action == 'list':
             return RestaurantShortSerializer
         elif self.action in ['retrieve', 'owner_restaurant_list']:
@@ -92,13 +95,10 @@ class RestaurantViewSets(ModelViewSet):
         self.perform_update(serializer)
         prev_city.on_update(instance.city)
         instance.city.get_total_restaurant()
-        if Restaurant.objects.filter(id=instance.id, user=request.user).exists():
-            self.perform_update(serializer)
-            if getattr(instance, '_prefetched_objects_cache', None):
-                instance._prefetched_objects_cache = {}
-            serializer = RestaurantSerializer(Restaurant.objects.get(id=instance.id), context={'request': request})
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
+        if getattr(instance, '_prefetched_objects_cache', None):
+            instance._prefetched_objects_cache = {}
+        serializer = RestaurantSerializer(Restaurant.objects.get(id=instance.id), context={'request': request})
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
     def destroy(self, request, *args, **kwargs):
         try:
@@ -139,15 +139,15 @@ class RestaurantViewSets(ModelViewSet):
         return self.custom_pagination.get_paginated_response(serializer.data, )
 
     @action(detail=True, methods=['POST'], name='Add or Remove Favorite', url_path='add-or-remove-favorite')
-    def add_or_delete_favorite(self, request, pk=None):
-        query = self.get_object()
+    def add_or_delete_favorite(self, request, pk=None, slug=None):
+        query = Restaurant.objects.get(slug=slug)
         query.add_or_remove_favorites(request.user)
-        query = self.get_object()
+        query = Restaurant.objects.get(slug=slug)
         return Response(FavoriteRestaurantUpdateSerializer(query, context={'request': request}).data)
 
     @action(detail=True, methods=['GET'], name='Available Foods', url_path='available-foods')
-    def available_foods(self, request, pk=None):
-        queryset = Food.objects.filter(restaurant_id=pk)
+    def available_foods(self, request, pk=None, slug=None):
+        queryset = Restaurant.objects.get(slug=slug).food_set.filter(status='published')
         result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = self.get_serializer(result_page, many=True, context={'request': request})
         return self.custom_pagination.get_paginated_response(serializer.data)
@@ -182,8 +182,15 @@ class RestaurantViewSets(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Popular Restaurant List', url_path='popular-restaurant')
     def popular_restaurant(self, request):
-        queryset = Restaurant.objects.order_by('-rating')[0:7]
+        queryset = Restaurant.objects.filter(is_approved=True).order_by('-rating')[0:7]
         serializer = PopularRestaurantSerializer(queryset, many=True, context={'request': request})
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['POST'], name='Quick Restaurant Create', url_path='quick-restaurant-create')
+    def quick_restaurant_create(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(user=request.user)
         return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='Quick Add Restaurant List', url_path='quick-add-restaurant-list')
