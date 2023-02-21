@@ -95,10 +95,11 @@ class FoodsViewSet(ModelViewSet):
         return Response(serializer.errors)
 
     @action(detail=True, methods=['POST'], name='Add Food Attachment', url_path='add-food-attachment')
-    def add_food_attachment(self, request, pk=None):
-        serializer = FoodAttachmentSerializer(data=request.data, context={'request': request, 'pk': pk})
+    def add_food_attachment(self, request, pk=None, slug=None):
+        food = Food.objects.get(slug=slug)
+        serializer = FoodAttachmentSerializer(data=request.data, context={'request': request, 'slug': slug})
         serializer.is_valid(raise_exception=True)
-        serializer.save(food=self.get_object())
+        serializer.save(food=food)
         return Response(serializer.data)
 
     @action(detail=False, methods=['DELETE'], name='Delete Food Attachment',
@@ -115,7 +116,8 @@ class FoodsViewSet(ModelViewSet):
     def related_food(self, request, pk=None, slug=None):
         current_food = Food.objects.get(slug=slug)
         result_page = self.custom_pagination.paginate_queryset(
-            Food.objects.filter(status='published', food_category=current_food.food_category).exclude(id=current_food.id),
+            Food.objects.filter(status='published', food_category=current_food.food_category).exclude(
+                id=current_food.id),
             request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)

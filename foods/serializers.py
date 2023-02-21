@@ -70,21 +70,15 @@ class MealTimeTypeSerializer(serializers.ModelSerializer):
 
 
 class FoodAttachmentSerializer(serializers.ModelSerializer):
+    food = serializers.PrimaryKeyRelatedField(read_only=True)
+
     class Meta:
         model = FoodAttachment
         fields = ['id', 'food', 'image']
 
     def validate(self, attrs):
-        user = None
-        request = self.context.get("request")
-        pk = self.context.get("pk")
-        total_attachment = FoodAttachment.objects.filter(food_id=pk).count()
-        if request and hasattr(request, "user"):
-            user = request.user
-        if pk:
-            food = Food.objects.filter(id=pk, restaurant__user=user).exists()
-            if not food:
-                raise serializers.ValidationError({"non_field_errors": ["You don't have access to add attachment"]})
+        slug = self.context.get("slug")
+        total_attachment = Food.objects.get(slug=slug).foodattachment_set.count()
         if total_attachment == 4:
             raise serializers.ValidationError({"non_field_errors": ["You can't add more than 4 attachment"]})
         return attrs
