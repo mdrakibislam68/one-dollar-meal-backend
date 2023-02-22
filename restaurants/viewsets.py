@@ -74,7 +74,7 @@ class RestaurantViewSets(ModelViewSet):
 
     def get_permissions(self):
         if self.action in ['list', 'retrieve', 'restaurant_feature', 'restaurant_payment_method', 'available_foods',
-                           'popular_restaurant']:
+                           'popular_restaurant', 'quick_add_restaurant_list']:
             self.permission_classes = [AllowAny]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser]
