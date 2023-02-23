@@ -48,7 +48,7 @@ class FoodsViewSet(ModelViewSet):
 
     def get_permissions(self):
         if self.action in ['list', 'retrieve', 'related_food', 'food_categories_list', 'get_meal_time_type',
-                           'popular_foods']:
+                           'popular_foods', 'quick_add_food_list']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser, ]
