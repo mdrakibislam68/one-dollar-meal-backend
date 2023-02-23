@@ -1,12 +1,20 @@
 from django.contrib import admin
 from .models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant
 from leaflet.admin import LeafletGeoAdmin
+from django.forms import ModelForm
+
+
+class RestaurantForm(ModelForm):
+    class Meta:
+        model = Restaurant
+        exclude = ('slug',)
 
 
 # Register your models here.
 class RestaurantAdmin(LeafletGeoAdmin):
     list_display = ['name', 'user', 'country', 'city', 'point', 'is_approved']
     raw_id_fields = ('city', 'state', 'country', 'user')
+    form = RestaurantForm
 
 
 admin.site.register(Restaurant, RestaurantAdmin)
