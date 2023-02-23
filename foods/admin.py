@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.forms import ModelForm
+
 from .models import Food, FavoriteFood, FoodCategory, QtyType, MealTimeType, FoodNutrition, FoodAttachment
 
 
@@ -8,10 +10,17 @@ class FoodAttachmentInline(admin.TabularInline):
     extra = 1
 
 
+class FoodForm(ModelForm):
+    class Meta:
+        model = Food
+        exclude = ('slug',)
+
+
 class FoodAdmin(admin.ModelAdmin):
     list_display = ['name', 'price', 'restaurant', 'rating']
     raw_id_fields = ('restaurant',)
     inlines = [FoodAttachmentInline]
+    form = FoodForm
 
 
 admin.site.register(Food, FoodAdmin)
