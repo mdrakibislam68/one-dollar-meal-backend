@@ -1,7 +1,7 @@
 from django.urls import path, include
 from rest_framework import routers
 
-from authentication.views import GoogleLogin, FacebookLogin
+from authentication.views import GoogleLogin, FacebookLogin, TwitterLogin
 from authentication.viewsets import AuthViewSets
 from blogs.viewsets import BlogViewset
 from foods.viewsets import FoodsViewSet, FoodsDraftViewSet
@@ -24,4 +24,5 @@ urlpatterns = [
     path('rest-auth/', include('rest_framework.urls')),
     path('auth-social-login/google/', GoogleLogin.as_view(), name='google-auth'),
     path('auth-social-login/facebook/', FacebookLogin.as_view(), name='facebook-auth'),
+    path('auth-social-login/twitter/', TwitterLogin.as_view(), name='twitter-auth'),
 ]

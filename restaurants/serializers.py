@@ -55,17 +55,6 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
             'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
 
-    def validate(self, attrs):
-        user = None
-        request = self.context.get("request")
-        if request and hasattr(request, "user"):
-            user = request.user
-        restaurant_owner = Account.objects.get(email=user)
-        if not restaurant_owner.has_restaurants:
-            raise serializers.ValidationError('You have no access to create restaurant.')
-
-        return attrs
-
 
 class RestaurantCitySerializer(serializers.ModelSerializer):
     class Meta:
@@ -103,7 +92,7 @@ class RestaurantSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'min_price', 'max_price', 'description', 'address', 'phone', 'email', 'website', 'rating',
+            'id', 'name', 'slug', 'min_price', 'max_price', 'description', 'address', 'phone', 'email', 'website', 'rating',
             'country', 'city', 'user', 'favorite', 'opening_time',
             'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
@@ -119,7 +108,7 @@ class RestaurantInFoodListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Restaurant
-        fields = ('id', 'name', 'features', 'address', 'city', 'country', 'opening_time', 'closing_time')
+        fields = ('id', 'name', 'slug', 'features', 'address', 'city', 'country', 'opening_time', 'closing_time')
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)
@@ -137,8 +126,9 @@ class RestaurantShortSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Restaurant
-        fields = ('id', 'name', 'min_price', 'max_price', 'favorite', 'rating', 'image', 'country', 'state', 'city',
-                  'food_categories', 'payment_methods')
+        fields = (
+            'id', 'name', 'slug', 'min_price', 'max_price', 'favorite', 'rating', 'image', 'country', 'state', 'city',
+            'food_categories', 'payment_methods')
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)
@@ -173,7 +163,8 @@ class PopularRestaurantSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'food_categories', 'image', 'rating', 'favorite', 'min_price', 'max_price', 'city', 'country')
+            'id', 'name', 'slug', 'food_categories', 'image', 'rating', 'favorite', 'min_price', 'max_price', 'city',
+            'country')
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)
@@ -252,4 +243,13 @@ class RestaurantQuickAddListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'rating', 'image', 'address', 'city', 'state', 'country', 'opening_time', 'closing_time')
+            'id', 'name', 'slug', 'rating', 'image', 'address', 'city', 'state', 'country', 'opening_time',
+            'closing_time')
+
+
+class QuickRestaurantCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Restaurant
+        fields = (
+            'id', 'name', 'address', 'country', 'state', 'city', 'image'
+        )

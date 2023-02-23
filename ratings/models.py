@@ -13,10 +13,11 @@ class RestaurantRating(BaseModel):
     comment = models.TextField()
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
     restaurant = models.ForeignKey('restaurants.Restaurant', on_delete=models.CASCADE)
+    is_approved = models.BooleanField(default=False)
 
     @staticmethod
-    def restaurant_rating_ratio(id):
-        restaurant = RestaurantRating.objects.filter(restaurant_id=id)
+    def restaurant_rating_ratio(restaurant_slug):
+        restaurant = RestaurantRating.objects.filter(restaurant__slug=restaurant_slug)
         if restaurant:
             total = restaurant.count()
             rating_fields = ['staff_behavior', 'food_test', 'hospitality', 'environment']
@@ -36,10 +37,10 @@ class RestaurantRating(BaseModel):
             return ratings
         else:
             return {
-                'staff_behavior':0,
-                'food_test':0,
-                'hospitality':0,
-                'environment':0,
+                'staff_behavior': 0,
+                'food_test': 0,
+                'hospitality': 0,
+                'environment': 0,
             }
 
     @property
@@ -57,13 +58,14 @@ class FoodRating(BaseModel):
     packaging = models.PositiveIntegerField(null=True)
     value_for_money = models.PositiveIntegerField(null=True)
     comment = models.TextField()
+    is_approved = models.BooleanField(default=False)
 
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
     food = models.ForeignKey('foods.Food', on_delete=models.CASCADE)
 
     @staticmethod
-    def food_rating_ratio(id):
-        food = FoodRating.objects.filter(food_id=id)
+    def food_rating_ratio(food_slug):
+        food = FoodRating.objects.filter(food__slug=food_slug)
         if food:
             total = food.count()
             rating_fields = ['food_taste', 'item_quantity', 'packaging', 'value_for_money']
@@ -101,3 +103,15 @@ class FoodRating(BaseModel):
 
     def __str__(self):
         return self.comment
+
+
+class RestaurantReviewReply(BaseModel):
+    restaurant_rating = models.ForeignKey(RestaurantRating, on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
+    reply = models.TextField()
+
+
+class FoodReviewReply(BaseModel):
+    food_rating = models.ForeignKey(FoodRating, on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
+    reply = models.TextField()

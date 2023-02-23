@@ -14,7 +14,7 @@ from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSe
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
     FoodNutritionSerializer, FoodDraftSerializer, FoodDraftListSerializer, FoodTastedUpdateSerializer, \
-    QuickAddFoodListSerializer
+    QuickAddFoodListSerializer, QuickFoodCreateSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -26,6 +26,7 @@ class FoodsViewSet(ModelViewSet):
     pagination_class = StandardResultsSetPagination
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = FoodFilter
+    lookup_field = 'slug'
     ordering_fields = ['rating', 'price']
     search_fields = ['name', 'foodandmealtimetype__mealtimetype__name', 'restaurant__country__name',
                      'restaurant__city__name']
@@ -41,18 +42,22 @@ class FoodsViewSet(ModelViewSet):
             return ShortFoodListSerializer
         elif self.action == 'add_food_attachment':
             return FoodAttachmentSerializer
+        elif self.action == 'create_quick_food':
+            return QuickFoodCreateSerializer
         return EmptySerializer
 
     def get_permissions(self):
         if self.action in ['list', 'retrieve', 'related_food', 'food_categories_list', 'get_meal_time_type',
-                           'popular_foods']:
+                           'popular_foods', 'quick_add_food_list']:
             self.permission_classes = [AllowAny, ]
         elif self.action in ['destroy']:
             self.permission_classes = [IsAdminUser, ]
         return super(self.__class__, self).get_permissions()
 
     def get_queryset(self):
-        if self.action in ['list', 'retrieve', 'update', 'add_to_favorite', 'quick_add_food_list']:
+        if self.action in ['list', 'quick_add_food_list']:
+            return Food.objects.filter(status='published')
+        elif self.action in ['retrieve', 'update', 'add_to_favorite']:
             return Food.objects.all()
         elif self.action == 'get_owner_food_list':
             return Food.objects.filter(restaurant__user_id=self.request.user.id)
@@ -60,19 +65,6 @@ class FoodsViewSet(ModelViewSet):
             return Food.objects.filter(favoritefood__user_id=self.request.user.id)
         elif self.action == 'get_tasted_foods':
             return Food.objects.filter(tastedfood__user_id=self.request.user.id)
-
-    def update(self, request, *args, **kwargs):
-        partial = kwargs.pop('partial', False)
-        instance = self.get_object()
-        serializer = self.get_serializer(instance, data=request.data, partial=partial)
-        serializer.is_valid(raise_exception=True)
-        if Food.objects.filter(id=instance.id, restaurant__user=request.user).exists():
-            self.perform_update(serializer)
-            if getattr(instance, '_prefetched_objects_cache', None):
-                instance._prefetched_objects_cache = {}
-            serializer = FoodListSerializer(Food.objects.get(id=instance.id), context={'request': request})
-            return Response(serializer.data)
-        return Response({'none_field_error': ['You have no access for update']}, status=status.HTTP_400_BAD_REQUEST)
 
     def destroy(self, request, *args, **kwargs):
         try:
@@ -103,10 +95,11 @@ class FoodsViewSet(ModelViewSet):
         return Response(serializer.errors)
 
     @action(detail=True, methods=['POST'], name='Add Food Attachment', url_path='add-food-attachment')
-    def add_food_attachment(self, request, pk=None):
-        serializer = FoodAttachmentSerializer(data=request.data, context={'request': request, 'pk': pk})
+    def add_food_attachment(self, request, pk=None, slug=None):
+        food = Food.objects.get(slug=slug)
+        serializer = FoodAttachmentSerializer(data=request.data, context={'request': request, 'slug': slug})
         serializer.is_valid(raise_exception=True)
-        serializer.save(food=self.get_object())
+        serializer.save(food=food)
         return Response(serializer.data)
 
     @action(detail=False, methods=['DELETE'], name='Delete Food Attachment',
@@ -120,34 +113,35 @@ class FoodsViewSet(ModelViewSet):
             return Response({'error': 'Object not found'}, status=status.HTTP_404_NOT_FOUND)
 
     @action(detail=True, methods=['GET'], name='Related Food List', url_path='related-food')
-    def related_food(self, request, pk=None):
-        current_food = self.get_object()
+    def related_food(self, request, pk=None, slug=None):
+        current_food = Food.objects.get(slug=slug)
         result_page = self.custom_pagination.paginate_queryset(
-            Food.objects.filter(food_category=current_food.food_category).exclude(id=current_food.id),
+            Food.objects.filter(status='published', food_category=current_food.food_category).exclude(
+                id=current_food.id),
             request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
     @action(detail=True, methods=['POST'], name='Add or Remove Favorite Food',
             url_path='add-or-remove-favorite')
-    def add_to_favorite(self, request, pk=None):
-        query = self.get_object()
+    def add_to_favorite(self, request, pk=None, slug=None):
+        query = Food.objects.get(slug=slug)
         query.add_or_remove_favorite(request.user)
-        query = self.get_object()
+        query = Food.objects.get(slug=slug)
         return Response(FoodFavoriteUpdateSerializer(query, context={'request': request}).data)
 
     @action(detail=True, methods=['POST'], name='Add or Remove Tasted Food',
             url_path='add-or-remove-tasted')
-    def add_to_tasted_food(self, request, pk=None):
-        query = self.get_object()
+    def add_to_tasted_food(self, request, pk=None, slug=None):
+        query = Food.objects.get(slug=slug)
         query.add_or_remove_tasted_food(request.user)
-        query = self.get_object()
+        query = Food.objects.get(slug=slug)
         return Response(FoodTastedUpdateSerializer(query, context={'request': request}).data)
 
     @action(detail=False, methods=['GET'], name='Desprately Popular Foods List',
             url_path='popular-foods-list')
     def popular_foods(self, request, pk=None):
-        query = Food.objects.order_by('-rating', 'price')[0:7]
+        query = Food.objects.filter(status='published').order_by('-rating', 'price')[0:7]
         return Response(PopularFoodListSerializer(query, many=True, context={'request': request}).data)
 
     @action(detail=False, methods=['GET'], name='Making Time Type List',
@@ -199,6 +193,13 @@ class FoodsViewSet(ModelViewSet):
             url_path='nutrition-value-type-list')
     def nutrition_value_type_list(self, request, pk=None):
         return Response(FoodAndFoodNutrition.choices_option_list(FoodAndFoodNutrition.value_type_options))
+
+    @action(detail=False, methods=['POST'], name='Quick Food Create', url_path='create-quick-food')
+    def create_quick_food(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='Quick Add Food List', url_path='quick-add-food-list')
     def quick_add_food_list(self, request, pk=None):
