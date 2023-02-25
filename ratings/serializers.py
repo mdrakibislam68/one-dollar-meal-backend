@@ -62,7 +62,7 @@ class RestaurantRatingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = RestaurantRating
-        fields = ('ratings', 'comment', 'user', 'created_at', 'replies')
+        fields = ('id', 'ratings', 'comment', 'user', 'created_at', 'replies')
 
 
 class RestaurantRatingCreateSerializer(serializers.ModelSerializer):
