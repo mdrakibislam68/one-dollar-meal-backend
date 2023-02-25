@@ -23,10 +23,9 @@ class FoodRatingSerializer(serializers.ModelSerializer):
     user = UserSerializer()
     replies = FoodReviewListSerializer(many=True, source='foodreviewreply_set')
 
-
     class Meta:
         model = FoodRating
-        fields = ('ratings', 'comment', 'user', 'created_at', 'replies')
+        fields = ('id', 'ratings', 'comment', 'user', 'created_at', 'replies')
 
 
 class FoodRatingCreateSerializer(serializers.ModelSerializer):
@@ -63,7 +62,7 @@ class RestaurantRatingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = RestaurantRating
-        fields = ('ratings', 'comment', 'user', 'created_at', 'replies')
+        fields = ('id', 'ratings', 'comment', 'user', 'created_at', 'replies')
 
 
 class RestaurantRatingCreateSerializer(serializers.ModelSerializer):
@@ -85,6 +84,7 @@ class RestaurantRatingCreateSerializer(serializers.ModelSerializer):
 
 class RestaurantReviewCreateSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
+
     class Meta:
         model = RestaurantReviewReply
         fields = ('user', 'reply',)

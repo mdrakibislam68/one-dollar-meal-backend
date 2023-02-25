@@ -9,7 +9,7 @@ from .models import Blog
 class BlogForm(ModelForm):
     class Meta:
         model = Blog
-        exclude = ('slug',)
+        exclude = ('slug', 'author')
 
 
 class BlogAdmin(admin.ModelAdmin):

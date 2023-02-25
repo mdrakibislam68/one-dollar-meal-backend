@@ -319,9 +319,11 @@ class FoodDraftSerializer(serializers.ModelSerializer):
 
 
 class QuickFoodCreateSerializer(serializers.ModelSerializer):
+    slug = serializers.ReadOnlyField()
+
     class Meta:
         model = Food
-        fields = ('name', 'restaurant', 'feature_image')
+        fields = ('name', 'slug', 'restaurant', 'feature_image')
 
 
 class FoodDraftListSerializer(serializers.ModelSerializer):

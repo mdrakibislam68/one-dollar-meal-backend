@@ -248,8 +248,10 @@ class RestaurantQuickAddListSerializer(serializers.ModelSerializer):
 
 
 class QuickRestaurantCreateSerializer(serializers.ModelSerializer):
+    slug = serializers.ReadOnlyField()
+
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'address', 'country', 'state', 'city', 'image'
+            'id', 'name', 'slug', 'address', 'country', 'state', 'city', 'image'
         )
