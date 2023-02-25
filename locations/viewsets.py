@@ -5,22 +5,19 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
-from datetime import datetime, timedelta
-from django.db.models import Q
 
 from locations.filters import CityFilter
 from locations.models import Country, StateOrDivision, City
 from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer, RegionSerializer, \
     CityOptionSerializer, StateOrDivisionOptionSerializer, CountryOptionSerializer
 from restaurants.models import Restaurant
-from utilities.serializers import EmptySerializer
 from utilities.paginations import StandardResultsSetPagination
 
 
 class LocationViewSet(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    ordering_fields = ['total_rating', 'popular', 'rising',]
+    ordering_fields = ['total_rating', 'popular', 'rising', ]
     filterset_class = None
 
     def get_queryset(self):
@@ -36,7 +33,10 @@ class LocationViewSet(ModelViewSet):
 
     def get_permissions(self):
         if self.action in ['country_list', 'country_detail', 'country_city', 'country_state', 'state_city',
-                           'state_list', 'region_list', 'city_list', 'rising_city_filter', 'popular_city_filter', 'subregion_city_filter', 'country_city_filter', 'state_city_filter', 'price_city_filter', 'Popular_city_order', 'rising_city_order', 'Most_Reviewed_city_order', 'city_min_max_prices', 'region_country' ]:
+                           'state_list', 'region_list', 'city_list', 'rising_city_filter', 'popular_city_filter',
+                           'subregion_city_filter', 'country_city_filter', 'state_city_filter', 'price_city_filter',
+                           'Popular_city_order', 'rising_city_order', 'Most_Reviewed_city_order', 'city_min_max_prices',
+                           'region_country', 'city_total_food_restaurant', ]:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()
 
@@ -46,7 +46,7 @@ class LocationViewSet(ModelViewSet):
             {
                 "country_list": f"{request.build_absolute_uri()}country_list/",
                 "city_list": f"{request.build_absolute_uri()}city_list/",
-                "region_list": f"{request.build_absolute_uri()}region_list/",     # This is mainly subregion list
+                "region_list": f"{request.build_absolute_uri()}region_list/",  # This is mainly subregion list
                 # "country_city": f"{request.build_absolute_uri()}country_cities/",
                 # "country_state": f"{request.build_absolute_uri()}country_state/",
                 # "state_city": f"{request.build_absolute_uri()}states/state_id/cities/",
@@ -65,6 +65,7 @@ class LocationViewSet(ModelViewSet):
                 "rising_city_order": f"{request.build_absolute_uri()}city_list/?ordering=rising",
                 "Most_Reviewed_city_order": f"{request.build_absolute_uri()}city_list/?ordering=-total_rating",
                 "city_min_max_prices": f"{request.build_absolute_uri()}cities/<city_id>",
+                "city_total_food_restaurant": f"{request.build_absolute_uri()}states/<state_name>/cities/<city_name>/total_foods_restaurants",
             }
         ])
 
@@ -75,7 +76,7 @@ class LocationViewSet(ModelViewSet):
         serializer = self.get_serializer(country_pages, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
-    @action(detail=False, methods=['GET'], name='city list', url_path='city_list',)
+    @action(detail=False, methods=['GET'], name='city list', url_path='city_list', )
     def city_list(self, request, pk=None):
         filter_queryset = self.filter_queryset(self.get_queryset())
         city_pages = self.custom_pagination.paginate_queryset(filter_queryset, request)
@@ -104,7 +105,6 @@ class LocationViewSet(ModelViewSet):
         serializer = StateOrDivisionOptionSerializer(states, many=True)
         return Response(serializer.data)
 
-
     @action(detail=False, methods=['GET'], name='state and cities', url_path='states/(?P<state_id>[^/.]+)/cities')
     def state_city(self, request, pk=None, state_id=None):
         state = get_object_or_404(StateOrDivision.objects.all(), pk=state_id)
@@ -113,7 +113,8 @@ class LocationViewSet(ModelViewSet):
         return Response(serializer.data)
 
     # This is mainly subregion Country action
-    @action(detail=False, methods=['GET'], name='region and country', url_path='regions/(?P<subregion_name>[^/.]+)/countries')
+    @action(detail=False, methods=['GET'], name='region and country',
+            url_path='regions/(?P<subregion_name>[^/.]+)/countries')
     def region_country(self, request, pk=None, subregion_name=None):
         countries = Country.objects.filter(subregion=subregion_name)
         serializer = CountryOptionSerializer(countries, many=True)
@@ -126,34 +127,40 @@ class LocationViewSet(ModelViewSet):
         serializer = StateOrDivisionSerializer(state_pages, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
-
     @action(detail=False, methods=['GET'], name='Region list', url_path='region_list')
     def region_list(self, request, pk=None):
         subregion = Country.objects.exclude(subregion__exact='').values('subregion').distinct().order_by('subregion')
         serializer = RegionSerializer(subregion, many=True)
         return Response(serializer.data)
 
-
-
     @action(detail=False, methods=['GET'], name='City min and max price finder ', url_path='cities/(?P<city_id>[^/.]+)')
     def city_min_max_prices(self, request, pk=None, city_id=None):
         city = get_object_or_404(City, pk=city_id)
         prices = city.get_min_and_max__price()
-        return Response({'prices':prices})
-
+        return Response({'prices': prices})
 
     # This action is only for finding city  id from restaurant id. (This is only for testing )
     @action(detail=False, methods=['GET'], name='city detail', url_path='restaurant_id/(?P<restaurant_id>[^/.]+)')
     def city_id_finder(self, request, pk=None, restaurant_id=None):
         restaurant = get_object_or_404(Restaurant, pk=restaurant_id)
         id = restaurant.city.id
-        city=City.objects.get(pk=id)
+        city = City.objects.get(pk=id)
         print(city.total_restaurants, city.total_foods)
         return Response(id)
-
 
     @action(detail=False, methods=['GET'], name='city detail', url_path='city_id/(?P<city_id>[^/.]+)')
     def city_detail(self, request, pk=None, city_id=None):
         city = get_object_or_404(City, pk=city_id)
-        print("name:",city.name,city.total_restaurants, city.total_foods)
+        print("name:", city.name, city.total_restaurants, city.total_foods)
         return Response("")
+
+    @action(detail=False, methods=['GET'], name='Total food and restaurant of a city',
+            url_path='states/(?P<state_name>[^/.]+)/cities/(?P<city_name>[^/.]+)/total_foods_restaurants')
+    def city_total_food_restaurant(self, request, pk=None, city_name=None, state_name=None):
+        city = get_object_or_404(City, name=city_name, state_or_division__name=state_name)
+        total_foods = city.total_foods
+        total_restaurant = city.total_restaurants
+        return Response({
+            'total_foods': total_foods,
+            'total_restaurant': total_restaurant
+        })

@@ -46,10 +46,13 @@ class Restaurant(BaseModel):
 
     def create_unique_slug(self, name, suffix=0):
         slug = slugify(name)
-        while Restaurant.objects.filter(slug=slug).exists():
-            suffix += 1
-            slug = f"{slug}-{suffix}"
-        return slug
+        if self.slug == slug:
+            return slug
+        else:
+            while Restaurant.objects.filter(slug=slug).exists():
+                suffix += 1
+                slug = f"{slug}-{suffix}"
+            return slug
 
     def get_min_price(self):
         return self.food_set.all().aggregate(Min('price'))['price__min']
