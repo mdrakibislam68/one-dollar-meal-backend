@@ -36,7 +36,7 @@ class LocationViewSet(ModelViewSet):
 
     def get_permissions(self):
         if self.action in ['country_list', 'country_detail', 'country_city', 'country_state', 'state_city',
-                           'state_list', 'region_list', 'city_list', 'rising_city_filter', 'popular_city_filter', 'subregion_city_filter', 'country_city_filter', 'state_city_filter', 'price_city_filter', 'Popular_city_order', 'rising_city_order', 'Most_Reviewed_city_order', 'city_min_max_prices', 'region_country' ]:
+                           'state_list', 'region_list', 'city_list', 'rising_city_filter', 'popular_city_filter', 'subregion_city_filter', 'country_city_filter', 'state_city_filter', 'price_city_filter', 'Popular_city_order', 'rising_city_order', 'Most_Reviewed_city_order', 'city_min_max_prices', 'region_country', 'city_total_food_restaurant', ]:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()
 
@@ -65,6 +65,7 @@ class LocationViewSet(ModelViewSet):
                 "rising_city_order": f"{request.build_absolute_uri()}city_list/?ordering=rising",
                 "Most_Reviewed_city_order": f"{request.build_absolute_uri()}city_list/?ordering=-total_rating",
                 "city_min_max_prices": f"{request.build_absolute_uri()}cities/<city_id>",
+                "city_total_food_restaurant": f"{request.build_absolute_uri()}cities/<city_id>/total_foods_restaurants",
             }
         ])
 
@@ -157,3 +158,16 @@ class LocationViewSet(ModelViewSet):
         city = get_object_or_404(City, pk=city_id)
         print("name:",city.name,city.total_restaurants, city.total_foods)
         return Response("")
+
+
+
+    @action(detail=False, methods=['GET'], name='Total food and restaurant of a city',
+            url_path='cities/(?P<city_id>[^/.]+)/total_foods_restaurants')
+    def city_total_food_restaurant(self, request, pk=None, city_id=None):
+        city = get_object_or_404(City, pk=city_id)
+        total_foods = city.total_foods
+        total_restaurant = city.total_restaurants
+        return Response({
+            'total_foods': total_foods,
+            'total_restaurant': total_restaurant
+        })
