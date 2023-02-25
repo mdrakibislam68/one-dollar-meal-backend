@@ -146,7 +146,8 @@ class City(models.Model):
         for restaurant in restaurants:
             if restaurant.food_set.all() is not None:
                 for food in restaurant.food_set.all():
-                    prices.append(food.price)
+                    if food.price is not None and food.status == 'published':
+                        prices.append(food.price)
             else:
                 return {"min_price": 0,
                         "max_price": 0
