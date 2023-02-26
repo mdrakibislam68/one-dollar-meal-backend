@@ -1,6 +1,5 @@
 from django.contrib import admin
 from django.forms import ModelForm
-
 from .models import Food, FavoriteFood, FoodCategory, QtyType, MealTimeType, FoodNutrition, FoodAttachment
 
 
@@ -16,15 +15,21 @@ class FoodForm(ModelForm):
         exclude = ('slug',)
 
 
+@admin.action(description='Mark selected food as published')
+def make_published(Food, request, queryset):
+    queryset.update(status='published')
+
+
 class FoodAdmin(admin.ModelAdmin):
-    list_display = ['name', 'price', 'restaurant', 'rating']
+    list_display = ['name', 'price', 'restaurant', 'rating', 'status']
+    list_filter = ['status']
     raw_id_fields = ('restaurant',)
     inlines = [FoodAttachmentInline]
     form = FoodForm
+    actions = [make_published]
 
 
 admin.site.register(Food, FoodAdmin)
-
 admin.site.register(FavoriteFood)
 admin.site.register(FoodCategory)
 admin.site.register(QtyType)

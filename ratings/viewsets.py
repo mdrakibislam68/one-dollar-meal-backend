@@ -112,8 +112,6 @@ class RatingViewSet(ModelViewSet):
             url_path='restaurant_ratings/(?P<restaurant_slug>[^/.]+)/create')
     def restaurant_rating_create(self, request, pk=None, restaurant_slug=None):
         restaurant = get_object_or_404(Restaurant, slug=restaurant_slug)
-        city = restaurant.city
-        country = city.country
         user = self.request.user
         if restaurant.restaurantrating_set.filter(user=user):
             raise ValidationError({"non_field_errors": ["You have already given a rating here"]})
@@ -121,9 +119,14 @@ class RatingViewSet(ModelViewSet):
             serializer = self.get_serializer(data=request.data)
             serializer.is_valid(raise_exception=True)
             serializer.save(restaurant=restaurant, user=user)
-            city.calculate_rating()
-            country.country_rating()
-            restaurant.calculate_rating()
+            try:
+                city = restaurant.city
+                country = city.country
+                city.calculate_rating()
+                country.country_rating()
+                restaurant.calculate_rating()
+            except:
+                pass
             return Response(serializer.data)
 
     @action(detail=False, methods=['POST'], name='Restaurant quick rating create',
