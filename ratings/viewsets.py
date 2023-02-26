@@ -1,11 +1,9 @@
-from rest_framework.permissions import AllowAny, IsAdminUser
-from rest_framework.viewsets import ModelViewSet
-from rest_framework.request import Request
 from rest_framework.decorators import action
-from rest_framework.generics import get_object_or_404
-from rest_framework.response import Response
-from rest_framework import status
 from rest_framework.exceptions import ValidationError
+from rest_framework.generics import get_object_or_404
+from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.response import Response
+from rest_framework.viewsets import ModelViewSet
 
 from foods.models import Food
 from locations.models import City, Country
@@ -83,6 +81,9 @@ class RatingViewSet(ModelViewSet):
             serializer.is_valid(raise_exception=True)
             serializer.save(food=food, user=user)
             food.calculate_rating()
+            food = get_object_or_404(Food, slug=food_slug)
+            ratings = food.foodrating_set.get(id=serializer.data['id'])
+            serializer = FoodRatingSerializer(ratings)
             return Response(serializer.data)
 
     @action(detail=False, methods=['POST'], name='Food Quick rating create',
@@ -124,6 +125,9 @@ class RatingViewSet(ModelViewSet):
             city.calculate_rating()
             country.country_rating()
             restaurant.calculate_rating()
+            restaurant = get_object_or_404(Restaurant, slug=restaurant_slug)
+            ratings = restaurant.restaurantrating_set.get(id=serializer.data['id'])
+            serializer = RestaurantRatingSerializer(ratings)
             return Response(serializer.data)
 
     @action(detail=False, methods=['POST'], name='Restaurant quick rating create',
