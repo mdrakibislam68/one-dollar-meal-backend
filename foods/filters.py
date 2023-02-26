@@ -15,7 +15,7 @@ class FoodFilter(filters.FilterSet):
                                           lookup_expr='payment_methods__in')
     restaurant_facility = filters.BaseInFilter(field_name='restaurant', label='Restaurant Facility', distinct=True,
                                                lookup_expr='features__in')
-
+    food_status = filters.BaseInFilter(field_name='status', label='Food Status')
     # parking_facility = filters.BaseInFilter(field_name='restaurant', label='Parking', lookup_expr='features__in')
     # internet_connection = filters.BaseInFilter(field_name='restaurant', label='Internet', lookup_expr='features__in')
     # emergency_exit = filters.BaseInFilter(field_name='restaurant', label='Emergency Exit', lookup_expr='features__in')

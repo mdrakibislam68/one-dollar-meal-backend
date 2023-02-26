@@ -243,7 +243,7 @@ class OwnerFoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'feature_image', 'name', 'slug', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
+            'id', 'feature_image', 'name', 'slug', 'status', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
             'making_time_type'
         )
 
