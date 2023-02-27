@@ -1,5 +1,5 @@
-from rest_framework import serializers
 from django.contrib.auth import get_user_model
+from rest_framework import serializers
 
 Account = get_user_model()
 from .models import FoodRating, RestaurantRating, RestaurantReviewReply, FoodReviewReply
@@ -33,7 +33,7 @@ class FoodRatingCreateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = FoodRating
-        fields = ('food_taste', 'item_quantity', 'packaging', 'value_for_money', 'comment')
+        fields = ('id', 'food_taste', 'item_quantity', 'packaging', 'value_for_money', 'comment')
 
     def validate(self, attrs):
         try:
@@ -68,7 +68,7 @@ class RestaurantRatingSerializer(serializers.ModelSerializer):
 class RestaurantRatingCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = RestaurantRating
-        fields = ('staff_behavior', 'food_test', 'hospitality', 'environment', 'comment')
+        fields = ('id', 'staff_behavior', 'food_test', 'hospitality', 'environment', 'comment')
 
     def validate(self, attrs):
         try:

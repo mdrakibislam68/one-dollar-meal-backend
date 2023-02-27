@@ -10,11 +10,18 @@ class RestaurantForm(ModelForm):
         exclude = ('slug',)
 
 
+@admin.action(description='Mark selected restaurant as published')
+def make_published(Restaurant, request, queryset):
+    queryset.update(is_approved=True)
+
+
 # Register your models here.
 class RestaurantAdmin(LeafletGeoAdmin):
     list_display = ['name', 'user', 'country', 'city', 'point', 'is_approved']
+    list_filter = ['is_approved']
     raw_id_fields = ('city', 'state', 'country', 'user')
     form = RestaurantForm
+    actions = [make_published]
 
 
 admin.site.register(Restaurant, RestaurantAdmin)
