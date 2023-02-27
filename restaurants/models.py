@@ -11,6 +11,15 @@ from utilities.base_models import BaseModel
 
 # Create your models here.
 class Restaurant(BaseModel):
+    WORKING_DAYS_OPTIONS = [
+        ('sunday', 'Sunday'),
+        ('monday', 'Monday'),
+        ('tuesday', 'Tuesday'),
+        ('wednesday', 'Wednesday'),
+        ('thursday', 'Thursday'),
+        ('friday', 'Friday'),
+        ('saturday', 'Saturday'),
+    ]
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     slug = models.SlugField(max_length=100, unique=True, null=True)
@@ -20,6 +29,8 @@ class Restaurant(BaseModel):
     website = models.URLField(blank=True)
     opening_time = models.TimeField(null=True, blank=True)
     closing_time = models.TimeField(null=True, blank=True)
+    opening_day = models.CharField(choices=WORKING_DAYS_OPTIONS, max_length=10, blank=True)
+    closing_day = models.CharField(choices=WORKING_DAYS_OPTIONS, max_length=10, blank=True)
     lng = models.FloatField(null=True, blank=True)
     lat = models.FloatField(null=True, blank=True)
     point = geoModels.PointField(null=True, blank=True)
@@ -85,6 +96,16 @@ class Restaurant(BaseModel):
             return self.restaurantrating_set.get(restaurant_id=self.id).rating
         except Exception:
             return 0
+
+    @staticmethod
+    def choices_option_list(arr):
+        option_list = []
+        for status in arr:
+            option_list.append({
+                'value': status[0],
+                'label': status[1]
+            })
+        return option_list
 
 
 class RestaurantFeature(models.Model):

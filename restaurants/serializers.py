@@ -51,8 +51,8 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
         model = Restaurant
         fields = (
             'id', 'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'state', 'city',
-            'opening_time',
-            'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
+            'opening_day', 'closing_day', 'opening_time', 'closing_time', 'lng', 'lat', 'image', 'features',
+            'food_categories', 'payment_methods'
         )
 
 
@@ -73,7 +73,7 @@ class RestaurantUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'name', 'description', 'address', 'phone', 'email', 'website', 'opening_time',
+            'name', 'description', 'address', 'phone', 'email', 'website', 'opening_day', 'closing_day', 'opening_time',
             'closing_time', 'lng', 'lat', 'city', 'country'
         )
 
@@ -92,8 +92,8 @@ class RestaurantSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'slug', 'min_price', 'max_price', 'description', 'address', 'phone', 'email', 'website', 'rating',
-            'country', 'city', 'user', 'favorite', 'opening_time',
+            'id', 'name', 'slug', 'min_price', 'max_price', 'description', 'address', 'phone', 'email', 'website',
+            'rating', 'country', 'city', 'user', 'favorite', 'opening_day', 'closing_day', 'opening_time',
             'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
 
@@ -243,8 +243,8 @@ class RestaurantQuickAddListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'slug', 'rating', 'image', 'address', 'city', 'state', 'country', 'opening_time',
-            'closing_time')
+            'id', 'name', 'slug', 'rating', 'image', 'address', 'city', 'state', 'country', 'opening_day',
+            'closing_day', 'opening_time', 'closing_time')
 
 
 class QuickRestaurantCreateSerializer(serializers.ModelSerializer):
