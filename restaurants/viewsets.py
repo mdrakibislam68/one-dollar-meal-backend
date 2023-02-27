@@ -94,12 +94,9 @@ class RestaurantViewSets(ModelViewSet):
     def update(self, request, *args, **kwargs):
         partial = kwargs.pop('partial', False)
         instance = self.get_object()
-        prev_city = instance.city
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
-        prev_city.on_update(instance.city)
-        instance.city.get_total_restaurant()
         if getattr(instance, '_prefetched_objects_cache', None):
             instance._prefetched_objects_cache = {}
         serializer = RestaurantSerializer(Restaurant.objects.get(id=instance.id), context={'request': request})
