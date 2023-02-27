@@ -23,6 +23,7 @@ class LocationViewSet(ModelViewSet):
     def get_queryset(self):
         if self.action == 'city_list':
             self.filterset_class = CityFilter
+            self.ordering_fields = None
             return City.objects.all().order_by('-total_restaurants')
         return Country.objects.all()
 

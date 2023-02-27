@@ -9,11 +9,14 @@ from .models import Blog
 class BlogForm(ModelForm):
     class Meta:
         model = Blog
-        exclude = ('slug', 'author')
+        exclude = ('slug',)
 
 
 class BlogAdmin(admin.ModelAdmin):
     form = BlogForm
+    list_display = ('title',)
+    search_fields = ('title',)
+    ordering = ('-pub_date',)
 
 
 admin.site.register(Blog, BlogAdmin)

@@ -18,6 +18,12 @@ class FoodForm(ModelForm):
 @admin.action(description='Mark selected food as published')
 def make_published(Food, request, queryset):
     queryset.update(status='published')
+    for food in queryset:
+        try:
+            food.restaurant.city.get_total_food()
+            food.restaurant.country.get_total_food()
+        except:
+            pass
 
 
 class FoodAdmin(admin.ModelAdmin):
@@ -27,6 +33,7 @@ class FoodAdmin(admin.ModelAdmin):
     inlines = [FoodAttachmentInline]
     form = FoodForm
     actions = [make_published]
+    search_fields = ('name',)
 
 
 admin.site.register(Food, FoodAdmin)

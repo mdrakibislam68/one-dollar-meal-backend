@@ -14,6 +14,13 @@ class RestaurantForm(ModelForm):
 def make_published(Restaurant, request, queryset):
     queryset.update(is_approved=True)
 
+    for restaurant in queryset:
+        try:
+            restaurant.city.get_total_restaurant()
+            restaurant.country.get_total_restaurant()
+        except:
+            pass
+
 
 # Register your models here.
 class RestaurantAdmin(LeafletGeoAdmin):
@@ -22,6 +29,7 @@ class RestaurantAdmin(LeafletGeoAdmin):
     raw_id_fields = ('city', 'state', 'country', 'user')
     form = RestaurantForm
     actions = [make_published]
+    search_fields = ('name',)
 
 
 admin.site.register(Restaurant, RestaurantAdmin)
