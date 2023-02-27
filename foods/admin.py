@@ -33,6 +33,7 @@ class FoodAdmin(admin.ModelAdmin):
     inlines = [FoodAttachmentInline]
     form = FoodForm
     actions = [make_published]
+    search_fields = ('name',)
 
 
 admin.site.register(Food, FoodAdmin)
