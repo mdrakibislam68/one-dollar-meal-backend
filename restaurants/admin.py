@@ -29,6 +29,7 @@ class RestaurantAdmin(LeafletGeoAdmin):
     raw_id_fields = ('city', 'state', 'country', 'user')
     form = RestaurantForm
     actions = [make_published]
+    search_fields = ('name',)
 
 
 admin.site.register(Restaurant, RestaurantAdmin)
