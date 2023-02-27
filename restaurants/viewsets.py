@@ -269,6 +269,10 @@ class RestaurantViewSets(ModelViewSet):
 
         return Response('ok', status=status.HTTP_201_CREATED)
 
+    @action(detail=False, methods=['GET'], name='Working Days List', url_path='working-days-list')
+    def working_days_list(self, request):
+        return Response(Restaurant.choices_option_list(Restaurant.WORKING_DAYS_OPTIONS))
+
 
 class RestaurantDraftViewSets(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
