@@ -36,18 +36,36 @@ class Food(BaseModel):
         return self.name
 
     def save(self, *args, **kwargs):
-        self.slug = self.create_unique_slug(self.name)
+        self.slug = self.create_unique_slug()
         super().save(*args, **kwargs)
 
-    def create_unique_slug(self, name, suffix=0):
-        slug = slugify(name)
+    def create_unique_slug(self):
+        suffix = 0
+        slug = slugify(self.name)
         if self.slug == slug:
             return slug
-        else:
-            while Food.objects.filter(slug=slug).exists():
-                suffix += 1
-                slug = f"{slug}-{suffix}"
+
+        try:
+            slug_arr = self.slug.split('-')
+            suffix = int(slug_arr[-1])
+            slug_arr.pop()
+            slug_arr_jon = '-'
+            suffix_less_slug = slug_arr_jon.join(slug_arr)
+            if suffix_less_slug == slug:
+                return self.slug
+        except:
+            pass
+
+        if not Food.objects.filter(slug=slug).exists():
             return slug
+        else:
+            while True:
+                suffix += 1
+                temp = f"{slug}-{suffix}"
+                if not Food.objects.filter(slug=temp).exists():
+                    slug = temp
+                    break
+        return slug
 
     def calculate_rating(self):
         list = []
