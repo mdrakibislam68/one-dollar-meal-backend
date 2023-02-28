@@ -3,6 +3,7 @@ import re
 import pandas as pd
 from django.contrib.gis.geos import Point
 from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework.exceptions import ValidationError
 from rest_framework import filters
 from rest_framework import status
 from rest_framework.decorators import action
@@ -290,10 +291,13 @@ class RestaurantViewSets(ModelViewSet):
             url_path='delete-restaurant')
     def restaurant_delete_request(self, request, slug=None):
         restaurant = get_object_or_404(Restaurant, slug=slug)
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save(restaurant=restaurant, user=request.user)
-        return Response(serializer.data)
+        if DeleteRestaurantDraft.objects.filter(restaurant_id=restaurant.id):
+            raise ValidationError({"non_field_errors": ["You have already given a request for delete"]})
+        else:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(restaurant=restaurant, user=request.user)
+            return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='Restaurant Delete List', url_path='owner-restaurant-delete-list')
     def owner_restaurant_delete_list(self, request):

@@ -3,10 +3,12 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 from rest_framework import status
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
+from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
-from rest_framework.generics import get_object_or_404
+
 from foods.filters import FoodFilter
 from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition, FoodAttachment, \
     FoodAndFoodNutrition, FoodDraft, DeleteFoodDraft
@@ -14,7 +16,8 @@ from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSe
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
     FoodNutritionSerializer, FoodDraftSerializer, FoodDraftListSerializer, FoodTastedUpdateSerializer, \
-    QuickAddFoodListSerializer, QuickFoodCreateSerializer, FoodDeleteRequestCreateSerializer, FoodDeleteRequestListSerializer
+    QuickAddFoodListSerializer, QuickFoodCreateSerializer, FoodDeleteRequestCreateSerializer, \
+    FoodDeleteRequestListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -220,10 +223,13 @@ class FoodsViewSet(ModelViewSet):
             url_path='delete-food')
     def food_delete_request(self, request, slug=None):
         food = get_object_or_404(Food, slug=slug)
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save(food=food, user=request.user)
-        return Response(serializer.data)
+        if DeleteFoodDraft.objects.filter(food_id=food.id):
+            raise ValidationError({"non_field_errors": ["You have already given a request for delete"]})
+        else:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(food=food, user=request.user)
+            return Response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='Food Delete List', url_path='owner-food-delete-list')
     def owner_food_delete_list(self, request):
