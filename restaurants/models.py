@@ -20,10 +20,15 @@ class Restaurant(BaseModel):
         ('friday', 'Friday'),
         ('saturday', 'Saturday'),
     ]
+    Food_STATUS_OPTIONS = [
+        ('pending', 'Pending'),
+        ('published', 'Published')
+    ]
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     slug = models.SlugField(max_length=100, unique=True, null=True)
     address = models.CharField(max_length=255)
+    status = models.CharField(choices=Food_STATUS_OPTIONS, max_length=15, default='pending')
     phone = models.CharField(max_length=20, blank=True)
     email = models.EmailField(blank=True)
     website = models.URLField(blank=True)
@@ -34,7 +39,6 @@ class Restaurant(BaseModel):
     lng = models.FloatField(null=True, blank=True)
     lat = models.FloatField(null=True, blank=True)
     point = geoModels.PointField(null=True, blank=True)
-    is_approved = models.BooleanField(default=False)
     rating = models.FloatField(default=0, null=True, blank=True)
     image = models.ImageField(upload_to='restaurant', null=True, blank=True)
     is_scraped = models.BooleanField(default=False)

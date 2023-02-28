@@ -59,10 +59,10 @@ class RestaurantViewSets(ModelViewSet):
 
     def get_queryset(self, **kwargs):
         if self.action in ['list', 'retrieve', 'quick_add_restaurant_list']:
-            return Restaurant.objects.filter(is_approved=True)
+            return Restaurant.objects.filter(status='published')
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
             user = self.request.user
-            return Restaurant.objects.filter(user=user, is_approved=True)
+            return Restaurant.objects.filter(user=user)
         elif self.action == 'favorite_restaurant_list':
             return Restaurant.objects.filter(favoriterestaurant__user_id=self.request.user.id)
         elif self.action == 'available_foods':
@@ -70,7 +70,7 @@ class RestaurantViewSets(ModelViewSet):
             self.search_fields = None
             self.filterset_class = None
             return Restaurant.objects.get(slug=self.kwargs['slug']).food_set.filter(status='published')
-        return Restaurant.objects.filter(is_approved=True)
+        return Restaurant.objects.filter(status='published')
 
     def get_permissions(self):
         if self.action in ['list', 'retrieve', 'restaurant_feature', 'restaurant_payment_method', 'available_foods',
@@ -114,6 +114,7 @@ class RestaurantViewSets(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Owner Restaurant list', url_path='owner-list')
     def owner_restaurant_list(self, request, *args, **kwargs):
+
         result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
@@ -184,7 +185,7 @@ class RestaurantViewSets(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Popular Restaurant List', url_path='popular-restaurant')
     def popular_restaurant(self, request):
-        queryset = Restaurant.objects.filter(is_approved=True).order_by('-rating')[0:7]
+        queryset = Restaurant.objects.filter(status='published').order_by('-rating')[0:7]
         serializer = PopularRestaurantSerializer(queryset, many=True, context={'request': request})
         return Response(serializer.data)
 

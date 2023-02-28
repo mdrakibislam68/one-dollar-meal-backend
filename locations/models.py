@@ -44,13 +44,13 @@ class Country(models.Model):
             print('No rating found')
 
     def get_total_restaurant(self):
-        restaurants = self.restaurant_set.filter(is_approved=True).count()
+        restaurants = self.restaurant_set.filter(status='published').count()
         self.total_restaurant = restaurants
         self.save()
 
     def get_total_food(self):
         foods = []
-        restaurants = self.restaurant_set.filter(is_approved=True)
+        restaurants = self.restaurant_set.filter(status='published')
         for restaurant in restaurants:
             food_per_restaurant = restaurant.food_set.filter(status='published').count()
             foods.append(food_per_restaurant)
@@ -118,7 +118,7 @@ class City(models.Model):
 
     def calculate_rating(self):
         all_ratings = []
-        restaurants = self.restaurant_set.filter(is_approved=True)
+        restaurants = self.restaurant_set.filter(status='published')
         for restaurant in restaurants:
             foods = restaurant.food_set.filter(status='published')
             for food in foods:
@@ -135,7 +135,7 @@ class City(models.Model):
             print('null value')
 
     def get_total_restaurant(self):
-        restaurants = self.restaurant_set.filter(is_approved=True).count()
+        restaurants = self.restaurant_set.filter(status='published').count()
         self.total_restaurants = restaurants
         self.save()
 
@@ -147,7 +147,7 @@ class City(models.Model):
 
     def get_total_food(self):
         foods = []
-        restaurants = self.restaurant_set.filter(is_approved=True)
+        restaurants = self.restaurant_set.filter(status='published')
         for restaurant in restaurants:
             food_per_restaurant = restaurant.food_set.filter(status='published').count()
             foods.append(food_per_restaurant)
