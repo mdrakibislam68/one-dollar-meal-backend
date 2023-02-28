@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType, FoodNutrition, \
-    FoodAndFoodNutrition, FoodAndMealTimeType, FoodDraft
+    FoodAndFoodNutrition, FoodAndMealTimeType, FoodDraft, DeleteFoodDraft
 from restaurants.models import Restaurant
 from restaurants.serializers import RestaurantInFoodListSerializer, RestaurantPaymentMethodSerializer
 
@@ -243,7 +243,8 @@ class OwnerFoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'feature_image', 'name', 'slug', 'status', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
+            'id', 'feature_image', 'name', 'slug', 'status', 'type', 'restaurant', 'created_at', 'qty', 'qty_type',
+            'making_time',
             'making_time_type'
         )
 
@@ -337,3 +338,9 @@ class FoodDraftListSerializer(serializers.ModelSerializer):
             'id', 'feature_image', 'name', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
             'making_time_type'
         )
+
+
+class FoodDeleteRequestCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DeleteFoodDraft
+        fields = ('id', 'delete_reason')

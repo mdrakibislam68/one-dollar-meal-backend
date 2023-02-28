@@ -267,3 +267,10 @@ class FoodAttachmentDraft(BaseModel):
 
     def __str__(self):
         return self.food.name
+
+
+class DeleteFoodDraft(BaseModel):
+    delete_reason = models.TextField()
+
+    food = models.ForeignKey('Food', on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)

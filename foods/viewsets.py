@@ -6,7 +6,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
-
+from rest_framework.generics import get_object_or_404
 from foods.filters import FoodFilter
 from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition, FoodAttachment, \
     FoodAndFoodNutrition, FoodDraft
@@ -14,7 +14,7 @@ from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSe
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
     FoodNutritionSerializer, FoodDraftSerializer, FoodDraftListSerializer, FoodTastedUpdateSerializer, \
-    QuickAddFoodListSerializer, QuickFoodCreateSerializer
+    QuickAddFoodListSerializer, QuickFoodCreateSerializer, FoodDeleteRequestCreateSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -44,6 +44,8 @@ class FoodsViewSet(ModelViewSet):
             return FoodAttachmentSerializer
         elif self.action == 'create_quick_food':
             return QuickFoodCreateSerializer
+        elif self.action == 'food_delete_request':
+            return FoodDeleteRequestCreateSerializer
         return EmptySerializer
 
     def get_permissions(self):
@@ -207,6 +209,15 @@ class FoodsViewSet(ModelViewSet):
         result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = QuickAddFoodListSerializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=True, methods=['POST'], name='Create Food Delete Request',
+            url_path='delete-food')
+    def food_delete_request(self, request, slug=None):
+        food = get_object_or_404(Food, slug=slug)
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(food=food, user=request.user)
+        return Response(serializer.data)
 
 
 class FoodsDraftViewSet(ModelViewSet):
