@@ -9,12 +9,12 @@ from rest_framework.viewsets import ModelViewSet
 from rest_framework.generics import get_object_or_404
 from foods.filters import FoodFilter
 from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition, FoodAttachment, \
-    FoodAndFoodNutrition, FoodDraft
+    FoodAndFoodNutrition, FoodDraft, DeleteFoodDraft
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
     FoodNutritionSerializer, FoodDraftSerializer, FoodDraftListSerializer, FoodTastedUpdateSerializer, \
-    QuickAddFoodListSerializer, QuickFoodCreateSerializer, FoodDeleteRequestCreateSerializer
+    QuickAddFoodListSerializer, QuickFoodCreateSerializer, FoodDeleteRequestCreateSerializer, FoodDeleteRequestListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -46,6 +46,8 @@ class FoodsViewSet(ModelViewSet):
             return QuickFoodCreateSerializer
         elif self.action == 'food_delete_request':
             return FoodDeleteRequestCreateSerializer
+        elif self.action == 'owner_food_delete_list':
+            return FoodDeleteRequestListSerializer
         return EmptySerializer
 
     def get_permissions(self):
@@ -67,6 +69,10 @@ class FoodsViewSet(ModelViewSet):
             return Food.objects.filter(favoritefood__user_id=self.request.user.id)
         elif self.action == 'get_tasted_foods':
             return Food.objects.filter(tastedfood__user_id=self.request.user.id)
+        elif self.action == 'owner_food_delete_list':
+            self.filterset_class = None
+            user = self.request.user
+            return DeleteFoodDraft.objects.filter(user=user)
 
     def destroy(self, request, *args, **kwargs):
         try:
@@ -218,6 +224,12 @@ class FoodsViewSet(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save(food=food, user=request.user)
         return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Food Delete List', url_path='owner-food-delete-list')
+    def owner_food_delete_list(self, request):
+        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        serializer = self.get_serializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
 
 
 class FoodsDraftViewSet(ModelViewSet):

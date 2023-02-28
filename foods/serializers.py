@@ -344,3 +344,11 @@ class FoodDeleteRequestCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = DeleteFoodDraft
         fields = ('id', 'delete_reason')
+
+
+class FoodDeleteRequestListSerializer(serializers.ModelSerializer):
+    food = OwnerFoodListSerializer()
+
+    class Meta:
+        model = DeleteFoodDraft
+        fields = ('id', 'food')
