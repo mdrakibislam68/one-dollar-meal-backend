@@ -101,6 +101,15 @@ class RestaurantSerializer(serializers.ModelSerializer):
         return obj.has_favorites(self.context['request'].user)
 
 
+class OwnerRestaurantListSerializer(serializers.ModelSerializer):
+    city = RestaurantCitySerializer()
+    country = RestaurantCountrySerializer()
+
+    class Meta:
+        model = Restaurant
+        fields = ('id', 'name', 'image', 'slug', 'status', 'address', 'country', 'city', 'phone', 'email', 'website')
+
+
 class RestaurantInFoodListSerializer(serializers.ModelSerializer):
     features = RestaurantFeatureSerializer(many=True)
     city = serializers.StringRelatedField()

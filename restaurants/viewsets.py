@@ -18,7 +18,7 @@ from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentM
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
     RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer, RestaurantsDraftSerializer, \
-    RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer, QuickRestaurantCreateSerializer
+    RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer, QuickRestaurantCreateSerializer, OwnerRestaurantListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -39,8 +39,10 @@ class RestaurantViewSets(ModelViewSet):
             return QuickRestaurantCreateSerializer
         elif self.action == 'list':
             return RestaurantShortSerializer
-        elif self.action in ['retrieve', 'owner_restaurant_list']:
+        elif self.action == 'retrieve':
             return RestaurantSerializer
+        elif self.action == 'owner_restaurant_list':
+            return OwnerRestaurantListSerializer
         elif self.action in ['update', 'owner_restaurant_detail']:
             return RestaurantUpdateSerializer
         elif self.action == 'create_restaurant_feature':
@@ -114,8 +116,8 @@ class RestaurantViewSets(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Owner Restaurant list', url_path='owner-list')
     def owner_restaurant_list(self, request, *args, **kwargs):
-
-        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        queryset = self.filter_queryset(self.get_queryset())
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
