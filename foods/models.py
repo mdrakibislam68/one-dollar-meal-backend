@@ -73,7 +73,6 @@ class Food(BaseModel):
         for rating in ratings:
             list.append(rating.ratings)
         list = [i for i in list if i is not None]
-        print(list)
         average_rating = int(sum(list)) / int(len(list))
         self.rating = average_rating
         self.save()
@@ -288,7 +287,7 @@ class FoodAttachmentDraft(BaseModel):
 
 
 class DeleteFoodDraft(BaseModel):
-    delete_reason = models.TextField()
+    delete_reason = models.TextField(blank=True)
 
     food = models.ForeignKey('Food', on_delete=models.CASCADE)
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)

@@ -192,7 +192,7 @@ class RestaurantDraft(BaseModel):
 
 
 class DeleteRestaurantDraft(BaseModel):
-    delete_reason = models.TextField()
+    delete_reason = models.TextField(blank=True)
 
     restaurant = models.ForeignKey('Restaurant', on_delete=models.CASCADE)
     user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)
