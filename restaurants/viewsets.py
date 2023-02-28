@@ -3,10 +3,10 @@ import re
 import pandas as pd
 from django.contrib.gis.geos import Point
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.exceptions import ValidationError
 from rest_framework import filters
 from rest_framework import status
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
@@ -16,7 +16,8 @@ from foods.models import FoodCategory
 from foods.serializers import ShortFoodListSerializer
 from locations.models import City
 from restaurants.filters import RestaurantFilter
-from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, RestaurantDraft, DeleteRestaurantDraft
+from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, RestaurantDraft, \
+    DeleteRestaurantDraft
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
     RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer, RestaurantsDraftSerializer, \
@@ -70,9 +71,15 @@ class RestaurantViewSets(ModelViewSet):
         if self.action in ['list', 'retrieve', 'quick_add_restaurant_list']:
             return Restaurant.objects.filter(status='published')
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
+            self.search_fields = ['name']
+            self.ordering_fields = (
+                'name', 'address', 'city__name', 'country__name')
             user = self.request.user
             return Restaurant.objects.filter(user=user)
         elif self.action == 'owner_restaurant_delete_list':
+            self.search_fields = ['restaurant__name']
+            self.ordering_fields = (
+                'restaurant__name', 'restaurant__address', 'restaurant__city__name', 'restaurant__country__name')
             self.filterset_class = None
             user = self.request.user
             return DeleteRestaurantDraft.objects.filter(user=user)
@@ -301,7 +308,8 @@ class RestaurantViewSets(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Restaurant Delete List', url_path='owner-restaurant-delete-list')
     def owner_restaurant_delete_list(self, request):
-        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        queryset = self.filter_queryset(self.get_queryset())
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 

@@ -67,12 +67,16 @@ class FoodsViewSet(ModelViewSet):
         elif self.action in ['retrieve', 'update', 'add_to_favorite']:
             return Food.objects.all()
         elif self.action == 'get_owner_food_list':
+            self.ordering_fields = ['name', 'created_at', 'qty', 'making_time']
+            self.search_fields = ['name']
             return Food.objects.filter(restaurant__user_id=self.request.user.id)
         elif self.action == 'get_wishlist_foods':
             return Food.objects.filter(favoritefood__user_id=self.request.user.id)
         elif self.action == 'get_tasted_foods':
             return Food.objects.filter(tastedfood__user_id=self.request.user.id)
         elif self.action == 'owner_food_delete_list':
+            self.ordering_fields = ['food__name', 'food__created_at', 'food__qty', 'food__making_time']
+            self.search_fields = ['food__name']
             self.filterset_class = None
             user = self.request.user
             return DeleteFoodDraft.objects.filter(user=user)
@@ -233,7 +237,8 @@ class FoodsViewSet(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Food Delete List', url_path='owner-food-delete-list')
     def owner_food_delete_list(self, request):
-        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        queryset = self.filter_queryset(self.get_queryset())
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
