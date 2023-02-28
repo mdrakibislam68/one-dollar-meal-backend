@@ -17,6 +17,7 @@ class FoodSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         exclude = ['rating']
+        read_only_fields = ['slug', 'status']
 
     def create(self, validated_data):
         meal_time_types = validated_data.pop('meal_time_types')
