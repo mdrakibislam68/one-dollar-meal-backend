@@ -15,12 +15,12 @@ from foods.models import FoodCategory
 from foods.serializers import ShortFoodListSerializer
 from locations.models import City
 from restaurants.filters import RestaurantFilter
-from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, RestaurantDraft
+from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, RestaurantDraft, DeleteRestaurantDraft
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
     RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer, RestaurantsDraftSerializer, \
     RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer, QuickRestaurantCreateSerializer, \
-    OwnerRestaurantListSerializer, RestaurantDeleteRequestCreateSerializer
+    OwnerRestaurantListSerializer, RestaurantDeleteRequestCreateSerializer, RestaurantDeleteRequestListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -45,6 +45,8 @@ class RestaurantViewSets(ModelViewSet):
             return RestaurantSerializer
         elif self.action == 'owner_restaurant_list':
             return OwnerRestaurantListSerializer
+        elif self.action == 'owner_restaurant_delete_list':
+            return RestaurantDeleteRequestListSerializer
         elif self.action in ['update', 'owner_restaurant_detail']:
             return RestaurantUpdateSerializer
         elif self.action == 'create_restaurant_feature':
@@ -69,6 +71,10 @@ class RestaurantViewSets(ModelViewSet):
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
             user = self.request.user
             return Restaurant.objects.filter(user=user)
+        elif self.action == 'owner_restaurant_delete_list':
+            self.filterset_class = None
+            user = self.request.user
+            return DeleteRestaurantDraft.objects.filter(user=user)
         elif self.action == 'favorite_restaurant_list':
             return Restaurant.objects.filter(favoriterestaurant__user_id=self.request.user.id)
         elif self.action == 'available_foods':
@@ -287,6 +293,12 @@ class RestaurantViewSets(ModelViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(restaurant=restaurant, user=request.user)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Restaurant Delete List', url_path='owner-restaurant-delete-list')
+    def owner_restaurant_delete_list(self, request):
+        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        serializer = self.get_serializer(result_page, many=True)
         return Response(serializer.data)
 
 
