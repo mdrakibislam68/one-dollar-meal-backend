@@ -299,7 +299,7 @@ class RestaurantViewSets(ModelViewSet):
     def owner_restaurant_delete_list(self, request):
         result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
         serializer = self.get_serializer(result_page, many=True)
-        return Response(serializer.data)
+        return self.custom_pagination.get_paginated_response(serializer.data)
 
 
 class RestaurantDraftViewSets(ModelViewSet):
