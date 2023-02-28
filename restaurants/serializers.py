@@ -4,7 +4,7 @@ from rest_framework import serializers
 from foods.models import FoodCategory
 from locations.models import City, Country
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant, \
-    RestaurantDraft
+    RestaurantDraft, DeleteRestaurantDraft
 
 Account = get_user_model()
 
@@ -264,3 +264,9 @@ class QuickRestaurantCreateSerializer(serializers.ModelSerializer):
         fields = (
             'id', 'name', 'slug', 'address', 'country', 'state', 'city', 'image'
         )
+
+
+class RestaurantDeleteRequestCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DeleteRestaurantDraft
+        fields = ('id', 'delete_reason')

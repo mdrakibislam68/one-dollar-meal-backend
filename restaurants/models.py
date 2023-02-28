@@ -171,3 +171,10 @@ class RestaurantDraft(BaseModel):
 
     def __str__(self):
         return self.name
+
+
+class DeleteRestaurantDraft(BaseModel):
+    delete_reason = models.TextField()
+
+    restaurant = models.ForeignKey('Restaurant', on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)

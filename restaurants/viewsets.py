@@ -6,11 +6,12 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 from rest_framework import status
 from rest_framework.decorators import action
+from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
-from foods.models import Food, FoodCategory
+from foods.models import FoodCategory
 from foods.serializers import ShortFoodListSerializer
 from locations.models import City
 from restaurants.filters import RestaurantFilter
@@ -18,7 +19,8 @@ from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentM
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
     RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer, RestaurantsDraftSerializer, \
-    RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer, QuickRestaurantCreateSerializer, OwnerRestaurantListSerializer
+    RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer, QuickRestaurantCreateSerializer, \
+    OwnerRestaurantListSerializer, RestaurantDeleteRequestCreateSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -57,6 +59,8 @@ class RestaurantViewSets(ModelViewSet):
             return ShortFoodListSerializer
         elif self.action == 'import_restaurant':
             return RestaurantsImportSerializer
+        elif self.action == 'restaurant_delete_request':
+            return RestaurantDeleteRequestCreateSerializer
         return RestaurantSerializer
 
     def get_queryset(self, **kwargs):
@@ -275,6 +279,15 @@ class RestaurantViewSets(ModelViewSet):
     @action(detail=False, methods=['GET'], name='Working Days List', url_path='working-days-list')
     def working_days_list(self, request):
         return Response(Restaurant.choices_option_list(Restaurant.WORKING_DAYS_OPTIONS))
+
+    @action(detail=True, methods=['POST'], name='Create Restaurant Delete Request',
+            url_path='delete-restaurant')
+    def restaurant_delete_request(self, request, slug=None):
+        restaurant = get_object_or_404(Restaurant, slug=slug)
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(restaurant=restaurant, user=request.user)
+        return Response(serializer.data)
 
 
 class RestaurantDraftViewSets(ModelViewSet):
