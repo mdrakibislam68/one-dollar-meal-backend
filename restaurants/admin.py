@@ -12,7 +12,7 @@ class RestaurantForm(ModelForm):
 
 @admin.action(description='Mark selected restaurant as published')
 def make_published(Restaurant, request, queryset):
-    queryset.update(is_approved=True)
+    queryset.update(status='published')
 
     for restaurant in queryset:
         try:
@@ -24,8 +24,8 @@ def make_published(Restaurant, request, queryset):
 
 # Register your models here.
 class RestaurantAdmin(LeafletGeoAdmin):
-    list_display = ['name', 'user', 'country', 'city', 'point', 'is_approved']
-    list_filter = ['is_approved']
+    list_display = ['name', 'user', 'country', 'city', 'point', 'status']
+    list_filter = ['status']
     raw_id_fields = ('city', 'state', 'country', 'user')
     form = RestaurantForm
     actions = [make_published]

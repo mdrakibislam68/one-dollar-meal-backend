@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
 from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType, FoodNutrition, \
-    FoodAndFoodNutrition, FoodAndMealTimeType, FoodDraft
+    FoodAndFoodNutrition, FoodAndMealTimeType, FoodDraft, DeleteFoodDraft
 from restaurants.models import Restaurant
 from restaurants.serializers import RestaurantInFoodListSerializer, RestaurantPaymentMethodSerializer
 
@@ -17,6 +17,7 @@ class FoodSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         exclude = ['rating']
+        read_only_fields = ['slug', 'status']
 
     def create(self, validated_data):
         meal_time_types = validated_data.pop('meal_time_types')
@@ -243,7 +244,8 @@ class OwnerFoodListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Food
         fields = (
-            'id', 'feature_image', 'name', 'slug', 'status', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
+            'id', 'feature_image', 'name', 'slug', 'status', 'type', 'restaurant', 'created_at', 'qty', 'qty_type',
+            'making_time',
             'making_time_type'
         )
 
@@ -337,3 +339,17 @@ class FoodDraftListSerializer(serializers.ModelSerializer):
             'id', 'feature_image', 'name', 'type', 'restaurant', 'created_at', 'qty', 'qty_type', 'making_time',
             'making_time_type'
         )
+
+
+class FoodDeleteRequestCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DeleteFoodDraft
+        fields = ('id', 'delete_reason')
+
+
+class FoodDeleteRequestListSerializer(serializers.ModelSerializer):
+    food = OwnerFoodListSerializer()
+
+    class Meta:
+        model = DeleteFoodDraft
+        fields = ('id', 'food')

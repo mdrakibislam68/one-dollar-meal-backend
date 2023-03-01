@@ -3,18 +3,21 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 from rest_framework import status
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
+from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
 from foods.filters import FoodFilter
 from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition, FoodAttachment, \
-    FoodAndFoodNutrition, FoodDraft
+    FoodAndFoodNutrition, FoodDraft, DeleteFoodDraft
 from foods.serializers import FoodSerializer, FoodCategorySerializer, FoodListSerializer, FoodAttachmentSerializer, \
     FoodDetailSerializer, ShortFoodListSerializer, FoodFavoriteUpdateSerializer, \
     PopularFoodListSerializer, MealTimeTypeSerializer, QtyTypeSerializer, OwnerFoodListSerializer, \
     FoodNutritionSerializer, FoodDraftSerializer, FoodDraftListSerializer, FoodTastedUpdateSerializer, \
-    QuickAddFoodListSerializer, QuickFoodCreateSerializer
+    QuickAddFoodListSerializer, QuickFoodCreateSerializer, FoodDeleteRequestCreateSerializer, \
+    FoodDeleteRequestListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -44,6 +47,10 @@ class FoodsViewSet(ModelViewSet):
             return FoodAttachmentSerializer
         elif self.action == 'create_quick_food':
             return QuickFoodCreateSerializer
+        elif self.action == 'food_delete_request':
+            return FoodDeleteRequestCreateSerializer
+        elif self.action == 'owner_food_delete_list':
+            return FoodDeleteRequestListSerializer
         return EmptySerializer
 
     def get_permissions(self):
@@ -60,11 +67,19 @@ class FoodsViewSet(ModelViewSet):
         elif self.action in ['retrieve', 'update', 'add_to_favorite']:
             return Food.objects.all()
         elif self.action == 'get_owner_food_list':
+            self.ordering_fields = ['name', 'created_at', 'qty', 'making_time']
+            self.search_fields = ['name']
             return Food.objects.filter(restaurant__user_id=self.request.user.id)
         elif self.action == 'get_wishlist_foods':
             return Food.objects.filter(favoritefood__user_id=self.request.user.id)
         elif self.action == 'get_tasted_foods':
             return Food.objects.filter(tastedfood__user_id=self.request.user.id)
+        elif self.action == 'owner_food_delete_list':
+            self.ordering_fields = ['food__name', 'food__created_at', 'food__qty', 'food__making_time']
+            self.search_fields = ['food__name']
+            self.filterset_class = None
+            user = self.request.user
+            return DeleteFoodDraft.objects.filter(user=user)
 
     def destroy(self, request, *args, **kwargs):
         try:
@@ -206,6 +221,25 @@ class FoodsViewSet(ModelViewSet):
         queryset = self.filter_queryset(self.get_queryset())
         result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = QuickAddFoodListSerializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=True, methods=['POST'], name='Create Food Delete Request',
+            url_path='delete-food')
+    def food_delete_request(self, request, slug=None):
+        food = get_object_or_404(Food, slug=slug)
+        if DeleteFoodDraft.objects.filter(food_id=food.id):
+            raise ValidationError({"non_field_errors": ["You have already given a request for delete"]})
+        else:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(food=food, user=request.user)
+            return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Food Delete List', url_path='owner-food-delete-list')
+    def owner_food_delete_list(self, request):
+        queryset = self.filter_queryset(self.get_queryset())
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
 

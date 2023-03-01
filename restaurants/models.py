@@ -20,10 +20,15 @@ class Restaurant(BaseModel):
         ('friday', 'Friday'),
         ('saturday', 'Saturday'),
     ]
+    Food_STATUS_OPTIONS = [
+        ('pending', 'Pending'),
+        ('published', 'Published')
+    ]
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     slug = models.SlugField(max_length=100, unique=True, null=True)
     address = models.CharField(max_length=255)
+    status = models.CharField(choices=Food_STATUS_OPTIONS, max_length=15, default='pending')
     phone = models.CharField(max_length=20, blank=True)
     email = models.EmailField(blank=True)
     website = models.URLField(blank=True)
@@ -34,7 +39,6 @@ class Restaurant(BaseModel):
     lng = models.FloatField(null=True, blank=True)
     lat = models.FloatField(null=True, blank=True)
     point = geoModels.PointField(null=True, blank=True)
-    is_approved = models.BooleanField(default=False)
     rating = models.FloatField(default=0, null=True, blank=True)
     image = models.ImageField(upload_to='restaurant', null=True, blank=True)
     is_scraped = models.BooleanField(default=False)
@@ -52,18 +56,36 @@ class Restaurant(BaseModel):
         return self.name
 
     def save(self, *args, **kwargs):
-        self.slug = self.create_unique_slug(self.name)
+        self.slug = self.create_unique_slug()
         super().save(*args, **kwargs)
 
-    def create_unique_slug(self, name, suffix=0):
-        slug = slugify(name)
+    def create_unique_slug(self):
+        suffix = 0
+        slug = slugify(self.name)
         if self.slug == slug:
             return slug
-        else:
-            while Restaurant.objects.filter(slug=slug).exists():
-                suffix += 1
-                slug = f"{slug}-{suffix}"
+
+        try:
+            slug_arr = self.slug.split('-')
+            suffix = int(slug_arr[-1])
+            slug_arr.pop()
+            slug_arr_jon = '-'
+            suffix_less_slug = slug_arr_jon.join(slug_arr)
+            if suffix_less_slug == slug:
+                return self.slug
+        except:
+            pass
+
+        if not Restaurant.objects.filter(slug=slug).exists():
             return slug
+        else:
+            while True:
+                suffix += 1
+                temp = f"{slug}-{suffix}"
+                if not Restaurant.objects.filter(slug=temp).exists():
+                    slug = temp
+                    break
+        return slug
 
     def get_min_price(self):
         return self.food_set.all().aggregate(Min('price'))['price__min']
@@ -167,3 +189,10 @@ class RestaurantDraft(BaseModel):
 
     def __str__(self):
         return self.name
+
+
+class DeleteRestaurantDraft(BaseModel):
+    delete_reason = models.TextField(blank=True)
+
+    restaurant = models.ForeignKey('Restaurant', on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)

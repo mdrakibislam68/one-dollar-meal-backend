@@ -4,7 +4,7 @@ from rest_framework import serializers
 from foods.models import FoodCategory
 from locations.models import City, Country
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant, \
-    RestaurantDraft
+    RestaurantDraft, DeleteRestaurantDraft
 
 Account = get_user_model()
 
@@ -99,6 +99,15 @@ class RestaurantSerializer(serializers.ModelSerializer):
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)
+
+
+class OwnerRestaurantListSerializer(serializers.ModelSerializer):
+    city = RestaurantCitySerializer()
+    country = RestaurantCountrySerializer()
+
+    class Meta:
+        model = Restaurant
+        fields = ('id', 'name', 'image', 'slug', 'status', 'address', 'country', 'city', 'phone', 'email', 'website')
 
 
 class RestaurantInFoodListSerializer(serializers.ModelSerializer):
@@ -255,3 +264,17 @@ class QuickRestaurantCreateSerializer(serializers.ModelSerializer):
         fields = (
             'id', 'name', 'slug', 'address', 'country', 'state', 'city', 'image'
         )
+
+
+class RestaurantDeleteRequestCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DeleteRestaurantDraft
+        fields = ('id', 'delete_reason')
+
+
+class RestaurantDeleteRequestListSerializer(serializers.ModelSerializer):
+    restaurant = OwnerRestaurantListSerializer()
+
+    class Meta:
+        model = DeleteRestaurantDraft
+        fields = ('id', 'restaurant')
