@@ -227,7 +227,7 @@ class AuthViewSets(InitialModelViewSet):
             url_path='public_single_user/wishlist_food/(?P<user_id>[^/.]+)')
     def user_public_wishlist_foods(self, request, pk=None, user_id=None):
         user = get_object_or_404(Account, pk=user_id)
-        queryset = Food.objects.filter(favoritefood__user_id=user_id, favoritefood__user__wishlist_public_visibility=True)
+        queryset = Food.objects.filter(favoritefood__user_id=user_id, favoritefood__user__wishlist_public_visibility=True, status='published')
         food_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = ShortFoodListSerializer(food_page, many=True, context={'request': request})
         return self.custom_pagination.get_paginated_response(serializer.data)
@@ -236,7 +236,7 @@ class AuthViewSets(InitialModelViewSet):
             url_path='public_single_user/tasted_food/(?P<user_id>[^/.]+)')
     def user_public_tasted_foods(self, request, pk=None, user_id=None):
         user = get_object_or_404(Account, pk=user_id)
-        queryset = Food.objects.filter(tastedfood__user_id=user_id, tastedfood__user__tasted_items_public_visibility=True)
+        queryset = Food.objects.filter(tastedfood__user_id=user_id, tastedfood__user__tasted_items_public_visibility=True, status='published')
         food_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = ShortFoodListSerializer(food_page, many=True, context={'request': request})
         return self.custom_pagination.get_paginated_response(serializer.data)
