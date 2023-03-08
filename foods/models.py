@@ -1,5 +1,8 @@
 from django.db import models
 from django.utils.text import slugify
+from PIL import Image
+import io
+import os
 
 # Create your models here.
 from utilities.base_models import BaseModel
@@ -37,7 +40,38 @@ class Food(BaseModel):
 
     def save(self, *args, **kwargs):
         self.slug = self.create_unique_slug()
+
+        # if self.feature_image:
+        #     super().save(*args, **kwargs)
+        #     # Open the uploaded image using Pillow
+        #     img = Image.open(self.feature_image.path)
+        #     # Create an in-memory stream
+        #     output = io.BytesIO()
+        #     if img.mode in ("RGBA", "P"):
+        #         # img = img.convert("RGB")
+        #         # img = img.resize((int(img.width * 0.5), int(img.height * 0.5)))
+        #         img.save(output, format='PNG', optimize=True, compress_level=9)
+        #         # Seek to the beginning of the stream
+        #         output.seek(0)
+        #         # Save the compressed image to the same file
+        #         with open(self.feature_image.path, 'wb') as f:
+        #             f.write(output.read())
+        #         # Call the parent save method again to update the object
+        #         super().save(*args, **kwargs)
+        #     else:
+        #         # Set the quality to 60%
+        #         img.save(output, format='JPEG', quality=60)
+        #         # Seek to the beginning of the stream
+        #         output.seek(0)
+        #         # Save the compressed image to the same file
+        #         with open(self.feature_image.path, 'wb') as f:
+        #             f.write(output.read())
+        #         # Call the parent save method again to update the object
+        #         super().save(*args, **kwargs)
+
         super().save(*args, **kwargs)
+
+
 
     def create_unique_slug(self):
         suffix = 0

@@ -8,6 +8,8 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
+from PIL import Image
+import io
 
 from foods.filters import FoodFilter
 from foods.models import Food, FoodCategory, MealTimeType, QtyType, FoodNutrition, FoodAttachment, \
@@ -81,6 +83,62 @@ class FoodsViewSet(ModelViewSet):
             user = self.request.user
             return DeleteFoodDraft.objects.filter(user=user)
 
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        self.perform_create(serializer)
+
+        instance = serializer.instance
+
+        # Compress the image if it exists
+        if instance.feature_image:
+            img = Image.open(instance.feature_image.path)
+            output = io.BytesIO()
+
+            if img.mode in ("RGBA", "P"):
+                img.save(output, format='PNG', optimize=True, compress_level=9)
+            else:
+                img.save(output, format='JPEG', quality=60)
+
+            output.seek(0)
+            with open(instance.feature_image.path, 'wb') as f:
+                f.write(output.read())
+                f.close()
+
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+
+    def update(self, request, *args, **kwargs):
+        partial = kwargs.pop('partial', False)
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=partial)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+
+        instance = serializer.instance
+
+        # Compress the image if it exists
+        if instance.feature_image:
+            img = Image.open(instance.feature_image.path)
+            output = io.BytesIO()
+
+            if img.mode in ("RGBA", "P"):
+                img.save(output, format='PNG', optimize=True, compress_level=9)
+            else:
+                img.save(output, format='JPEG', quality=60)
+
+            output.seek(0)
+            with open(instance.feature_image.path, 'wb') as f:
+                f.write(output.read())
+                f.close()
+
+        if getattr(instance, '_prefetched_objects_cache', None):
+            # If 'prefetch_related' has been applied to a queryset,
+            # we need to invalidate the prefetch cache on the instance.
+            instance._prefetched_objects_cache = {}
+
+        return Response(serializer.data)
+
     def destroy(self, request, *args, **kwargs):
         try:
             instance = self.get_object()
@@ -109,13 +167,36 @@ class FoodsViewSet(ModelViewSet):
             return Response({'message': 'New category created successfully!'}, status=status.HTTP_201_CREATED)
         return Response(serializer.errors)
 
+
     @action(detail=True, methods=['POST'], name='Add Food Attachment', url_path='add-food-attachment')
     def add_food_attachment(self, request, pk=None, slug=None):
         food = Food.objects.get(slug=slug)
         serializer = FoodAttachmentSerializer(data=request.data, context={'request': request, 'slug': slug})
+        # serializer.is_valid(raise_exception=True)
+        # serializer.save(food=food)
+        # return Response(serializer.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(food=food)
-        return Response(serializer.data)
+
+        instance = serializer.instance
+
+        # Compress the image if it exists
+        if instance.image:
+            img = Image.open(instance.image.path)
+            output = io.BytesIO()
+
+            if img.mode in ("RGBA", "P"):
+                img.save(output, format='PNG', optimize=True, compress_level=9)
+            else:
+                img.save(output, format='JPEG', quality=60)
+
+            output.seek(0)
+            with open(instance.image.path, 'wb') as f:
+                f.write(output.read())
+                f.close()
+
+        headers = self.get_success_headers(serializer.data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
     @action(detail=False, methods=['DELETE'], name='Delete Food Attachment',
             url_path='delete-food-attachment/(?P<attach_id>[^/.]+)')
