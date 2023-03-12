@@ -55,34 +55,6 @@ class Account(AbstractUser):
             "reviewed_restaurant": reviewed_restaurant,
         })
 
-    def save(self, *args, **kwargs):
-        if self.avatar:
-            super().save(*args, **kwargs)
-            # Open the uploaded image using Pillow
-            img = Image.open(self.avatar.path)
-            # Create an in-memory stream
-            output = io.BytesIO()
-            if img.mode in ("RGBA", "P"):
-                # img = img.convert("RGB")
-                # img = img.resize((int(img.width * 0.5), int(img.height * 0.5)))
-                img.save(output, format='PNG', optimize=True, compress_level=9)
-                # Seek to the beginning of the stream
-                output.seek(0)
-                # Save the compressed image to the same file
-                with open(self.avatar.path, 'wb') as f:
-                    f.write(output.read())
-                # Call the parent save method again to update the object
-                super().save(*args, **kwargs)
-            else:
-                # Set the quality to 60%
-                img.save(output, format='JPEG', quality=60)
-                # Seek to the beginning of the stream
-                output.seek(0)
-                # Save the compressed image to the same file
-                with open(self.avatar.path, 'wb') as f:
-                    f.write(output.read())
-                # Call the parent save method again to update the object
-                super().save(*args, **kwargs)
 
     def __str__(self):
         return self.email
