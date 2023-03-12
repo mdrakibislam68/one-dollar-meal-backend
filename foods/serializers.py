@@ -1,5 +1,9 @@
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import InMemoryUploadedFile
 from rest_framework import serializers
+from PIL import Image
+import io
+from rest_framework.exceptions import ValidationError
 
 from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType, FoodNutrition, \
     FoodAndFoodNutrition, FoodAndMealTimeType, FoodDraft, DeleteFoodDraft
@@ -18,6 +22,45 @@ class FoodSerializer(serializers.ModelSerializer):
         model = Food
         exclude = ['rating']
         read_only_fields = ['slug', 'status']
+
+    def validate_feature_image(self, value):
+        """
+        Compresses the image and returns a new InMemoryUploadedFile object
+        """
+
+        if value:
+
+            if value.size >= 4194304:
+                raise ValidationError("File size too big!")
+            else:
+                img = Image.open(value)
+                output = io.BytesIO()
+
+                if img.mode in ("RGBA", "P"):
+                    img.save(output, format='PNG', optimize=True, compress_level=9)
+                else:
+                    img.save(output, format='JPEG', quality=60)
+                output.seek(0)
+
+                if img.mode in ("RGBA", "P"):
+                    compressed_image_file = InMemoryUploadedFile(
+                        output,
+                        'ImageField',
+                        value.name,
+                        'image/PNG',
+                        output.tell(),
+                        None
+                    )
+                else:
+                    compressed_image_file = InMemoryUploadedFile(
+                        output,
+                        'ImageField',
+                        value.name,
+                        'image/jpeg',
+                        output.tell(),
+                        None
+                    )
+                return compressed_image_file
 
     def create(self, validated_data):
         meal_time_types = validated_data.pop('meal_time_types')
@@ -76,6 +119,47 @@ class FoodAttachmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = FoodAttachment
         fields = ['id', 'food', 'image']
+
+
+    def validate_image(self, value):
+        """
+        Compresses the image and returns a new InMemoryUploadedFile object
+        """
+
+        if value:
+
+            if value.size >= 4194304:
+                raise ValidationError("File size too big!")
+            else:
+                img = Image.open(value)
+                output = io.BytesIO()
+
+                if img.mode in ("RGBA", "P"):
+                    img.save(output, format='PNG', optimize=True, compress_level=9)
+                else:
+                    img.save(output, format='JPEG', quality=60)
+                output.seek(0)
+
+                if img.mode in ("RGBA", "P"):
+                    compressed_image_file = InMemoryUploadedFile(
+                        output,
+                        'ImageField',
+                        value.name,
+                        'image/PNG',
+                        output.tell(),
+                        None
+                    )
+                else:
+                    compressed_image_file = InMemoryUploadedFile(
+                        output,
+                        'ImageField',
+                        value.name,
+                        'image/jpeg',
+                        output.tell(),
+                        None
+                    )
+                return compressed_image_file
+
 
     def validate(self, attrs):
         slug = self.context.get("slug")
