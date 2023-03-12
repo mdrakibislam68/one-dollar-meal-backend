@@ -1,5 +1,8 @@
 from django.db import models
 from django.utils.text import slugify
+from PIL import Image
+import io
+import os
 
 # Create your models here.
 from utilities.base_models import BaseModel
@@ -36,18 +39,67 @@ class Food(BaseModel):
         return self.name
 
     def save(self, *args, **kwargs):
-        self.slug = self.create_unique_slug(self.name)
+        self.slug = self.create_unique_slug()
+
+        # if self.feature_image:
+        #     super().save(*args, **kwargs)
+        #     # Open the uploaded image using Pillow
+        #     img = Image.open(self.feature_image.path)
+        #     # Create an in-memory stream
+        #     output = io.BytesIO()
+        #     if img.mode in ("RGBA", "P"):
+        #         # img = img.convert("RGB")
+        #         # img = img.resize((int(img.width * 0.5), int(img.height * 0.5)))
+        #         img.save(output, format='PNG', optimize=True, compress_level=9)
+        #         # Seek to the beginning of the stream
+        #         output.seek(0)
+        #         # Save the compressed image to the same file
+        #         with open(self.feature_image.path, 'wb') as f:
+        #             f.write(output.read())
+        #         # Call the parent save method again to update the object
+        #         super().save(*args, **kwargs)
+        #     else:
+        #         # Set the quality to 60%
+        #         img.save(output, format='JPEG', quality=60)
+        #         # Seek to the beginning of the stream
+        #         output.seek(0)
+        #         # Save the compressed image to the same file
+        #         with open(self.feature_image.path, 'wb') as f:
+        #             f.write(output.read())
+        #         # Call the parent save method again to update the object
+        #         super().save(*args, **kwargs)
+
         super().save(*args, **kwargs)
 
-    def create_unique_slug(self, name, suffix=0):
-        slug = slugify(name)
+
+
+    def create_unique_slug(self):
+        suffix = 0
+        slug = slugify(self.name)
         if self.slug == slug:
             return slug
-        else:
-            while Food.objects.filter(slug=slug).exists():
-                suffix += 1
-                slug = f"{slug}-{suffix}"
+
+        try:
+            slug_arr = self.slug.split('-')
+            suffix = int(slug_arr[-1])
+            slug_arr.pop()
+            slug_arr_jon = '-'
+            suffix_less_slug = slug_arr_jon.join(slug_arr)
+            if suffix_less_slug == slug:
+                return self.slug
+        except:
+            pass
+
+        if not Food.objects.filter(slug=slug).exists():
             return slug
+        else:
+            while True:
+                suffix += 1
+                temp = f"{slug}-{suffix}"
+                if not Food.objects.filter(slug=temp).exists():
+                    slug = temp
+                    break
+        return slug
 
     def calculate_rating(self):
         list = []
@@ -55,7 +107,6 @@ class Food(BaseModel):
         for rating in ratings:
             list.append(rating.ratings)
         list = [i for i in list if i is not None]
-        print(list)
         average_rating = int(sum(list)) / int(len(list))
         self.rating = average_rating
         self.save()
@@ -267,3 +318,10 @@ class FoodAttachmentDraft(BaseModel):
 
     def __str__(self):
         return self.food.name
+
+
+class DeleteFoodDraft(BaseModel):
+    delete_reason = models.TextField(blank=True)
+
+    food = models.ForeignKey('Food', on_delete=models.CASCADE)
+    user = models.ForeignKey('authentication.Account', on_delete=models.CASCADE)

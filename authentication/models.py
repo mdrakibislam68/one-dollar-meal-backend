@@ -6,6 +6,9 @@ from foods.models import Food
 from restaurants.models import Restaurant
 from .managers import AccountManager
 
+from PIL import Image
+import io
+
 
 # Create your models here.
 class Account(AbstractUser):
@@ -26,7 +29,8 @@ class Account(AbstractUser):
     has_restaurants = models.BooleanField(default=False)
     address = models.CharField(max_length=100, null=True)
     about = models.TextField(blank=True)
-
+    wishlist_public_visibility = models.BooleanField(default=True)
+    tasted_items_public_visibility = models.BooleanField(default=True)
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = []
 
@@ -50,6 +54,7 @@ class Account(AbstractUser):
             "reviewed_foods": reviewed_foods,
             "reviewed_restaurant": reviewed_restaurant,
         })
+
 
     def __str__(self):
         return self.email

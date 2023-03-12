@@ -10,6 +10,10 @@ from utilities.token_generator import (account_active_token_generator,
 from django.contrib.auth.password_validation import validate_password
 
 from django.contrib.auth import get_user_model
+from PIL import Image
+import io
+from rest_framework.exceptions import ValidationError
+from django.core.files.uploadedfile import InMemoryUploadedFile
 
 Account = get_user_model()
 
@@ -82,7 +86,47 @@ class ProfileInfoSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Account
-        fields = ('email', 'first_name', 'last_name', 'country', 'state' , 'city', 'gender', 'address' , 'about' , 'avatar')
+        fields = ('email', 'first_name', 'last_name', 'country', 'state', 'city', 'gender', 'address', 'about', 'avatar',
+                  'wishlist_public_visibility', 'tasted_items_public_visibility')
+
+    def validate_avatar(self, value):
+        """
+        Compresses the image and returns a new InMemoryUploadedFile object
+        """
+
+        if value:
+
+            if value.size >= 4194304:
+                raise ValidationError("File size too big!")
+            else:
+                img = Image.open(value)
+                output = io.BytesIO()
+
+                if img.mode in ("RGBA", "P"):
+                    img.save(output, format='PNG', optimize=True, compress_level=9)
+                else:
+                    img.save(output, format='JPEG', quality=60)
+                output.seek(0)
+
+                if img.mode in ("RGBA", "P"):
+                    compressed_image_file = InMemoryUploadedFile(
+                        output,
+                        'ImageField',
+                        value.name,
+                        'image/PNG',
+                        output.tell(),
+                        None
+                    )
+                else:
+                    compressed_image_file = InMemoryUploadedFile(
+                        output,
+                        'ImageField',
+                        value.name,
+                        'image/jpeg',
+                        output.tell(),
+                        None
+                    )
+                return compressed_image_file
 
     def update(self, instance, validated_data):
         user = Account.objects.get(id=instance.id)
@@ -106,6 +150,10 @@ class ProfileInfoSerializer(serializers.ModelSerializer):
             user.address = validated_data.get('address')
         if validated_data.get('about') is not None:
             user.about = validated_data.get('about')
+        if validated_data.get('wishlist_public_visibility') is not None:
+            user.wishlist_public_visibility = validated_data.get('wishlist_public_visibility')
+        if validated_data.get('tasted_items_public_visibility') is not None:
+            user.tasted_items_public_visibility = validated_data.get('tasted_items_public_visibility')
         # if validated_data.get('password') and validated_data.get('new_password') is not None:
         #     if not validated_data.get('password') == validated_data.get('new_password'):
         #         raise serializers.ValidationError({
@@ -120,6 +168,45 @@ class profile_avatarSerializer(serializers.ModelSerializer):
     class Meta:
         model = Account
         fields = ('avatar',)
+
+    def validate_avatar(self, value):
+        """
+        Compresses the image and returns a new InMemoryUploadedFile object
+        """
+
+        if value:
+
+            if value.size >= 4194304:
+                raise ValidationError("File size too big!")
+            else:
+                img = Image.open(value)
+                output = io.BytesIO()
+
+                if img.mode in ("RGBA", "P"):
+                    img.save(output, format='PNG', optimize=True, compress_level=9)
+                else:
+                    img.save(output, format='JPEG', quality=60)
+                output.seek(0)
+
+                if img.mode in ("RGBA", "P"):
+                    compressed_image_file = InMemoryUploadedFile(
+                        output,
+                        'ImageField',
+                        value.name,
+                        'image/PNG',
+                        output.tell(),
+                        None
+                    )
+                else:
+                    compressed_image_file = InMemoryUploadedFile(
+                        output,
+                        'ImageField',
+                        value.name,
+                        'image/jpeg',
+                        output.tell(),
+                        None
+                    )
+                return compressed_image_file
 
     def get_avatar(self, instance):
         request = self.context['request']

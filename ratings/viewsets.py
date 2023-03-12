@@ -84,6 +84,11 @@ class RatingViewSet(ModelViewSet):
             food = get_object_or_404(Food, slug=food_slug)
             ratings = food.foodrating_set.get(id=serializer.data['id'])
             serializer = FoodRatingSerializer(ratings)
+            try:
+                city = food.restaurant.city
+                city.calculate_rating()
+            except:
+                pass
             return Response(serializer.data)
 
     @action(detail=False, methods=['POST'], name='Food Quick rating create',
@@ -126,7 +131,7 @@ class RatingViewSet(ModelViewSet):
             try:
                 city = restaurant.city
                 country = city.country
-                city.calculate_rating()
+                # city.calculate_rating()
                 country.country_rating()
                 restaurant.calculate_rating()
             except:

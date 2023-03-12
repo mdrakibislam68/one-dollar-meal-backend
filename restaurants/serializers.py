@@ -4,9 +4,14 @@ from rest_framework import serializers
 from foods.models import FoodCategory
 from locations.models import City, Country
 from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, FavoriteRestaurant, \
-    RestaurantDraft
+    RestaurantDraft, DeleteRestaurantDraft
 
 Account = get_user_model()
+
+from PIL import Image
+import io
+from rest_framework.exceptions import ValidationError
+from django.core.files.uploadedfile import InMemoryUploadedFile
 
 
 # RestaurantFeature
@@ -51,9 +56,48 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
         model = Restaurant
         fields = (
             'id', 'name', 'description', 'address', 'phone', 'email', 'website', 'country', 'state', 'city',
-            'opening_time',
-            'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
+            'opening_day', 'closing_day', 'opening_time', 'closing_time', 'lng', 'lat', 'image', 'features',
+            'food_categories', 'payment_methods'
         )
+
+    def validate_image(self, value):
+        """
+        Compresses the image and returns a new InMemoryUploadedFile object
+        """
+
+        if value:
+
+            if value.size >= 4194304:
+                raise ValidationError("File size too big!")
+            else:
+                img = Image.open(value)
+                output = io.BytesIO()
+
+                if img.mode in ("RGBA", "P"):
+                    img.save(output, format='PNG', optimize=True, compress_level=9)
+                else:
+                    img.save(output, format='JPEG', quality=60)
+                output.seek(0)
+
+                if img.mode in ("RGBA", "P"):
+                    compressed_image_file = InMemoryUploadedFile(
+                        output,
+                        'ImageField',
+                        value.name,
+                        'image/PNG',
+                        output.tell(),
+                        None
+                    )
+                else:
+                    compressed_image_file = InMemoryUploadedFile(
+                        output,
+                        'ImageField',
+                        value.name,
+                        'image/jpeg',
+                        output.tell(),
+                        None
+                    )
+                return compressed_image_file
 
 
 class RestaurantCitySerializer(serializers.ModelSerializer):
@@ -73,7 +117,7 @@ class RestaurantUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'name', 'description', 'address', 'phone', 'email', 'website', 'opening_time',
+            'name', 'description', 'address', 'phone', 'email', 'website', 'opening_day', 'closing_day', 'opening_time',
             'closing_time', 'lng', 'lat', 'city', 'country'
         )
 
@@ -92,13 +136,22 @@ class RestaurantSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'slug', 'min_price', 'max_price', 'description', 'address', 'phone', 'email', 'website', 'rating',
-            'country', 'city', 'user', 'favorite', 'opening_time',
+            'id', 'name', 'slug', 'min_price', 'max_price', 'description', 'address', 'phone', 'email', 'website',
+            'rating', 'country', 'city', 'user', 'favorite', 'opening_day', 'closing_day', 'opening_time',
             'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
         )
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)
+
+
+class OwnerRestaurantListSerializer(serializers.ModelSerializer):
+    city = RestaurantCitySerializer()
+    country = RestaurantCountrySerializer()
+
+    class Meta:
+        model = Restaurant
+        fields = ('id', 'name', 'image', 'slug', 'status', 'address', 'country', 'city', 'phone', 'email', 'website')
 
 
 class RestaurantInFoodListSerializer(serializers.ModelSerializer):
@@ -243,8 +296,8 @@ class RestaurantQuickAddListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'slug', 'rating', 'image', 'address', 'city', 'state', 'country', 'opening_time',
-            'closing_time')
+            'id', 'name', 'slug', 'rating', 'image', 'address', 'city', 'state', 'country', 'opening_day',
+            'closing_day', 'opening_time', 'closing_time')
 
 
 class QuickRestaurantCreateSerializer(serializers.ModelSerializer):
@@ -255,3 +308,17 @@ class QuickRestaurantCreateSerializer(serializers.ModelSerializer):
         fields = (
             'id', 'name', 'slug', 'address', 'country', 'state', 'city', 'image'
         )
+
+
+class RestaurantDeleteRequestCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = DeleteRestaurantDraft
+        fields = ('id', 'delete_reason')
+
+
+class RestaurantDeleteRequestListSerializer(serializers.ModelSerializer):
+    restaurant = OwnerRestaurantListSerializer()
+
+    class Meta:
+        model = DeleteRestaurantDraft
+        fields = ('id', 'restaurant')

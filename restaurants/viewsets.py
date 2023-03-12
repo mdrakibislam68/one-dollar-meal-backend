@@ -6,19 +6,26 @@ from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 from rest_framework import status
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
+from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
-from foods.models import Food, FoodCategory
+from PIL import Image
+import io
+
+from foods.models import FoodCategory
 from foods.serializers import ShortFoodListSerializer
 from locations.models import City
 from restaurants.filters import RestaurantFilter
-from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, RestaurantDraft
+from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentMethod, RestaurantDraft, \
+    DeleteRestaurantDraft
 from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerializer, RestaurantFeatureSerializer, \
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
     RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer, RestaurantsDraftSerializer, \
-    RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer, QuickRestaurantCreateSerializer
+    RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer, QuickRestaurantCreateSerializer, \
+    OwnerRestaurantListSerializer, RestaurantDeleteRequestCreateSerializer, RestaurantDeleteRequestListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -39,8 +46,12 @@ class RestaurantViewSets(ModelViewSet):
             return QuickRestaurantCreateSerializer
         elif self.action == 'list':
             return RestaurantShortSerializer
-        elif self.action in ['retrieve', 'owner_restaurant_list']:
+        elif self.action == 'retrieve':
             return RestaurantSerializer
+        elif self.action == 'owner_restaurant_list':
+            return OwnerRestaurantListSerializer
+        elif self.action == 'owner_restaurant_delete_list':
+            return RestaurantDeleteRequestListSerializer
         elif self.action in ['update', 'owner_restaurant_detail']:
             return RestaurantUpdateSerializer
         elif self.action == 'create_restaurant_feature':
@@ -55,14 +66,26 @@ class RestaurantViewSets(ModelViewSet):
             return ShortFoodListSerializer
         elif self.action == 'import_restaurant':
             return RestaurantsImportSerializer
+        elif self.action == 'restaurant_delete_request':
+            return RestaurantDeleteRequestCreateSerializer
         return RestaurantSerializer
 
     def get_queryset(self, **kwargs):
         if self.action in ['list', 'retrieve', 'quick_add_restaurant_list']:
-            return Restaurant.objects.filter(is_approved=True)
+            return Restaurant.objects.filter(status='published')
         elif self.action in ['owner_restaurant_list', 'owner_restaurant_detail']:
+            self.search_fields = ['name']
+            self.ordering_fields = (
+                'name', 'address', 'city__name', 'country__name')
             user = self.request.user
-            return Restaurant.objects.filter(user=user, is_approved=True)
+            return Restaurant.objects.filter(user=user)
+        elif self.action == 'owner_restaurant_delete_list':
+            self.search_fields = ['restaurant__name']
+            self.ordering_fields = (
+                'restaurant__name', 'restaurant__address', 'restaurant__city__name', 'restaurant__country__name')
+            self.filterset_class = None
+            user = self.request.user
+            return DeleteRestaurantDraft.objects.filter(user=user)
         elif self.action == 'favorite_restaurant_list':
             return Restaurant.objects.filter(favoriterestaurant__user_id=self.request.user.id)
         elif self.action == 'available_foods':
@@ -70,7 +93,7 @@ class RestaurantViewSets(ModelViewSet):
             self.search_fields = None
             self.filterset_class = None
             return Restaurant.objects.get(slug=self.kwargs['slug']).food_set.filter(status='published')
-        return Restaurant.objects.filter(is_approved=True)
+        return Restaurant.objects.filter(status='published')
 
     def get_permissions(self):
         if self.action in ['list', 'retrieve', 'restaurant_feature', 'restaurant_payment_method', 'available_foods',
@@ -97,6 +120,7 @@ class RestaurantViewSets(ModelViewSet):
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
+        instance = serializer.instance
         if getattr(instance, '_prefetched_objects_cache', None):
             instance._prefetched_objects_cache = {}
         serializer = RestaurantSerializer(Restaurant.objects.get(id=instance.id), context={'request': request})
@@ -114,7 +138,8 @@ class RestaurantViewSets(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Owner Restaurant list', url_path='owner-list')
     def owner_restaurant_list(self, request, *args, **kwargs):
-        result_page = self.custom_pagination.paginate_queryset(self.get_queryset(), request)
+        queryset = self.filter_queryset(self.get_queryset())
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
@@ -184,7 +209,7 @@ class RestaurantViewSets(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Popular Restaurant List', url_path='popular-restaurant')
     def popular_restaurant(self, request):
-        queryset = Restaurant.objects.filter(is_approved=True).order_by('-rating')[0:7]
+        queryset = Restaurant.objects.filter(status='published').order_by('-rating')[0:7]
         serializer = PopularRestaurantSerializer(queryset, many=True, context={'request': request})
         return Response(serializer.data)
 
@@ -268,6 +293,29 @@ class RestaurantViewSets(ModelViewSet):
                             pass
 
         return Response('ok', status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=['GET'], name='Working Days List', url_path='working-days-list')
+    def working_days_list(self, request):
+        return Response(Restaurant.choices_option_list(Restaurant.WORKING_DAYS_OPTIONS))
+
+    @action(detail=True, methods=['POST'], name='Create Restaurant Delete Request',
+            url_path='delete-restaurant')
+    def restaurant_delete_request(self, request, slug=None):
+        restaurant = get_object_or_404(Restaurant, slug=slug)
+        if DeleteRestaurantDraft.objects.filter(restaurant_id=restaurant.id):
+            raise ValidationError({"non_field_errors": ["You have already given a request for delete"]})
+        else:
+            serializer = self.get_serializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            serializer.save(restaurant=restaurant, user=request.user)
+            return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Restaurant Delete List', url_path='owner-restaurant-delete-list')
+    def owner_restaurant_delete_list(self, request):
+        queryset = self.filter_queryset(self.get_queryset())
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = self.get_serializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
 
 
 class RestaurantDraftViewSets(ModelViewSet):

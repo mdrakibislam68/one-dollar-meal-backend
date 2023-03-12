@@ -20,17 +20,37 @@ class Blog(BaseModel):
     keywords = models.CharField(max_length=220)
     meta_description = models.TextField()
 
-
     def __str__(self):
         return self.title
 
     def save(self, *args, **kwargs):
-        self.slug = self.create_unique_slug(self.title)
+        self.slug = self.create_unique_slug()
         super(Blog, self).save(*args, **kwargs)
 
-    def create_unique_slug(self, title, suffix=0):
-        original_slug = slug = slugify(title)
-        while Blog.objects.filter(slug=slug).exists():
-            suffix += 1
-            slug = f"{original_slug}-{suffix}"
+    def create_unique_slug(self):
+        suffix = 0
+        slug = slugify(self.title)
+        if self.slug == slug:
+            return slug
+
+        try:
+            slug_arr = self.slug.split('-')
+            suffix = int(slug_arr[-1])
+            slug_arr.pop()
+            slug_arr_jon = '-'
+            suffix_less_slug = slug_arr_jon.join(slug_arr)
+            if suffix_less_slug == slug:
+                return self.slug
+        except:
+            pass
+
+        if not Blog.objects.filter(slug=slug).exists():
+            return slug
+        else:
+            while True:
+                suffix += 1
+                temp = f"{slug}-{suffix}"
+                if not Blog.objects.filter(slug=temp).exists():
+                    slug = temp
+                    break
         return slug
