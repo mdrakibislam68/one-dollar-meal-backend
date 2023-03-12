@@ -8,6 +8,11 @@ from restaurants.models import Restaurant, RestaurantFeature, RestaurantPaymentM
 
 Account = get_user_model()
 
+from PIL import Image
+import io
+from rest_framework.exceptions import ValidationError
+from django.core.files.uploadedfile import InMemoryUploadedFile
+
 
 # RestaurantFeature
 class RestaurantFeatureSerializer(serializers.ModelSerializer):
@@ -54,6 +59,45 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
             'opening_day', 'closing_day', 'opening_time', 'closing_time', 'lng', 'lat', 'image', 'features',
             'food_categories', 'payment_methods'
         )
+
+    def validate_image(self, value):
+        """
+        Compresses the image and returns a new InMemoryUploadedFile object
+        """
+
+        if value:
+
+            if value.size >= 4194304:
+                raise ValidationError("File size too big!")
+            else:
+                img = Image.open(value)
+                output = io.BytesIO()
+
+                if img.mode in ("RGBA", "P"):
+                    img.save(output, format='PNG', optimize=True, compress_level=9)
+                else:
+                    img.save(output, format='JPEG', quality=60)
+                output.seek(0)
+
+                if img.mode in ("RGBA", "P"):
+                    compressed_image_file = InMemoryUploadedFile(
+                        output,
+                        'ImageField',
+                        value.name,
+                        'image/PNG',
+                        output.tell(),
+                        None
+                    )
+                else:
+                    compressed_image_file = InMemoryUploadedFile(
+                        output,
+                        'ImageField',
+                        value.name,
+                        'image/jpeg',
+                        output.tell(),
+                        None
+                    )
+                return compressed_image_file
 
 
 class RestaurantCitySerializer(serializers.ModelSerializer):

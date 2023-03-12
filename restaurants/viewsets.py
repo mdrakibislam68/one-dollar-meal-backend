@@ -107,23 +107,6 @@ class RestaurantViewSets(ModelViewSet):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         serializer.save(user=request.user)
-
-        # Compress the image if it exists
-        instance = serializer.instance
-        if instance.image:
-            img = Image.open(instance.image.path)
-            output = io.BytesIO()
-
-            if img.mode in ("RGBA", "P"):
-                img.save(output, format='PNG', optimize=True, compress_level=9)
-            else:
-                img.save(output, format='JPEG', quality=60)
-
-            output.seek(0)
-            with open(instance.image.path, 'wb') as f:
-                f.write(output.read())
-                f.close()
-
         headers = self.get_success_headers(serializer.data)
         created_restaurant = Restaurant.objects.get(id=serializer.data.get('id'))
         created_restaurant.country.get_total_restaurant()
@@ -137,24 +120,7 @@ class RestaurantViewSets(ModelViewSet):
         serializer = self.get_serializer(instance, data=request.data, partial=partial)
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
-
         instance = serializer.instance
-
-        # Compress the image if it exists
-        if instance.image:
-            img = Image.open(instance.image.path)
-            output = io.BytesIO()
-
-            if img.mode in ("RGBA", "P"):
-                img.save(output, format='PNG', optimize=True, compress_level=9)
-            else:
-                img.save(output, format='JPEG', quality=60)
-
-            output.seek(0)
-            with open(instance.image.path, 'wb') as f:
-                f.write(output.read())
-                f.close()
-
         if getattr(instance, '_prefetched_objects_cache', None):
             instance._prefetched_objects_cache = {}
         serializer = RestaurantSerializer(Restaurant.objects.get(id=instance.id), context={'request': request})
