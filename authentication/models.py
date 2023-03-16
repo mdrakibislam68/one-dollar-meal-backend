@@ -43,11 +43,16 @@ class Account(AbstractUser):
             for restaurant in submitted_restaurants:
                 submitted_foods.append(restaurant.food_set.all().count())
         submitted_foods = sum(submitted_foods)
-        reviewed_foods = Food.objects.filter(restaurant__user_id= self.id).distinct().count()
+        reviewed_foods = Food.objects.filter(foodrating__user_id= self.id).distinct().count()
         reviewed_restaurant = Restaurant.objects.filter(restaurantrating__user_id=self.id).distinct().count()
+        try:
+            avatar = self.avatar.url
+        except:
+            avatar = None
+
         return ({
             "name": f"{self.first_name} {self.last_name}" ,
-            "avatar": self.avatar.url,
+            "avatar": avatar,
             "address": self.address,
             "submitted_restaurants": submitted_restaurants.count(),
             "submitted_foods": submitted_foods,
