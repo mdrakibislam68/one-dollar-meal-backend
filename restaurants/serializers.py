@@ -111,6 +111,11 @@ class RestaurantCountrySerializer(serializers.ModelSerializer):
         model = Country
         fields = ('id', 'name')
 
+class RestaurantStateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Country
+        fields = ('id', 'name')
+
 
 # RestaurantUpdate
 class RestaurantUpdateSerializer(serializers.ModelSerializer):
@@ -129,16 +134,18 @@ class RestaurantSerializer(serializers.ModelSerializer):
     food_categories = FoodCategoriesSerializer(many=True)
     city = RestaurantCitySerializer()
     country = RestaurantCountrySerializer()
+    state = RestaurantStateSerializer()
     favorite = serializers.SerializerMethodField()
     min_price = serializers.ReadOnlyField(source='get_min_price')
     max_price = serializers.ReadOnlyField(source='get_max_price')
+    rating_count = serializers.ReadOnlyField(source='restaurantrating_set.count')
 
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'slug', 'min_price', 'max_price', 'description', 'address', 'phone', 'email', 'website',
+            'id', 'name', 'slug', 'min_price', 'max_price', 'description', 'address', 'state', 'phone', 'email', 'website',
             'rating', 'country', 'city', 'user', 'favorite', 'opening_day', 'closing_day', 'opening_time',
-            'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods'
+            'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods', 'rating_count'
         )
 
     def get_favorite(self, obj):
