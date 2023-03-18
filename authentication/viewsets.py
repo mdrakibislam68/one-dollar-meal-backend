@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.hashers import make_password
+from django.core.mail import send_mail
 from django.db.models import Count
 from django.shortcuts import get_object_or_404
 from django.utils.encoding import force_bytes, force_text
@@ -248,3 +249,14 @@ class AuthViewSets(InitialModelViewSet):
         ).order_by('-total_rating')[:50]
         serializers = FeaturedContributorsSerializer(contributors, many=True)
         return Response(serializers.data)
+
+    # test mail
+    @action(detail=False, methods=['POST'], name='Test Mail', url_path='test_mail')
+    def test_mail(self, request):
+        send_mail(
+            'Subject here',
+            'Here is the message.',
+            'from@noshquad.com',
+            ['ahadlifes@gmail.com'],
+        )
+        return Response({'message': 'ok'}, status=status.HTTP_200_OK)

@@ -24,7 +24,8 @@ class Blog(BaseModel):
         return self.title
 
     def save(self, *args, **kwargs):
-        self.slug = self.create_unique_slug()
+        if self.slug is None:
+            self.slug = self.create_unique_slug()
         super(Blog, self).save(*args, **kwargs)
 
     def create_unique_slug(self):
@@ -46,11 +47,10 @@ class Blog(BaseModel):
 
         if not Blog.objects.filter(slug=slug).exists():
             return slug
-        else:
-            while True:
-                suffix += 1
-                temp = f"{slug}-{suffix}"
-                if not Blog.objects.filter(slug=temp).exists():
-                    slug = temp
-                    break
+        while True:
+            suffix += 1
+            temp = f"{slug}-{suffix}"
+            if not Blog.objects.filter(slug=temp).exists():
+                slug = temp
+                break
         return slug
