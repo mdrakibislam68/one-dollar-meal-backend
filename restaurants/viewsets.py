@@ -35,7 +35,7 @@ class RestaurantViewSets(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
     filter_backends = (DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter)
     filterset_class = RestaurantFilter
-    ordering_fields = ('rating',)
+    ordering_fields = ('rating', 'updated_at')
     lookup_field = 'slug'
     search_fields = ['country__name', 'city__name', 'name']
 

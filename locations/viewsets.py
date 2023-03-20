@@ -13,7 +13,7 @@ from foods.models import Food
 from locations.filters import CityFilter
 from locations.models import Country, StateOrDivision, City
 from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer, RegionSerializer, \
-    CityOptionSerializer, StateOrDivisionOptionSerializer, CountryOptionSerializer
+    CityOptionSerializer, StateOrDivisionOptionSerializer, CountryOptionSerializer, CityWithRestaurantSerializer
 from restaurants.models import Restaurant
 from utilities.paginations import StandardResultsSetPagination
 
@@ -21,7 +21,7 @@ from utilities.paginations import StandardResultsSetPagination
 class LocationViewSet(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    ordering_fields = ['total_rating', 'popular', 'rising', ]
+    ordering_fields = ['total_rating', 'popular', 'rising', 'updated_at', ]
     filterset_class = None
 
     def get_queryset(self):
@@ -176,10 +176,9 @@ class LocationViewSet(ModelViewSet):
 
     @action(detail=False, methods=['get'], url_path='cities-with-restaurants')
     def cities_with_restaurants(self, request):
-        cities = City.objects.annotate(num_restaurants=Count('restaurant', filter=Q(restaurant__status='published')))
-        cities = cities.filter(num_restaurants__gt=0)
+        cities = City.objects.annotate(num_restaurants=Count('restaurant', filter=Q(restaurant__status='published'))).filter(num_restaurants__gt=0)
         city_pages = self.custom_pagination.paginate_queryset(cities, request)
-        serializer = CitySerializer(city_pages, many=True)
+        serializer = CityWithRestaurantSerializer(city_pages, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
 
     @action(detail=False, methods=['get'], name='City Country total Foods and Restaurants',

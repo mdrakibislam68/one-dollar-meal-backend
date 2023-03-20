@@ -2,6 +2,8 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.response import Response
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters
 
 from utilities.paginations import StandardResultsSetPagination
 from .models import Blog
@@ -11,6 +13,8 @@ from .serializers import BlogSerializer, BlogCreateSerializer
 class BlogViewset(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
     pagination_class = StandardResultsSetPagination
+    filter_backends = (DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter)
+    ordering_fields = ('updated_at',)
     lookup_field = 'slug'
     http_method_names = ['get']
 

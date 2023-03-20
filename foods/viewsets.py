@@ -32,7 +32,7 @@ class FoodsViewSet(ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = FoodFilter
     lookup_field = 'slug'
-    ordering_fields = ['rating', 'price']
+    ordering_fields = ['rating', 'price', 'updated_at']
     search_fields = ['name', 'foodandmealtimetype__mealtimetype__name', 'restaurant__country__name',
                      'restaurant__city__name']
 

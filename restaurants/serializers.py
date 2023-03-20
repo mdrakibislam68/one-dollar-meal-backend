@@ -188,7 +188,7 @@ class RestaurantShortSerializer(serializers.ModelSerializer):
         model = Restaurant
         fields = (
             'id', 'name', 'slug', 'min_price', 'max_price', 'favorite', 'rating', 'image', 'country', 'state', 'city',
-            'food_categories', 'payment_methods')
+            'food_categories', 'payment_methods', 'updated_at')
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)

@@ -179,7 +179,7 @@ class FoodListSerializer(serializers.ModelSerializer):
         fields = (
             'id', 'name', 'slug', 'rating', 'price', 'favorite', 'feature_image', 'making_time', 'making_time_type',
             'qty',
-            'qty_type', 'description', 'restaurant_info')
+            'qty_type', 'description', 'restaurant_info', 'updated_at')
 
     def get_favorite(self, obj):
         return obj.has_favorite(self.context['request'].user)
