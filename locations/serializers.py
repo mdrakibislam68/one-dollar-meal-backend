@@ -49,6 +49,14 @@ class CitySerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 
+class CityWithRestaurantSerializer(serializers.ModelSerializer):
+    state_or_division = StateOrDivisionShortSerializer()
+
+    class Meta:
+        model = City
+        fields = ('id', 'name', 'state_or_division', 'updated_at')
+
+
 class CityOptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = City
