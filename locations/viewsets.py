@@ -43,7 +43,7 @@ class LocationViewSet(ModelViewSet):
                            'state_list', 'region_list', 'city_list', 'rising_city_filter', 'popular_city_filter',
                            'subregion_city_filter', 'country_city_filter', 'state_city_filter', 'price_city_filter',
                            'Popular_city_order', 'rising_city_order', 'Most_Reviewed_city_order', 'city_min_max_prices',
-                           'region_country', 'city_total_food_restaurant', ]:
+                           'region_country', 'city_total_food_restaurant', 'cities_with_restaurants', ]:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()
 
