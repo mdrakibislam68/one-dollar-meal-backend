@@ -12,6 +12,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import get_user_model
 from PIL import Image
 import io
+import os
 from rest_framework.exceptions import ValidationError
 from django.core.files.uploadedfile import InMemoryUploadedFile
 
@@ -100,6 +101,27 @@ class ProfileInfoSerializer(serializers.ModelSerializer):
                 raise ValidationError("File size too big!")
             else:
                 img = Image.open(value)
+
+                # Image watermark
+                width, height = img.size
+
+                # calculating logo size based on the main image
+                logo_width = (60 / 100) * width
+                logo_height = logo_width / 1.96
+
+                logo_path = os.path.join(os.path.dirname(__file__), 'logo.png')
+                img_logo = Image.open(logo_path)
+
+                img_logo = img_logo.resize(
+                    (int(logo_width), int(logo_height))
+                )
+
+                # Calculating the coordinates to center the logo
+                x = int((width - logo_width) // 2)
+                y = int((height - logo_height) // 2)
+
+                img.paste(img_logo, (x, y), img_logo)
+
                 output = io.BytesIO()
 
                 if img.mode in ("RGBA", "P"):
@@ -180,6 +202,27 @@ class profile_avatarSerializer(serializers.ModelSerializer):
                 raise ValidationError("File size too big!")
             else:
                 img = Image.open(value)
+
+                # Image watermark
+                width, height = img.size
+
+                # calculating logo size based on the main image
+                logo_width = (60 / 100) * width
+                logo_height = logo_width / 1.96
+
+                logo_path = os.path.join(os.path.dirname(__file__), 'logo.png')
+                img_logo = Image.open(logo_path)
+
+                img_logo = img_logo.resize(
+                    (int(logo_width), int(logo_height))
+                )
+
+                # Calculating the coordinates to center the logo
+                x = int((width - logo_width) // 2)
+                y = int((height - logo_height) // 2)
+
+                img.paste(img_logo, (x, y), img_logo)
+
                 output = io.BytesIO()
 
                 if img.mode in ("RGBA", "P"):
