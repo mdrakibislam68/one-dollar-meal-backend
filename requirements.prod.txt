@@ -18,3 +18,4 @@ django-cloudinary-storage==0.3.0
 django-leaflet==0.28.3
 pandas==1.5.3
 django-tinymce==3.4.0
+django-ses==3.2.2

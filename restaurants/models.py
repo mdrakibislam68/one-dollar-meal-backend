@@ -1,4 +1,5 @@
 from django.contrib.gis.db import models as geoModels
+from django.contrib.gis.geos import Point
 from django.db import models
 from django.db.models import Max, Min
 from django.utils.text import slugify
@@ -57,6 +58,8 @@ class Restaurant(BaseModel):
 
     def save(self, *args, **kwargs):
         self.slug = self.create_unique_slug()
+        if self.lng and self.lat:
+            self.point = Point(float(self.lng), float(self.lat))
         super().save(*args, **kwargs)
 
     def create_unique_slug(self):

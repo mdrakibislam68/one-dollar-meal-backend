@@ -36,6 +36,8 @@ env = environ.Env(
     FRONT_END_URL=(str, ''),
     BACKEND_URL=(str, ''),
     PRODUCTION=(bool, False),
+    AWS_ACCESS_KEY_ID=(str, ''),
+    AWS_SECRET_ACCESS_KEY=(str, ''),
 )
 
 PRODUCTION = env('PRODUCTION')
@@ -268,3 +270,8 @@ if PRODUCTION:
     }
 
     DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+
+
+# AWS
+AWS_ACCESS_KEY_ID = env('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = env('AWS_SECRET_ACCESS_KEY')
