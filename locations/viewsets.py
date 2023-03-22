@@ -34,9 +34,7 @@ class LocationViewSet(ModelViewSet):
             self.ordering_fields = ['updated_at', ]
             return City.objects.annotate(num_restaurants=Count('restaurant', filter=Q(restaurant__status='published'))).filter(
                 num_restaurants__gt=0).all()
-        if self.action == '':
-            return City.objects.all()
-        return Country.objects.all()
+        return City.objects.all() if self.action == '' else Country.objects.all()
 
     def get_serializer_class(self):
         return CountrySerializer
