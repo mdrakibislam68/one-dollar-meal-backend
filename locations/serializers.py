@@ -18,7 +18,7 @@ class StateOrDivisionShortSerializer(serializers.ModelSerializer):
 class CountrySerializer(serializers.ModelSerializer):
     class Meta:
         model = Country
-        fields = '__all__'
+        fields = ('id', 'name',)
 
 
 class CountryOptionSerializer(serializers.ModelSerializer):
