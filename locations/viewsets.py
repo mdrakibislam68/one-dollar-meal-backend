@@ -16,10 +16,12 @@ from locations.serializers import CountrySerializer, CitySerializer, StateOrDivi
     CityOptionSerializer, StateOrDivisionOptionSerializer, CountryOptionSerializer, CityWithRestaurantSerializer
 from restaurants.models import Restaurant
 from utilities.paginations import StandardResultsSetPagination
+from utilities.paginations import CityResultsSetPagination
 
 
 class LocationViewSet(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
+    city_pagination = CityResultsSetPagination()
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     ordering_fields = ['total_rating', 'popular', 'rising', 'updated_at', ]
     filterset_class = None
@@ -91,9 +93,9 @@ class LocationViewSet(ModelViewSet):
     @action(detail=False, methods=['GET'], name='city list', url_path='city_list', )
     def city_list(self, request, pk=None):
         filter_queryset = self.filter_queryset(self.get_queryset())
-        city_pages = self.custom_pagination.paginate_queryset(filter_queryset, request)
+        city_pages = self.city_pagination.paginate_queryset(filter_queryset, request)
         serializer = CitySerializer(city_pages, many=True)
-        return self.custom_pagination.get_paginated_response(serializer.data)
+        return self.city_pagination.get_paginated_response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='country detail', url_path='country_list/(?P<country_id>[^/.]+)')
     def country_detail(self, request, pk=None, country_id=None):
