@@ -46,7 +46,8 @@ class CitySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = City
-        fields = '__all__'
+        fields = ('id', 'name', 'state_or_division', 'popular', 'rising', 'rating', 'country', 'pricing', 'total_foods',
+                  'total_restaurants', 'image')
 
 
 class CityWithRestaurantSerializer(serializers.ModelSerializer):
