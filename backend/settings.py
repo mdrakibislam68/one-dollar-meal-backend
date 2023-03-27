@@ -54,9 +54,18 @@ SECRET_KEY = env('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env('DEBUG')
 
-ALLOWED_HOSTS = ['*']
-CORS_ALLOW_ALL_ORIGINS = True
-CORS_ORIGIN_ALLOW_ALL = True
+ALLOWED_HOSTS = ['localhost', 'api.noshquad.com']
+
+if PRODUCTION:
+    CORS_ALLOWED_ORIGINS = [
+        "https://noshquad.com",
+        "https://www.noshquad.com",
+    ]
+else:
+    CORS_ALLOWED_ORIGINS = [
+        "http://localhost:3000",
+        "http://localhost:8000",
+    ]
 
 # Application definition
 INSTALLED_APPS = [
