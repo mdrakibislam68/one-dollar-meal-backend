@@ -1,7 +1,6 @@
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from rest_framework.test import APIRequestFactory
 from rest_framework.viewsets import ModelViewSet
 
 from blogs.viewsets import BlogViewset
@@ -26,10 +25,8 @@ class SSRPageViewSet(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Home Page', url_path='feed')
     def home_page_data(self, request):
-        factory = APIRequestFactory()
-        city_request = factory.get('/city_list/', {'page': '1', 'page_size': '12'})
-        city_list = LocationViewSet.as_view({'get': 'city_list'})(city_request).data
 
+        city_list = LocationViewSet.as_view({'get': 'city_list'})(request._request).data
         meal_time_type_list = FoodsViewSet.as_view({'get': 'get_meal_time_type'})(request._request).data
         popular_foods_list = FoodsViewSet.as_view({'get': 'popular_foods'})(request._request).data
         popular_restaurant = RestaurantViewSets.as_view({'get': 'popular_restaurant'})(request._request).data
