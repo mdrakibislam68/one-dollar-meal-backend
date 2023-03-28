@@ -89,7 +89,7 @@ class City(models.Model):
     country = models.ForeignKey(Country, on_delete=models.CASCADE)
     state_or_division = models.ForeignKey(StateOrDivision, on_delete=models.CASCADE, blank=True, null=True)
     total_restaurants = models.PositiveIntegerField(default=0)
-    total_foods = models.PositiveIntegerField(default=0)
+    total_foods = models.PositiveIntegerField(default=0, db_index=True)
     lng = models.CharField(max_length=50, blank=True, null=True)
     lat = models.CharField(max_length=50, blank=True, null=True)
     point = geoModels.PointField(blank=True, null=True)

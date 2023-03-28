@@ -30,7 +30,7 @@ class LocationViewSet(ModelViewSet):
         if self.action == 'city_list':
             self.filterset_class = CityFilter
             self.ordering_fields = None
-            return City.objects.all().order_by('-total_restaurants')
+            return City.objects.all().order_by('-total_foods')
         if self.action == 'cities_with_restaurants':
             self.filter_backends = [filters.OrderingFilter]
             self.ordering_fields = ['updated_at', ]
