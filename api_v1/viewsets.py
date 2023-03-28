@@ -25,16 +25,16 @@ class SSRPageViewSet(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Home Page', url_path='feed')
     def home_page_data(self, request):
-
         city_list = LocationViewSet.as_view({'get': 'city_list'})(request._request).data
         meal_time_type_list = FoodsViewSet.as_view({'get': 'get_meal_time_type'})(request._request).data
         popular_foods_list = FoodsViewSet.as_view({'get': 'popular_foods'})(request._request).data
         popular_restaurant = RestaurantViewSets.as_view({'get': 'popular_restaurant'})(request._request).data
-        blogs = BlogViewset.as_view({'get': 'list'})(request._request).data
+        blogs = BlogViewset.as_view({'get': 'home_page_blog'})(request._request).data
 
-        return Response({'city_list': city_list,
-                         'meal_time_type_list': meal_time_type_list,
-                         'popular_foods_list': popular_foods_list,
-                         'popular_restaurant': popular_restaurant,
-                         'blogs': blogs
-                         })
+        return Response({
+            'city_list': city_list,
+            'meal_time_type_list': meal_time_type_list,
+            'popular_foods_list': popular_foods_list,
+            'popular_restaurant': popular_restaurant,
+            'blogs': blogs
+        })

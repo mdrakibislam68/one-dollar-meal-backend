@@ -40,7 +40,7 @@ class Restaurant(BaseModel):
     lng = models.FloatField(null=True, blank=True)
     lat = models.FloatField(null=True, blank=True)
     point = geoModels.PointField(null=True, blank=True)
-    rating = models.FloatField(default=0, null=True, blank=True)
+    rating = models.FloatField(default=0, null=True, blank=True, db_index=True)
     image = models.ImageField(upload_to='restaurant', null=True, blank=True)
     is_scraped = models.BooleanField(default=False)
     scraped_url = models.URLField(null=True, blank=True)
