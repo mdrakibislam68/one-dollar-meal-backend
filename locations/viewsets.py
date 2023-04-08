@@ -25,8 +25,12 @@ class LocationViewSet(ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     ordering_fields = ['total_rating', 'popular', 'rising', 'updated_at', ]
     filterset_class = None
+    search_fields = None
 
     def get_queryset(self):
+        if self.action == 'country_list':
+            self.search_fields = ['name']
+            return Country.objects.all()
         if self.action == 'city_list':
             self.filterset_class = CityFilter
             self.ordering_fields = None
@@ -85,7 +89,7 @@ class LocationViewSet(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='country list', url_path='country_list')
     def country_list(self, request, pk=None):
-        countries = Country.objects.all()
+        countries = self.filter_queryset(self.get_queryset())
         country_pages = self.custom_pagination.paginate_queryset(countries, request)
         serializer = self.get_serializer(country_pages, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
