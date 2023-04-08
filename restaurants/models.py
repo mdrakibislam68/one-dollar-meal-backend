@@ -1,4 +1,5 @@
 from django.contrib.gis.db import models as geoModels
+from django.contrib.gis.geos import Point
 from django.db import models
 from django.db.models import Max, Min
 from django.utils.text import slugify
@@ -39,7 +40,7 @@ class Restaurant(BaseModel):
     lng = models.FloatField(null=True, blank=True)
     lat = models.FloatField(null=True, blank=True)
     point = geoModels.PointField(null=True, blank=True)
-    rating = models.FloatField(default=0, null=True, blank=True)
+    rating = models.FloatField(default=0, null=True, blank=True, db_index=True)
     image = models.ImageField(upload_to='restaurant', null=True, blank=True)
     is_scraped = models.BooleanField(default=False)
     scraped_url = models.URLField(null=True, blank=True)
@@ -57,6 +58,8 @@ class Restaurant(BaseModel):
 
     def save(self, *args, **kwargs):
         self.slug = self.create_unique_slug()
+        if self.lng and self.lat:
+            self.point = Point(float(self.lng), float(self.lat))
         super().save(*args, **kwargs)
 
     def create_unique_slug(self):

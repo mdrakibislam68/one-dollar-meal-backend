@@ -23,4 +23,4 @@ class BlogSerializer(ModelSerializer):
         model = Blog
         fields = (
             'id', 'slug', 'title', 'author', 'feature_image', 'description', 'keywords', 'meta_description', 'pub_date',
-            'edited_at')
+            'edited_at', 'updated_at')

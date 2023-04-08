@@ -89,7 +89,7 @@ class City(models.Model):
     country = models.ForeignKey(Country, on_delete=models.CASCADE)
     state_or_division = models.ForeignKey(StateOrDivision, on_delete=models.CASCADE, blank=True, null=True)
     total_restaurants = models.PositiveIntegerField(default=0)
-    total_foods = models.PositiveIntegerField(default=0)
+    total_foods = models.PositiveIntegerField(default=0, db_index=True)
     lng = models.CharField(max_length=50, blank=True, null=True)
     lat = models.CharField(max_length=50, blank=True, null=True)
     point = geoModels.PointField(blank=True, null=True)
@@ -98,6 +98,8 @@ class City(models.Model):
     popular = models.BooleanField(default=False)
     rising = models.BooleanField(default=False)
     total_rating = models.PositiveIntegerField(null=True, default=0)  # number of rating. That means how many ratings this city has
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, null=True)
 
     # def calculate_rating(self):
     #     all_ratings = []

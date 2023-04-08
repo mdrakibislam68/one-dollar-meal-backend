@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.db.models import Avg
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters
 from rest_framework import status
@@ -32,12 +33,12 @@ class FoodsViewSet(ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter, filters.SearchFilter]
     filterset_class = FoodFilter
     lookup_field = 'slug'
-    ordering_fields = ['rating', 'price']
+    ordering_fields = ['rating', 'price', 'updated_at']
     search_fields = ['name', 'foodandmealtimetype__mealtimetype__name', 'restaurant__country__name',
                      'restaurant__city__name']
 
     def get_serializer_class(self):
-        if self.action == 'list':
+        if self.action in ['list', 'top_rating_food_list']:
             return FoodListSerializer
         if self.action == 'retrieve':
             return FoodDetailSerializer
@@ -267,6 +268,15 @@ class FoodsViewSet(ModelViewSet):
         result_page = self.custom_pagination.paginate_queryset(queryset, request)
         serializer = self.get_serializer(result_page, many=True)
         return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Top Rating Food List', url_path='top-rating-food-list')
+    def top_rating_food_list(self, request):
+        queryset = Food.objects.filter(status='published').annotate(
+            avg_rating=Avg('foodrating')).order_by('-avg_rating')
+        result_page = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = self.get_serializer(result_page, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
+
 
 
 class FoodsDraftViewSet(ModelViewSet):

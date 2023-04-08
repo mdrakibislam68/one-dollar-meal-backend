@@ -36,6 +36,8 @@ env = environ.Env(
     FRONT_END_URL=(str, ''),
     BACKEND_URL=(str, ''),
     PRODUCTION=(bool, False),
+    AWS_ACCESS_KEY_ID=(str, ''),
+    AWS_SECRET_ACCESS_KEY=(str, ''),
 )
 
 PRODUCTION = env('PRODUCTION')
@@ -52,9 +54,18 @@ SECRET_KEY = env('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env('DEBUG')
 
-ALLOWED_HOSTS = ['*']
-CORS_ALLOW_ALL_ORIGINS = True
-CORS_ORIGIN_ALLOW_ALL = True
+ALLOWED_HOSTS = ['localhost', 'api.noshquad.com']
+
+if PRODUCTION:
+    CORS_ALLOWED_ORIGINS = [
+        "https://noshquad.com",
+        "https://www.noshquad.com",
+    ]
+else:
+    CORS_ALLOWED_ORIGINS = [
+        "http://localhost:3000",
+        "http://localhost:8000",
+    ]
 
 # Application definition
 INSTALLED_APPS = [
@@ -268,3 +279,18 @@ if PRODUCTION:
     }
 
     DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+
+# AWS
+AWS_ACCESS_KEY_ID = env('AWS_ACCESS_KEY_ID')
+AWS_SECRET_ACCESS_KEY = env('AWS_SECRET_ACCESS_KEY')
+
+TINYMCE_DEFAULT_CONFIG = {
+    'height': 500,
+    'plugins': 'print preview textcolor importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists wordcount textpattern noneditable help charmap emoticons',
+    'toolbar': 'insert | undo redo |  formatselect | bold italic backcolor forecolor  | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | link image media | codesample | fullscreen help',
+    'cleanup_on_startup': True,
+    'custom_undo_redo_levels': 10,
+    'width': 'auto',
+    'language': 'en',
+}
+TINYMCE_FILEBROWSER = True

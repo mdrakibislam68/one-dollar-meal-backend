@@ -8,6 +8,7 @@ from foods.viewsets import FoodsViewSet, FoodsDraftViewSet
 from locations.viewsets import LocationViewSet
 from ratings.viewsets import RatingViewSet
 from restaurants.viewsets import RestaurantViewSets, RestaurantDraftViewSets
+from api_v1.viewsets import SSRPageViewSet
 
 router = routers.DefaultRouter()
 router.register(r'auth', AuthViewSets, basename="auth")
@@ -18,6 +19,7 @@ router.register(r'foods_drafts', FoodsDraftViewSet, basename="foods_drafts")
 router.register(r'locations', LocationViewSet, basename="locations")
 router.register(r'ratings', RatingViewSet, basename="ratings")
 router.register(r'blogs', BlogViewset, basename="blogs")
+router.register(r'ssr_pages', SSRPageViewSet, basename="ssr_pages")
 
 urlpatterns = [
     path('', include(router.urls)),

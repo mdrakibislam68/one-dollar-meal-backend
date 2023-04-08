@@ -5,27 +5,38 @@ from rest_framework.generics import get_object_or_404
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
+from django.db.models import Count
+from rest_framework import status
+from django.db.models import Q
 
+from foods.models import Food
 from locations.filters import CityFilter
 from locations.models import Country, StateOrDivision, City
 from locations.serializers import CountrySerializer, CitySerializer, StateOrDivisionSerializer, RegionSerializer, \
-    CityOptionSerializer, StateOrDivisionOptionSerializer, CountryOptionSerializer
+    CityOptionSerializer, StateOrDivisionOptionSerializer, CountryOptionSerializer, CityWithRestaurantSerializer
 from restaurants.models import Restaurant
 from utilities.paginations import StandardResultsSetPagination
+from utilities.paginations import CityResultsSetPagination
 
 
 class LocationViewSet(ModelViewSet):
     custom_pagination = StandardResultsSetPagination()
+    city_pagination = CityResultsSetPagination()
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    ordering_fields = ['total_rating', 'popular', 'rising', ]
+    ordering_fields = ['total_rating', 'popular', 'rising', 'updated_at', ]
     filterset_class = None
 
     def get_queryset(self):
         if self.action == 'city_list':
             self.filterset_class = CityFilter
             self.ordering_fields = None
-            return City.objects.all().order_by('-total_restaurants')
-        return Country.objects.all()
+            return City.objects.all().order_by('-total_foods')
+        if self.action == 'cities_with_restaurants':
+            self.filter_backends = [filters.OrderingFilter]
+            self.ordering_fields = ['updated_at', ]
+            return City.objects.annotate(num_restaurants=Count('restaurant', filter=Q(restaurant__status='published'))).filter(
+                num_restaurants__gt=0).all()
+        return City.objects.all() if self.action == '' else Country.objects.all()
 
     def get_serializer_class(self):
         return CountrySerializer
@@ -37,7 +48,7 @@ class LocationViewSet(ModelViewSet):
                            'state_list', 'region_list', 'city_list', 'rising_city_filter', 'popular_city_filter',
                            'subregion_city_filter', 'country_city_filter', 'state_city_filter', 'price_city_filter',
                            'Popular_city_order', 'rising_city_order', 'Most_Reviewed_city_order', 'city_min_max_prices',
-                           'region_country', 'city_total_food_restaurant', ]:
+                           'region_country', 'city_total_food_restaurant', 'cities_with_restaurants', ]:
             self.permission_classes = [AllowAny, ]
         return super(self.__class__, self).get_permissions()
 
@@ -67,6 +78,8 @@ class LocationViewSet(ModelViewSet):
                 "Most_Reviewed_city_order": f"{request.build_absolute_uri()}city_list/?ordering=-total_rating",
                 "city_min_max_prices": f"{request.build_absolute_uri()}cities/<city_id>",
                 "city_total_food_restaurant": f"{request.build_absolute_uri()}states/<state_name>/cities/<city_name>/total_foods_restaurants",
+                "cities_with_restaurants": f"{request.build_absolute_uri()}cities-with-restaurants",
+                "city_total_foods_update": f"{request.build_absolute_uri()}city-country-total-foods-restaurants",  # Ordering added for this api "/?ordering=-updated_at"
             }
         ])
 
@@ -80,9 +93,9 @@ class LocationViewSet(ModelViewSet):
     @action(detail=False, methods=['GET'], name='city list', url_path='city_list', )
     def city_list(self, request, pk=None):
         filter_queryset = self.filter_queryset(self.get_queryset())
-        city_pages = self.custom_pagination.paginate_queryset(filter_queryset, request)
+        city_pages = self.city_pagination.paginate_queryset(filter_queryset, request)
         serializer = CitySerializer(city_pages, many=True)
-        return self.custom_pagination.get_paginated_response(serializer.data)
+        return self.city_pagination.get_paginated_response(serializer.data)
 
     @action(detail=False, methods=['GET'], name='country detail', url_path='country_list/(?P<country_id>[^/.]+)')
     def country_detail(self, request, pk=None, country_id=None):
@@ -165,3 +178,25 @@ class LocationViewSet(ModelViewSet):
             'total_foods': total_foods,
             'total_restaurant': total_restaurant
         })
+
+    @action(detail=False, methods=['get'], url_path='cities-with-restaurants')
+    def cities_with_restaurants(self, request):
+        # cities = City.objects.annotate(num_restaurants=Count('restaurant', filter=Q(restaurant__status='published'))).filter(num_restaurants__gt=0)
+        queryset = self.filter_queryset(self.get_queryset())
+        city_pages = self.custom_pagination.paginate_queryset(queryset, request)
+        serializer = CityWithRestaurantSerializer(city_pages, many=True)
+        return self.custom_pagination.get_paginated_response(serializer.data)
+
+    @action(detail=False, methods=['get'], name='City Country total Foods and Restaurants',
+            url_path='city-country-total-foods-restaurants')
+    def city_total_foods_update(self, request):
+        foods = Food.objects.filter(status='published')
+        for food in foods:
+            try:
+                food.restaurant.city.get_total_food()
+                food.restaurant.city.get_total_restaurant()
+                food.restaurant.country.get_total_food()
+                food.restaurant.country.get_total_restaurant()
+            except:
+                pass
+        return Response({"message": "Total food  of the city is added"})

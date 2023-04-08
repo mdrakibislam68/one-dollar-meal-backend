@@ -21,8 +21,8 @@ class Food(BaseModel):
     name = models.CharField(max_length=50)
     slug = models.SlugField(max_length=100, unique=True, null=True)
     status = models.CharField(choices=Food_STATUS_OPTIONS, max_length=15, default='pending')
-    price = models.FloatField(null=True, blank=True)
-    rating = models.FloatField(default=0, null=True, blank=True)
+    price = models.FloatField(null=True, blank=True, db_index=True)
+    rating = models.FloatField(default=0, null=True, blank=True, db_index=True)
     description = models.TextField(null=True, blank=True)
     making_time = models.PositiveIntegerField(null=True, blank=True)
     making_time_type = models.CharField(choices=TIME_TYPE_OPTIONS, max_length=50, blank=True)
@@ -110,6 +110,7 @@ class Food(BaseModel):
         average_rating = int(sum(list)) / int(len(list))
         self.rating = average_rating
         self.save()
+
 
     def has_favorite(self, user):
         if not user.is_anonymous:

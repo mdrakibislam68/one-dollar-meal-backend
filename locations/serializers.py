@@ -18,7 +18,7 @@ class StateOrDivisionShortSerializer(serializers.ModelSerializer):
 class CountrySerializer(serializers.ModelSerializer):
     class Meta:
         model = Country
-        fields = '__all__'
+        fields = ('id', 'name',)
 
 
 class CountryOptionSerializer(serializers.ModelSerializer):
@@ -46,7 +46,16 @@ class CitySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = City
-        fields = '__all__'
+        fields = ('id', 'name', 'state_or_division', 'popular', 'rising', 'rating', 'country', 'pricing', 'total_foods',
+                  'total_restaurants', 'image')
+
+
+class CityWithRestaurantSerializer(serializers.ModelSerializer):
+    state_or_division = StateOrDivisionShortSerializer()
+
+    class Meta:
+        model = City
+        fields = ('id', 'name', 'state_or_division', 'updated_at')
 
 
 class CityOptionSerializer(serializers.ModelSerializer):
