@@ -48,6 +48,5 @@ class BlogViewset(ModelViewSet):
     @action(detail=False, methods=['GET'], name='Home page blog', url_path='home-page-blog')
     def home_page_blog(self, request):
         queryset = Blog.objects.all()[:4]
-        blog_data = self.custom_pagination.paginate_queryset(queryset, request)
-        serializer = self.get_serializer(blog_data, many=True)
-        return self.custom_pagination.get_paginated_response(serializer.data)
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
