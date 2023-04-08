@@ -54,3 +54,18 @@ class Blog(BaseModel):
                 slug = temp
                 break
         return slug
+
+
+class BlogAttachment(BaseModel):
+    blog = models.ForeignKey('blogs.Blog', on_delete=models.CASCADE)
+    attachment = models.FileField(upload_to='blog_attachments')
+
+    def __str__(self):
+        return self.attachment.name
+
+    def save(self, *args, **kwargs):
+        super(BlogAttachment, self).save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        self.attachment.delete()
+        super(BlogAttachment, self).delete(*args, **kwargs)
