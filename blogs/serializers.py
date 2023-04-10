@@ -31,4 +31,4 @@ class RecentBlogSerializer(ModelSerializer):
 
     class Meta:
         model = Blog
-        fields = ('id', 'slug', 'title', 'author', 'feature_image', 'meta_description', 'pub_date')
+        fields = ('id', 'slug', 'title', 'author', 'feature_image', 'description', 'pub_date')
