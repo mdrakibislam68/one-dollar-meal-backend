@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from rest_framework import serializers
+from django.utils.html import strip_tags
 from PIL import Image, ImageFilter, ImageEnhance
 import io
 import os
@@ -260,6 +261,11 @@ class ShortFoodListSerializer(serializers.ModelSerializer):
             'qty_type',
             'description'
         )
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['description'] = strip_tags(instance.description)[:80]
+        return data
 
     def get_favorite(self, obj):
         return obj.has_favorite(self.context['request'].user)
