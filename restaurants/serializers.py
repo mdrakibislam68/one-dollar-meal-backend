@@ -239,17 +239,15 @@ class FavoriteRestaurantUpdateSerializer(serializers.ModelSerializer):
 
 class PopularRestaurantSerializer(serializers.ModelSerializer):
     food_categories = FoodCategoriesSerializer(many=True)
+    # TODO Need to handle favorites check on front-end, this operation is expensive here
     favorite = serializers.SerializerMethodField()
-    min_price = serializers.ReadOnlyField(source='get_min_price')
-    max_price = serializers.ReadOnlyField(source='get_max_price')
     city = serializers.StringRelatedField()
     country = serializers.StringRelatedField()
 
     class Meta:
         model = Restaurant
-        fields = (
-            'id', 'name', 'slug', 'food_categories', 'image', 'rating', 'favorite', 'min_price', 'max_price', 'city',
-            'country')
+        fields = ('id', 'name', 'slug', 'food_categories', 'image', 'rating', 'favorite', 'city', 'country',
+                  'min_price', 'max_price')
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)

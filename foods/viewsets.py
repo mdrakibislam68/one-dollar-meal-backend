@@ -183,7 +183,8 @@ class FoodsViewSet(ModelViewSet):
     @action(detail=False, methods=['GET'], name='Desprately Popular Foods List',
             url_path='popular-foods-list')
     def popular_foods(self, request, pk=None):
-        query = Food.objects.filter(status='published').order_by('-rating', 'price')[0:7]
+        query = Food.objects.select_related('restaurant').prefetch_related('restaurant__city', 'restaurant__country')\
+                    .filter(status='published').order_by('-rating', 'price')[0:7]
         return Response(PopularFoodListSerializer(query, many=True, context={'request': request}).data)
 
     @action(detail=False, methods=['GET'], name='Making Time Type List',

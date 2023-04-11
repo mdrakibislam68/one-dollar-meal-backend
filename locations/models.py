@@ -98,6 +98,8 @@ class City(models.Model):
     popular = models.BooleanField(default=False)
     rising = models.BooleanField(default=False)
     total_rating = models.PositiveIntegerField(null=True, default=0)  # number of rating. That means how many ratings this city has
+    min_price = models.FloatField(null=True, blank=True, default=0)
+    max_price = models.FloatField(null=True, blank=True, default=0)
     created_at = models.DateTimeField(auto_now_add=True, null=True)
     updated_at = models.DateTimeField(auto_now=True, null=True)
 

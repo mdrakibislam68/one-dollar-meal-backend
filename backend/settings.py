@@ -19,6 +19,7 @@ import environ
 env = environ.Env(
     # set casting, default value
     DEBUG=(bool, False),
+    DEBUG_TOOLBAR=(bool, False),
     SECRET_KEY=(str, ' '),
     DB_NAME=(str, ''),
     DB_USER=(str, ''),
@@ -53,6 +54,7 @@ SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env('DEBUG')
+DEBUG_TOOLBAR = env('DEBUG_TOOLBAR')
 
 ALLOWED_HOSTS = ['localhost', 'api.noshquad.com']
 
@@ -113,6 +115,14 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+if DEBUG_TOOLBAR:
+    INSTALLED_APPS.append('debug_toolbar')
+    MIDDLEWARE.append('debug_toolbar.middleware.DebugToolbarMiddleware')
+
+    DEBUG_TOOLBAR_CONFIG = {
+        "SHOW_TOOLBAR_CALLBACK": lambda request: True,
+    }
 
 ROOT_URLCONF = 'backend.urls'
 

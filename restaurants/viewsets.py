@@ -209,7 +209,8 @@ class RestaurantViewSets(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Popular Restaurant List', url_path='popular-restaurant')
     def popular_restaurant(self, request):
-        queryset = Restaurant.objects.filter(status='published').order_by('-rating')[0:7]
+        queryset = Restaurant.objects.select_related('city', 'country').prefetch_related('food_categories')\
+                       .filter(status='published').order_by('-rating')[0:7]
         serializer = PopularRestaurantSerializer(queryset, many=True, context={'request': request})
         return Response(serializer.data)
 
