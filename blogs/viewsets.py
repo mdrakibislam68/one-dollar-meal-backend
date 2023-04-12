@@ -32,7 +32,7 @@ class BlogViewset(ModelViewSet):
     def get_serializer_class(self):
         if self.action == 'create':
             return BlogCreateSerializer
-        elif self.action == 'recent':
+        elif self.action in ['recent', 'list']:
             return RecentBlogSerializer
 
         return BlogSerializer
