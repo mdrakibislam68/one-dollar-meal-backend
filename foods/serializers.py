@@ -224,6 +224,11 @@ class FoodListSerializer(serializers.ModelSerializer):
             'qty',
             'qty_type', 'description', 'restaurant_info', 'updated_at')
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['description'] = strip_tags(instance.description)[:80]
+        return data
+
     def get_favorite(self, obj):
         return obj.has_favorite(self.context['request'].user)
 
