@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from rest_framework import serializers
 from django.utils.html import strip_tags
+from html import unescape
 from PIL import Image, ImageFilter, ImageEnhance
 import io
 import os
@@ -226,7 +227,8 @@ class FoodListSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        data['description'] = strip_tags(instance.description)[:80]
+        description = unescape(strip_tags(instance.description))
+        data['description'] = description if len(description) <= 80 else description[:80]+'...'
         return data
 
     def get_favorite(self, obj):
@@ -269,7 +271,8 @@ class ShortFoodListSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        data['description'] = strip_tags(instance.description)[:80]
+        description = unescape(strip_tags(instance.description))
+        data['description'] = description if len(description) <= 75 else description[:75] + '...'
         return data
 
     def get_favorite(self, obj):
