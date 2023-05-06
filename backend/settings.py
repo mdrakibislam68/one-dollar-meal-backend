@@ -102,7 +102,8 @@ INSTALLED_APPS = [
     'restaurants',
     'foods',
     'ratings',
-    'blogs'
+    'blogs',
+    'megamenu'
 ]
 
 MIDDLEWARE = [
