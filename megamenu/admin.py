@@ -19,7 +19,6 @@ class RestaurantsDropdownForm(ModelForm):
 
 class FoodsDropdownAdmin(LeafletGeoAdmin):
     list_display = ['title', 'city']
-    list_filter = ['city']
     raw_id_fields = ['city']
     form = FoodsDropdownForm
     search_fields = ['title']
@@ -27,7 +26,6 @@ class FoodsDropdownAdmin(LeafletGeoAdmin):
 
 class RestaurantsDropdownAdmin(LeafletGeoAdmin):
     list_display = ['title', 'city']
-    list_filter = ['city']
     raw_id_fields = ['city']
     form = RestaurantsDropdownForm
     search_fields = ['title']
