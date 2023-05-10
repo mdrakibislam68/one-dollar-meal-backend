@@ -1,8 +1,9 @@
-from django.contrib.auth import get_user_model
-from rest_framework import serializers
-from PIL import Image, ImageFilter, ImageEnhance
-import io
 import os
+from html import unescape
+
+from django.contrib.auth import get_user_model
+from django.utils.html import strip_tags
+from rest_framework import serializers
 
 from foods.models import FoodCategory
 from locations.models import City, Country
@@ -95,7 +96,6 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
 
                 img.paste(img_logo, (x, y), img_logo)
 
-
                 output = io.BytesIO()
 
                 if img.mode in ("RGBA", "P"):
@@ -136,6 +136,7 @@ class RestaurantCountrySerializer(serializers.ModelSerializer):
         model = Country
         fields = ('id', 'name')
 
+
 class RestaurantStateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Country
@@ -168,8 +169,8 @@ class RestaurantSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'slug', 'min_price', 'max_price', 'description', 'address', 'state', 'phone', 'email', 'website',
-            'rating', 'country', 'city', 'user', 'favorite', 'opening_day', 'closing_day', 'opening_time',
+            'id', 'name', 'slug', 'min_price', 'max_price', 'description', 'address', 'state', 'phone', 'email',
+            'website', 'rating', 'country', 'city', 'user', 'favorite', 'opening_day', 'closing_day', 'opening_time',
             'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods', 'rating_count'
         )
 
@@ -214,6 +215,28 @@ class RestaurantShortSerializer(serializers.ModelSerializer):
         fields = (
             'id', 'name', 'slug', 'min_price', 'max_price', 'favorite', 'rating', 'image', 'country', 'state', 'city',
             'food_categories', 'payment_methods', 'updated_at')
+
+    def get_favorite(self, obj):
+        return obj.has_favorites(self.context['request'].user)
+
+
+class RestaurantListSerializer(serializers.ModelSerializer):
+    city = serializers.StringRelatedField()
+    country = serializers.StringRelatedField()
+    food_categories = FoodCategoriesSerializer(many=True)
+    favorite = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Restaurant
+        fields = (
+            'id', 'name', 'slug', 'favorite', 'rating', 'phone', 'image', 'description', 'address', 'city', 'country',
+            'opening_time', 'closing_time', 'food_categories')
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        description = unescape(strip_tags(instance.description))
+        data['description'] = description if len(description) <= 75 else description[:75] + '...'
+        return data
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)

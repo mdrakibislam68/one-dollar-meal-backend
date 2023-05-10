@@ -12,9 +12,6 @@ from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 from rest_framework.viewsets import ModelViewSet
 
-from PIL import Image
-import io
-
 from foods.models import FoodCategory
 from foods.serializers import ShortFoodListSerializer
 from locations.models import City
@@ -25,7 +22,8 @@ from restaurants.serializers import RestaurantCreateSerializer, RestaurantSerial
     RestaurantPaymentMethodSerializer, RestaurantUpdateSerializer, FavoriteRestaurantUpdateSerializer, \
     RestaurantShortSerializer, PopularRestaurantSerializer, RestaurantsImportSerializer, RestaurantsDraftSerializer, \
     RestaurantsDraftListSerializer, RestaurantQuickAddListSerializer, QuickRestaurantCreateSerializer, \
-    OwnerRestaurantListSerializer, RestaurantDeleteRequestCreateSerializer, RestaurantDeleteRequestListSerializer
+    OwnerRestaurantListSerializer, RestaurantDeleteRequestCreateSerializer, RestaurantDeleteRequestListSerializer, \
+    RestaurantListSerializer
 from utilities.paginations import StandardResultsSetPagination
 from utilities.serializers import EmptySerializer
 
@@ -45,7 +43,7 @@ class RestaurantViewSets(ModelViewSet):
         elif self.action == 'quick_restaurant_create':
             return QuickRestaurantCreateSerializer
         elif self.action == 'list':
-            return RestaurantShortSerializer
+            return RestaurantListSerializer
         elif self.action == 'retrieve':
             return RestaurantSerializer
         elif self.action == 'owner_restaurant_list':
@@ -209,7 +207,7 @@ class RestaurantViewSets(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Popular Restaurant List', url_path='popular-restaurant')
     def popular_restaurant(self, request):
-        queryset = Restaurant.objects.select_related('city', 'country').prefetch_related('food_categories')\
+        queryset = Restaurant.objects.select_related('city', 'country').prefetch_related('food_categories') \
                        .filter(status='published').order_by('-rating')[0:7]
         serializer = PopularRestaurantSerializer(queryset, many=True, context={'request': request})
         return Response(serializer.data)
