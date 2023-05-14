@@ -1,11 +1,12 @@
-from django.contrib.auth import get_user_model
-from django.core.files.uploadedfile import InMemoryUploadedFile
-from rest_framework import serializers
-from django.utils.html import strip_tags
-from html import unescape
-from PIL import Image, ImageFilter, ImageEnhance
 import io
 import os
+from html import unescape
+
+from PIL import Image
+from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import InMemoryUploadedFile
+from django.utils.html import strip_tags
+from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from foods.models import Food, FoodCategory, MealTimeType, FoodAttachment, FavoriteFood, QtyType, FoodNutrition, \
@@ -20,6 +21,7 @@ class FoodSerializer(serializers.ModelSerializer):
     food_nutrition = serializers.PrimaryKeyRelatedField(many=True, queryset=FoodNutrition.objects.all())
     meal_time_types = serializers.PrimaryKeyRelatedField(many=True, queryset=MealTimeType.objects.all())
     nutrition_values = serializers.JSONField(write_only=True, required=True)
+    feature_image = serializers.ImageField()
 
     class Meta:
         model = Food
@@ -139,6 +141,7 @@ class MealTimeTypeSerializer(serializers.ModelSerializer):
 
 class FoodAttachmentSerializer(serializers.ModelSerializer):
     food = serializers.PrimaryKeyRelatedField(read_only=True)
+    image = serializers.ImageField()
 
     class Meta:
         model = FoodAttachment
@@ -175,7 +178,6 @@ class FoodAttachmentSerializer(serializers.ModelSerializer):
                 y = int((height - logo_height) // 2)
 
                 img.paste(img_logo, (x, y), img_logo)
-
 
                 output = io.BytesIO()
 
@@ -228,7 +230,7 @@ class FoodListSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         description = unescape(strip_tags(instance.description))
-        data['description'] = description if len(description) <= 80 else description[:80]+'...'
+        data['description'] = description if len(description) <= 80 else description[:80] + '...'
         return data
 
     def get_favorite(self, obj):

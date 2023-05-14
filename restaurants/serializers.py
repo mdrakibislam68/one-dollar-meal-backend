@@ -56,6 +56,8 @@ class FoodCategoriesSerializer(serializers.ModelSerializer):
 
 # RestaurantCreate
 class RestaurantCreateSerializer(serializers.ModelSerializer):
+    image = serializers.ImageField()
+
     class Meta:
         model = Restaurant
         fields = (
