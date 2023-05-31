@@ -232,7 +232,7 @@ class RestaurantListSerializer(serializers.ModelSerializer):
         model = Restaurant
         fields = (
             'id', 'name', 'slug', 'favorite', 'rating', 'phone', 'image', 'description', 'address', 'city', 'country',
-            'opening_time', 'closing_time', 'food_categories')
+            'opening_time', 'closing_time', 'food_categories', 'updated_at')
 
     def to_representation(self, instance):
         data = super().to_representation(instance)

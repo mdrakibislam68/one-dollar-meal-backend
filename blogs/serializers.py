@@ -31,7 +31,7 @@ class RecentBlogSerializer(ModelSerializer):
 
     class Meta:
         model = Blog
-        fields = ('id', 'slug', 'title', 'author', 'feature_image', 'description', 'pub_date')
+        fields = ('id', 'slug', 'title', 'author', 'feature_image', 'description', 'pub_date', 'updated_at')
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
