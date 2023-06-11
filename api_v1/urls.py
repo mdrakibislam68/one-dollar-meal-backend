@@ -1,14 +1,15 @@
 from django.urls import path, include
 from rest_framework import routers
 
+from api_v1.viewsets import SSRPageViewSet
 from authentication.views import GoogleLogin, FacebookLogin, TwitterLogin
 from authentication.viewsets import AuthViewSets
 from blogs.viewsets import BlogViewset
 from foods.viewsets import FoodsViewSet, FoodsDraftViewSet
 from locations.viewsets import LocationViewSet
+from megamenu.viewsets import MegaMenuItemsViewSets
 from ratings.viewsets import RatingViewSet
 from restaurants.viewsets import RestaurantViewSets, RestaurantDraftViewSets
-from api_v1.viewsets import SSRPageViewSet
 
 router = routers.DefaultRouter()
 router.register(r'auth', AuthViewSets, basename="auth")
@@ -20,6 +21,7 @@ router.register(r'locations', LocationViewSet, basename="locations")
 router.register(r'ratings', RatingViewSet, basename="ratings")
 router.register(r'blogs', BlogViewset, basename="blogs")
 router.register(r'ssr_pages', SSRPageViewSet, basename="ssr_pages")
+router.register(r'menu_items', MegaMenuItemsViewSets, basename="menu_items")
 
 urlpatterns = [
     path('', include(router.urls)),

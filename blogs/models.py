@@ -69,3 +69,11 @@ class BlogAttachment(BaseModel):
     def delete(self, *args, **kwargs):
         self.attachment.delete()
         super(BlogAttachment, self).delete(*args, **kwargs)
+
+
+class BlogCustomSchema(models.Model):
+    blog = models.ForeignKey('blogs.Blog', on_delete=models.CASCADE)
+    schema = models.JSONField()
+
+    def __str__(self):
+        return self.blog.title

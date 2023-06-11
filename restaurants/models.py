@@ -44,6 +44,8 @@ class Restaurant(BaseModel):
     image = models.ImageField(upload_to='restaurant', null=True, blank=True)
     is_scraped = models.BooleanField(default=False)
     scraped_url = models.URLField(null=True, blank=True)
+    min_price = models.FloatField(null=True, blank=True, default=0)
+    max_price = models.FloatField(null=True, blank=True, default=0)
 
     features = models.ManyToManyField('RestaurantFeature', blank=True)
     payment_methods = models.ManyToManyField('RestaurantPaymentMethod', blank=True)

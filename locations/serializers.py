@@ -41,13 +41,12 @@ class StateOrDivisionOptionSerializer(serializers.ModelSerializer):
 
 class CitySerializer(serializers.ModelSerializer):
     country = CountryShortSerializer()
-    pricing = serializers.ReadOnlyField(source='get_min_and_max__price')
     state_or_division = StateOrDivisionShortSerializer()
 
     class Meta:
         model = City
-        fields = ('id', 'name', 'state_or_division', 'popular', 'rising', 'rating', 'country', 'pricing', 'total_foods',
-                  'total_restaurants', 'image')
+        fields = ('id', 'name', 'state_or_division', 'popular', 'rising', 'rating', 'country', 'total_foods',
+                  'total_restaurants', 'image', 'min_price', 'max_price')
 
 
 class CityWithRestaurantSerializer(serializers.ModelSerializer):

@@ -1,8 +1,9 @@
-from django.contrib.auth import get_user_model
-from rest_framework import serializers
-from PIL import Image, ImageFilter, ImageEnhance
-import io
 import os
+from html import unescape
+
+from django.contrib.auth import get_user_model
+from django.utils.html import strip_tags
+from rest_framework import serializers
 
 from foods.models import FoodCategory
 from locations.models import City, Country
@@ -55,6 +56,8 @@ class FoodCategoriesSerializer(serializers.ModelSerializer):
 
 # RestaurantCreate
 class RestaurantCreateSerializer(serializers.ModelSerializer):
+    image = serializers.ImageField()
+
     class Meta:
         model = Restaurant
         fields = (
@@ -94,7 +97,6 @@ class RestaurantCreateSerializer(serializers.ModelSerializer):
                 y = int((height - logo_height) // 2)
 
                 img.paste(img_logo, (x, y), img_logo)
-
 
                 output = io.BytesIO()
 
@@ -136,6 +138,7 @@ class RestaurantCountrySerializer(serializers.ModelSerializer):
         model = Country
         fields = ('id', 'name')
 
+
 class RestaurantStateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Country
@@ -168,8 +171,8 @@ class RestaurantSerializer(serializers.ModelSerializer):
     class Meta:
         model = Restaurant
         fields = (
-            'id', 'name', 'slug', 'min_price', 'max_price', 'description', 'address', 'state', 'phone', 'email', 'website',
-            'rating', 'country', 'city', 'user', 'favorite', 'opening_day', 'closing_day', 'opening_time',
+            'id', 'name', 'slug', 'min_price', 'max_price', 'description', 'address', 'state', 'phone', 'email',
+            'website', 'rating', 'country', 'city', 'user', 'favorite', 'opening_day', 'closing_day', 'opening_time',
             'closing_time', 'lng', 'lat', 'image', 'features', 'food_categories', 'payment_methods', 'rating_count'
         )
 
@@ -219,6 +222,28 @@ class RestaurantShortSerializer(serializers.ModelSerializer):
         return obj.has_favorites(self.context['request'].user)
 
 
+class RestaurantListSerializer(serializers.ModelSerializer):
+    city = serializers.StringRelatedField()
+    country = serializers.StringRelatedField()
+    food_categories = FoodCategoriesSerializer(many=True)
+    favorite = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Restaurant
+        fields = (
+            'id', 'name', 'slug', 'favorite', 'rating', 'phone', 'image', 'description', 'address', 'city', 'country',
+            'opening_time', 'closing_time', 'food_categories', 'updated_at')
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        description = unescape(strip_tags(instance.description))
+        data['description'] = description if len(description) <= 75 else description[:75] + '...'
+        return data
+
+    def get_favorite(self, obj):
+        return obj.has_favorites(self.context['request'].user)
+
+
 # FavoriteRestaurant
 class FavoriteRestaurantSerializer(serializers.ModelSerializer):
     class Meta:
@@ -239,17 +264,15 @@ class FavoriteRestaurantUpdateSerializer(serializers.ModelSerializer):
 
 class PopularRestaurantSerializer(serializers.ModelSerializer):
     food_categories = FoodCategoriesSerializer(many=True)
+    # TODO Need to handle favorites check on front-end, this operation is expensive here
     favorite = serializers.SerializerMethodField()
-    min_price = serializers.ReadOnlyField(source='get_min_price')
-    max_price = serializers.ReadOnlyField(source='get_max_price')
     city = serializers.StringRelatedField()
     country = serializers.StringRelatedField()
 
     class Meta:
         model = Restaurant
-        fields = (
-            'id', 'name', 'slug', 'food_categories', 'image', 'rating', 'favorite', 'min_price', 'max_price', 'city',
-            'country')
+        fields = ('id', 'name', 'slug', 'food_categories', 'image', 'rating', 'favorite', 'city', 'country',
+                  'min_price', 'max_price')
 
     def get_favorite(self, obj):
         return obj.has_favorites(self.context['request'].user)

@@ -19,6 +19,7 @@ import environ
 env = environ.Env(
     # set casting, default value
     DEBUG=(bool, False),
+    DEBUG_TOOLBAR=(bool, False),
     SECRET_KEY=(str, ' '),
     DB_NAME=(str, ''),
     DB_USER=(str, ''),
@@ -53,6 +54,7 @@ SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env('DEBUG')
+DEBUG_TOOLBAR = env('DEBUG_TOOLBAR')
 
 ALLOWED_HOSTS = ['localhost', 'api.noshquad.com']
 
@@ -100,7 +102,8 @@ INSTALLED_APPS = [
     'restaurants',
     'foods',
     'ratings',
-    'blogs'
+    'blogs',
+    'megamenu'
 ]
 
 MIDDLEWARE = [
@@ -113,6 +116,14 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+if DEBUG_TOOLBAR:
+    INSTALLED_APPS.append('debug_toolbar')
+    MIDDLEWARE.append('debug_toolbar.middleware.DebugToolbarMiddleware')
+
+    DEBUG_TOOLBAR_CONFIG = {
+        "SHOW_TOOLBAR_CALLBACK": lambda request: True,
+    }
 
 ROOT_URLCONF = 'backend.urls'
 
@@ -281,13 +292,13 @@ if PRODUCTION:
     DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
 # AWS
-AWS_ACCESS_KEY_ID = env('AWS_ACCESS_KEY_ID')
-AWS_SECRET_ACCESS_KEY = env('AWS_SECRET_ACCESS_KEY')
+AWS_SES_ACCESS_KEY_ID = env('AWS_ACCESS_KEY_ID')
+AWS_SES_SECRET_ACCESS_KEY = env('AWS_SECRET_ACCESS_KEY')
 
 TINYMCE_DEFAULT_CONFIG = {
     'height': 500,
-    'plugins': 'print preview textcolor importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists wordcount textpattern noneditable help charmap emoticons',
-    'toolbar': 'insert | undo redo |  formatselect | bold italic backcolor forecolor  | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | link image media | codesample | fullscreen help',
+    'plugins': 'print preview textcolor importcss searchreplace autolink code autosave save directionality visualblocks visualchars fullscreen image link media codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists wordcount textpattern noneditable help charmap emoticons',
+    'toolbar': 'insert | undo redo |  formatselect | bold italic backcolor forecolor  | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | link image media | code | fullscreen help',
     'cleanup_on_startup': True,
     'custom_undo_redo_levels': 10,
     'width': 'auto',

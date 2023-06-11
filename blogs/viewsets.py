@@ -8,7 +8,7 @@ from rest_framework import filters
 
 from utilities.paginations import StandardResultsSetPagination
 from .models import Blog
-from .serializers import BlogSerializer, BlogCreateSerializer
+from .serializers import BlogSerializer, BlogCreateSerializer, RecentBlogSerializer, BlogDetailSerializer
 
 
 class BlogViewset(ModelViewSet):
@@ -23,7 +23,7 @@ class BlogViewset(ModelViewSet):
         return Blog.objects.all()
 
     def get_permissions(self):
-        if self.action in ['list', 'retrieve', 'home_page_blog']:
+        if self.action in ['list', 'retrieve', 'home_page_blog', 'recent']:
             self.permission_classes = [AllowAny]
         elif self.action in ['destroy', 'create', 'update']:
             self.permission_classes = [IsAdminUser]
@@ -32,6 +32,10 @@ class BlogViewset(ModelViewSet):
     def get_serializer_class(self):
         if self.action == 'create':
             return BlogCreateSerializer
+        elif self.action in ['recent', 'list']:
+            return RecentBlogSerializer
+        elif self.action == 'retrieve':
+            return BlogDetailSerializer
         return BlogSerializer
 
     def get_object(self):
@@ -47,6 +51,12 @@ class BlogViewset(ModelViewSet):
 
     @action(detail=False, methods=['GET'], name='Home page blog', url_path='home-page-blog')
     def home_page_blog(self, request):
+        queryset = Blog.objects.all()[:4]
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['GET'], name='Recent articles', url_path='recent')
+    def recent(self, request):
         queryset = Blog.objects.all()[:4]
         serializer = self.get_serializer(queryset, many=True)
         return Response(serializer.data)
