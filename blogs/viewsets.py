@@ -8,7 +8,7 @@ from rest_framework import filters
 
 from utilities.paginations import StandardResultsSetPagination
 from .models import Blog
-from .serializers import BlogSerializer, BlogCreateSerializer, RecentBlogSerializer
+from .serializers import BlogSerializer, BlogCreateSerializer, RecentBlogSerializer, BlogDetailSerializer
 
 
 class BlogViewset(ModelViewSet):
@@ -34,7 +34,8 @@ class BlogViewset(ModelViewSet):
             return BlogCreateSerializer
         elif self.action in ['recent', 'list']:
             return RecentBlogSerializer
-
+        elif self.action == 'retrieve':
+            return BlogDetailSerializer
         return BlogSerializer
 
     def get_object(self):
