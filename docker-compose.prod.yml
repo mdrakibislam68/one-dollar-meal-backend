@@ -39,6 +39,18 @@ services:
       depends_on:
         - django_gunicorn
 
+    celery_beat:
+      restart: always
+      build:
+        context: ./
+        dockerfile: celery.prod.Dockerfile
+      command: celery -A backend beat -l info
+      volumes:
+        - ./:/code
+      env_file: prod.env
+      depends_on:
+        - celery
+
 #    nginx:
 #        build: ./nginx
 #        volumes:
