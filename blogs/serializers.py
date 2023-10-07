@@ -8,7 +8,7 @@ from .models import Blog, BlogCustomSchema
 class AuthorSerializer(ModelSerializer):
     class Meta:
         model = Account
-        fields = ('id', 'get_full_name')
+        fields = ('id', 'get_full_name', 'avatar')
 
 
 class BlogCreateSerializer(ModelSerializer):
@@ -41,6 +41,12 @@ class BlogDetailSerializer(ModelSerializer):
         fields = (
             'id', 'slug', 'title', 'author', 'feature_image', 'description', 'keywords', 'meta_description', 'pub_date',
             'edited_at', 'updated_at', 'custom_schema')
+
+
+class PreviousNextBlogSerializer(ModelSerializer):
+    class Meta:
+        model = Blog
+        fields = ('id', 'slug', 'title', 'feature_image')
 
 
 class RecentBlogSerializer(ModelSerializer):
