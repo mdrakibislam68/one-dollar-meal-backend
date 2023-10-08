@@ -25,3 +25,5 @@ def update_min_max_price():
             city.min_price = min(prices)
             city.max_price = max(prices)
             city.save()
+
+        prices = []
