@@ -8,7 +8,8 @@ from rest_framework import filters
 
 from utilities.paginations import StandardResultsSetPagination
 from .models import Blog
-from .serializers import BlogSerializer, BlogCreateSerializer, RecentBlogSerializer, BlogDetailSerializer
+from .serializers import (BlogSerializer, BlogCreateSerializer, RecentBlogSerializer, BlogDetailSerializer,
+                          PreviousNextBlogSerializer)
 
 
 class BlogViewset(ModelViewSet):
@@ -48,6 +49,23 @@ class BlogViewset(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save(author=request.user)
         return Response(serializer.data)
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        previous_post = Blog.objects.filter(pub_date__lt=instance.pub_date).order_by('-pub_date').first()
+        next_post = Blog.objects.filter(pub_date__gt=instance.pub_date).order_by('pub_date').first()
+
+        current_post_serializer = self.get_serializer(instance)
+
+        previous_post_data = PreviousNextBlogSerializer(previous_post).data if previous_post else None
+        current_post_data = current_post_serializer.data
+        next_post_data = PreviousNextBlogSerializer(next_post).data if next_post else None
+        response_data = {
+            'current_post': current_post_data,
+            'previous_post': previous_post_data,
+            'next_post': next_post_data,
+        }
+        return Response(response_data)
 
     @action(detail=False, methods=['GET'], name='Home page blog', url_path='home-page-blog')
     def home_page_blog(self, request):
