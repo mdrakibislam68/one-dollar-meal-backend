@@ -24,6 +24,18 @@ services:
       - redis
       - db
 
+  celery_beat:
+    restart: always
+    build:
+      context: ./
+      dockerfile: celery.dev.Dockerfile
+    command: celery -A backend beat -l info
+    volumes:
+      - ./:/code
+    env_file: dev.env
+    depends_on:
+      - celery
+
   web:
     build:
       context: ./
