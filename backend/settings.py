@@ -62,6 +62,7 @@ if PRODUCTION:
     CORS_ALLOWED_ORIGINS = [
         "https://noshquad.com",
         "https://www.noshquad.com",
+        "*"
     ]
 else:
     CORS_ALLOWED_ORIGINS = [
